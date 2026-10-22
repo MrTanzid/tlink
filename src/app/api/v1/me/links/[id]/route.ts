@@ -1,0 +1,247 @@
+import { NextRequest, NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
+import { z } from "zod";
+import { getSessionUser, logAuditEvent } from "@/lib/auth/auth-utils";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { validateDestinationUrl } from "@/lib/urls/validation";
+import { getAppBaseUrl } from "@/lib/utils";
+
+const updateLinkSchema = z.object({
+  title: z.string().max(255).optional().nullable(),
+  destinationUrl: z.string().optional(),
+  status: z.enum(["active", "disabled"]).optional(),
+  expiresAt: z.string().datetime().optional().nullable(),
+  startsAt: z.string().datetime().optional().nullable(),
+  maxClicks: z.number().int().positive().optional().nullable(),
+  tags: z.array(z.string()).optional(),
+});
+
+export async function GET(
+  _req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getSessionUser();
+    if (!session.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const adminDb = createAdminClient();
+    const { data: link, error } = await adminDb
+      .from("links")
+      .select("*, link_tags(tag_id, tags(id, name, color))")
+      .eq("id", params.id)
+      .eq("owner_id", session.user.id)
+      .single();
+
+    if (error || !link) {
+      return NextResponse.json({ error: "Link not found or unauthorized." }, { status: 404 });
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const tags = (link.link_tags || []).map((lt: any) => lt.tags).filter(Boolean);
+
+    return NextResponse.json({
+      id: link.id,
+      shortCode: link.short_code,
+      shortUrl: `${getAppBaseUrl()}/${link.short_code}`,
+      destinationUrl: link.destination_url,
+      title: link.title,
+      status: link.status,
+      expiresAt: link.expires_at,
+      startsAt: link.starts_at,
+      maxClicks: link.max_clicks,
+      hasPassword: !!link.password_hash,
+      clickCount: link.click_count || 0,
+      createdAt: link.created_at,
+      updatedAt: link.updated_at,
+      lastClickedAt: link.last_clicked_at,
+      tags,
+    });
+  } catch (err) {
+    console.error("Error fetching single link:", err);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}
+
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getSessionUser();
+    if (!session.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const adminDb = createAdminClient();
+
+    // Verify ownership
+    const { data: existingLink, error: checkError } = await adminDb
+      .from("links")
+      .select("*")
+      .eq("id", params.id)
+      .eq("owner_id", session.user.id)
+      .single();
+
+    if (checkError || !existingLink) {
+      return NextResponse.json(
+        { error: "Link not found or you don't have permission to edit it." },
+        { status: 404 }
+      );
+    }
+
+    const body = await req.json().catch(() => null);
+    const parseResult = updateLinkSchema.safeParse(body);
+    if (!parseResult.success) {
+      return NextResponse.json(
+        { error: parseResult.error.errors[0]?.message || "Invalid input data." },
+        { status: 400 }
+      );
+    }
+
+    const { title, destinationUrl, status, expiresAt, startsAt, maxClicks, tags } = parseResult.data;
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const updateData: Record<string, any> = {
+      updated_at: new Date().toISOString(),
+    };
+
+    if (title !== undefined) updateData.title = title?.trim() || null;
+    if (status !== undefined) updateData.status = status;
+    if (expiresAt !== undefined) updateData.expires_at = expiresAt;
+    if (startsAt !== undefined) updateData.starts_at = startsAt;
+    if (maxClicks !== undefined) updateData.max_clicks = maxClicks;
+
+    if (destinationUrl !== undefined) {
+      const validation = validateDestinationUrl(destinationUrl);
+      if (!validation.isValid || !validation.normalizedUrl) {
+        return NextResponse.json(
+          { error: validation.error || "Enter a valid HTTP or HTTPS destination URL." },
+          { status: 400 }
+        );
+      }
+      updateData.destination_url = validation.normalizedUrl;
+    }
+
+    const { data: updatedLink, error: updateError } = await adminDb
+      .from("links")
+      .update(updateData)
+      .eq("id", params.id)
+      .select()
+      .single();
+
+    if (updateError || !updatedLink) {
+      console.error("Error updating link:", updateError);
+      return NextResponse.json({ error: "Failed to update link." }, { status: 500 });
+    }
+
+    // Sync tags if provided
+    if (tags && Array.isArray(tags)) {
+      // Remove previous tag relationships
+      await adminDb.from("link_tags").delete().eq("link_id", params.id);
+
+      for (const tagName of tags) {
+        const cleaned = tagName.trim();
+        if (!cleaned) continue;
+
+        const { data: tagRecord } = await adminDb
+          .from("tags")
+          .select("id")
+          .eq("owner_id", session.user.id)
+          .eq("name", cleaned)
+          .single();
+
+        let tagId = tagRecord?.id;
+        if (!tagId) {
+          const { data: newTag } = await adminDb
+            .from("tags")
+            .insert({ owner_id: session.user.id, name: cleaned })
+            .select("id")
+            .single();
+          tagId = newTag?.id;
+        }
+
+        if (tagId) {
+          await adminDb.from("link_tags").insert({
+            link_id: params.id,
+            tag_id: tagId,
+          });
+        }
+      }
+    }
+
+    await logAuditEvent({
+      actorUserId: session.user.id,
+      action: "LINK_UPDATED",
+      entityType: "link",
+      entityId: params.id,
+      metadata: { shortCode: existingLink.short_code },
+    });
+
+    return NextResponse.json({
+      message: "Your link has been updated.",
+      link: updatedLink,
+    });
+  } catch (err) {
+    console.error("Error in link PATCH:", err);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getSessionUser();
+    if (!session.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const adminDb = createAdminClient();
+
+    // Verify ownership
+    const { data: link, error: fetchError } = await adminDb
+      .from("links")
+      .select("id, short_code, owner_id")
+      .eq("id", params.id)
+      .eq("owner_id", session.user.id)
+      .single();
+
+    if (fetchError || !link) {
+      return NextResponse.json(
+        { error: "Link not found or unauthorized." },
+        { status: 404 }
+      );
+    }
+
+    // Delete link
+    const { error: deleteError } = await adminDb
+      .from("links")
+      .delete()
+      .eq("id", params.id);
+
+    if (deleteError) {
+      console.error("Error deleting link:", deleteError);
+      return NextResponse.json({ error: "Failed to delete link." }, { status: 500 });
+    }
+
+    await logAuditEvent({
+      actorUserId: session.user.id,
+      action: "LINK_DELETED",
+      entityType: "link",
+      entityId: params.id,
+      metadata: { shortCode: link.short_code },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: "Link deleted successfully.",
+    });
+  } catch (err) {
+    console.error("Error in link DELETE:", err);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}
