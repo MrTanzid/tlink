@@ -71,3 +71,4 @@ export function truncateUrl(url: string, maxLength: number = 48): string {
     return url.slice(0, maxLength - 3) + "...";
   }
 }
+

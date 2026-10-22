@@ -123,6 +123,17 @@ export async function PATCH(
         );
       }
       updateData.destination_url = validation.normalizedUrl;
+
+      // If destination URL is changing, record old destination into link_history for 1-click Undo
+      if (validation.normalizedUrl !== existingLink.destination_url) {
+        await adminDb.from("link_history").insert({
+          link_id: existingLink.id,
+          destination_url: existingLink.destination_url,
+          title: existingLink.title,
+          changed_at: new Date().toISOString(),
+          changed_by: session.user.id,
+        });
+      }
     }
 
     const { data: updatedLink, error: updateError } = await adminDb

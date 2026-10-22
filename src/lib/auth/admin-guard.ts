@@ -36,3 +36,4 @@ export async function verifyAdminRequest(): Promise<AdminVerificationResult> {
     profile: session.profile,
   };
 }
+

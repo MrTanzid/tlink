@@ -210,3 +210,4 @@ npm run build
 3. Set the Framework Preset to **Next.js**.
 4. Configure the environment variables from your `.env.local` in the Vercel dashboard.
 5. Deploy! Vercel automatically deploys edge routes and static assets.
+

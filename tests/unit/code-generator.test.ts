@@ -64,3 +64,4 @@ describe("Short Code Generation & Slug Validation", () => {
     expect(res.error).toMatch(/reserved/i);
   });
 });
+

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 import { getSessionUser } from "@/lib/auth/auth-utils";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { generateSmartInsights } from "@/lib/analytics/insights";
 
 export async function GET(
   req: NextRequest,
@@ -22,7 +23,7 @@ export async function GET(
     // Verify ownership or admin
     const { data: link, error: linkError } = await adminDb
       .from("links")
-      .select("id, short_code, title, destination_url, click_count, created_at, owner_id")
+      .select("id, short_code, title, destination_url, click_count, created_at, owner_id, is_ab_test, last_health_status")
       .eq("id", params.id)
       .single();
 
@@ -155,12 +156,53 @@ export async function GET(
 
     const avgDailyClicks = daysInRange > 0 ? Number((totalClicks / daysInRange).toFixed(1)) : 0;
 
+    const byCountry = buildBreakdown(countryMap);
+    const byReferrer = buildBreakdown(referrerMap);
+    const byDevice = buildBreakdown(deviceMap);
+    const byBrowser = buildBreakdown(browserMap);
+    const byOS = buildBreakdown(osMap);
+
+    // Fetch A/B variants if applicable
+    let variantsData: { id: string; label: string; destinationUrl: string; weight: number; clicks: number; percentage: number }[] = [];
+    if (link.is_ab_test) {
+      const { data: variants } = await adminDb
+        .from("link_variants")
+        .select("*")
+        .eq("link_id", params.id);
+
+      if (variants) {
+        variantsData = variants.map((v) => ({
+          id: v.id,
+          label: v.label,
+          destinationUrl: v.destination_url,
+          weight: v.weight,
+          clicks: Number(v.click_count || 0),
+          percentage: totalClicks > 0 ? Math.round((Number(v.click_count || 0) / totalClicks) * 100) : 0,
+        }));
+      }
+    }
+
+    // Generate Smart Insights
+    const smartInsights = generateSmartInsights({
+      totalClicks,
+      todayClicks,
+      last7DaysClicks,
+      last30DaysClicks,
+      avgDailyClicks,
+      byReferrer,
+      byDevice,
+      byCountry,
+      lastHealthStatus: link.last_health_status,
+    });
+
     return NextResponse.json({
       link: {
         id: link.id,
         shortCode: link.short_code,
         title: link.title,
         destinationUrl: link.destination_url,
+        isAbTest: link.is_ab_test,
+        lastHealthStatus: link.last_health_status,
       },
       summary: {
         totalClicks,
@@ -170,11 +212,13 @@ export async function GET(
         last30DaysClicks,
         avgDailyClicks,
         clicksOverTime,
-        byCountry: buildBreakdown(countryMap),
-        byReferrer: buildBreakdown(referrerMap),
-        byDevice: buildBreakdown(deviceMap),
-        byBrowser: buildBreakdown(browserMap),
-        byOS: buildBreakdown(osMap),
+        byCountry,
+        byReferrer,
+        byDevice,
+        byBrowser,
+        byOS,
+        variants: variantsData,
+        smartInsights,
       },
     });
   } catch (err) {

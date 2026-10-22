@@ -17,6 +17,16 @@ const createLinkSchema = z.object({
   maxClicks: z.number().int().positive().optional().nullable(),
   password: z.string().min(4, "Password must be at least 4 characters").optional().nullable(),
   tags: z.array(z.string()).optional(),
+  isAbTest: z.boolean().optional(),
+  variants: z
+    .array(
+      z.object({
+        destinationUrl: z.string().min(1),
+        weight: z.number().int().min(1).max(99).default(50),
+        label: z.string().default("Variant B"),
+      })
+    )
+    .optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -59,7 +69,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { url, customSlug, title, expiresAt, startsAt, maxClicks, password, tags } = parseResult.data;
+    const { url, customSlug, title, expiresAt, startsAt, maxClicks, password, tags, isAbTest, variants } = parseResult.data;
 
     // 3. Server-side destination URL validation & SSRF protection
     const urlValidation = validateDestinationUrl(url);
@@ -165,6 +175,7 @@ export async function POST(req: NextRequest) {
       starts_at: startsAt || null,
       max_clicks: maxClicks || null,
       password_hash: passwordHash,
+      is_ab_test: !!isAbTest && Array.isArray(variants) && variants.length > 0,
       click_count: 0,
     };
 
@@ -180,6 +191,21 @@ export async function POST(req: NextRequest) {
         { error: "Failed to create short link. Please try again." },
         { status: 500 }
       );
+    }
+
+    // Insert A/B testing variants if configured
+    if (user && isAbTest && variants && Array.isArray(variants)) {
+      for (const v of variants) {
+        const vValidation = validateDestinationUrl(v.destinationUrl);
+        if (vValidation.isValid && vValidation.normalizedUrl) {
+          await adminDb.from("link_variants").insert({
+            link_id: insertedLink.id,
+            destination_url: vValidation.normalizedUrl,
+            weight: v.weight || 50,
+            label: v.label || "Variant B",
+          });
+        }
+      }
     }
 
     // 7. Associate tags if specified and user is authenticated
@@ -241,3 +267,4 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+

@@ -23,6 +23,13 @@ import {
   AlertCircle,
   Clock,
   Layers,
+  History,
+  Activity,
+  GitFork,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  RotateCcw,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/dashboard-layout";
 import { Button } from "@/components/ui/button";
@@ -46,8 +53,18 @@ interface LinkItem {
   maxClicks: number | null;
   hasPassword: boolean;
   clickCount: number;
+  isAbTest?: boolean;
+  lastHealthStatus?: "healthy" | "broken" | "degraded" | "untested";
+  lastHealthCheckAt?: string | null;
   createdAt: string;
   tags?: { id: string; name: string; color: string }[];
+}
+
+interface LinkHistoryItem {
+  id: string;
+  destination_url: string;
+  title: string | null;
+  changed_at: string;
 }
 
 interface OverviewStats {
@@ -77,8 +94,13 @@ export default function DashboardPage() {
   const [editModalOpen, setEditModalOpen] = React.useState(false);
   const [qrModalOpen, setQrModalOpen] = React.useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = React.useState(false);
+  const [historyModalOpen, setHistoryModalOpen] = React.useState(false);
 
   const [activeLink, setActiveLink] = React.useState<LinkItem | null>(null);
+  const [linkHistory, setLinkHistory] = React.useState<LinkHistoryItem[]>([]);
+  const [loadingHistory, setLoadingHistory] = React.useState(false);
+  const [restoringHistoryId, setRestoringHistoryId] = React.useState<string | null>(null);
+  const [pingingCode, setPingingCode] = React.useState<string | null>(null);
 
   // Form states for creation
   const [newUrl, setNewUrl] = React.useState("");
@@ -88,6 +110,9 @@ export default function DashboardPage() {
   const [newMaxClicks, setNewMaxClicks] = React.useState("");
   const [newPassword, setNewPassword] = React.useState("");
   const [newTags, setNewTags] = React.useState("");
+  const [newIsAbTest, setNewIsAbTest] = React.useState(false);
+  const [newVariantBUrl, setNewVariantBUrl] = React.useState("");
+  const [newVariantBWeight, setNewVariantBWeight] = React.useState(50);
   const [creating, setCreating] = React.useState(false);
   const [createError, setCreateError] = React.useState<string | null>(null);
 
@@ -192,6 +217,17 @@ export default function DashboardPage() {
           : undefined,
       };
 
+      if (newIsAbTest && newVariantBUrl.trim()) {
+        payload.isAbTest = true;
+        payload.variants = [
+          {
+            destinationUrl: newVariantBUrl.trim(),
+            weight: newVariantBWeight,
+            label: "Variant B",
+          },
+        ];
+      }
+
       const res = await fetch("/api/v1/links", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -216,6 +252,9 @@ export default function DashboardPage() {
       setNewMaxClicks("");
       setNewPassword("");
       setNewTags("");
+      setNewIsAbTest(false);
+      setNewVariantBUrl("");
+      setNewVariantBWeight(50);
 
       fetchLinks();
       fetchOverviewStats();
@@ -223,6 +262,86 @@ export default function DashboardPage() {
       setCreateError("Network error while creating link.");
     } finally {
       setCreating(false);
+    }
+  };
+
+  // Open History Modal
+  const openHistoryModal = async (link: LinkItem) => {
+    setActiveLink(link);
+    setHistoryModalOpen(true);
+    setLoadingHistory(true);
+    try {
+      const res = await fetch(`/api/v1/me/links/${link.id}/history`);
+      if (res.ok) {
+        const data = await res.json();
+        setLinkHistory(data.history || []);
+      } else {
+        toast("Failed to load version history.", "error");
+      }
+    } catch {
+      toast("Error loading history snapshot.", "error");
+    } finally {
+      setLoadingHistory(false);
+    }
+  };
+
+  // Handle Restore History (1-Click Undo)
+  const handleRestoreHistory = async (historyId: string) => {
+    if (!activeLink) return;
+    setRestoringHistoryId(historyId);
+    try {
+      const res = await fetch(`/api/v1/me/links/${activeLink.id}/history`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ historyId }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast(`Restored destination: ${truncateUrl(data.restoredTo, 35)}`, "success");
+        setHistoryModalOpen(false);
+        fetchLinks();
+      } else {
+        toast(data.error || "Failed to restore version.", "error");
+      }
+    } catch {
+      toast("Network error restoring version.", "error");
+    } finally {
+      setRestoringHistoryId(null);
+    }
+  };
+
+  // Handle on-demand Autopilot Health Ping
+  const handlePingHealth = async (link: LinkItem) => {
+    setPingingCode(link.shortCode);
+    try {
+      const res = await fetch(`/api/v1/links/${link.shortCode}/health`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast(
+          `Autopilot Ping: Status ${data.statusCode} (${data.responseTimeMs}ms) - ${data.status.toUpperCase()}`,
+          data.isHealthy ? "success" : "warning"
+        );
+        // Optimistically update link status in list
+        setLinks((prev) =>
+          prev.map((l) =>
+            l.id === link.id
+              ? {
+                  ...l,
+                  lastHealthStatus: data.status,
+                  lastHealthCheckAt: new Date().toISOString(),
+                }
+              : l
+          )
+        );
+      } else {
+        toast(data.error || "Autopilot check failed.", "error");
+      }
+    } catch {
+      toast("Network failure during health ping.", "error");
+    } finally {
+      setPingingCode(null);
     }
   };
 
@@ -549,6 +668,15 @@ export default function DashboardPage() {
                           <span className="font-semibold text-foreground text-sm truncate">
                             {link.title || link.shortCode}
                           </span>
+                          {link.isAbTest && (
+                            <span
+                              className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 inline-flex items-center gap-1 shrink-0"
+                              title="A/B Traffic Splitting active"
+                            >
+                              <GitFork className="h-3 w-3" />
+                              <span>A/B</span>
+                            </span>
+                          )}
                           {link.hasPassword && (
                             <span title="Password protected">
                               <Lock className="h-3 w-3 text-amber-500 shrink-0" />
@@ -609,19 +737,68 @@ export default function DashboardPage() {
                         {formatNumber(link.clickCount)}
                       </td>
 
-                      {/* Status */}
+                      {/* Status & Autopilot Health */}
                       <td className="px-4 py-3.5 whitespace-nowrap">
-                        <Badge
-                          variant={
-                            link.status === "active"
-                              ? "success"
-                              : link.status === "disabled"
-                              ? "warning"
-                              : "destructive"
-                          }
-                        >
-                          {link.status}
-                        </Badge>
+                        <div className="flex flex-col gap-1 items-start">
+                          <Badge
+                            variant={
+                              link.status === "active"
+                                ? "success"
+                                : link.status === "disabled"
+                                ? "warning"
+                                : "destructive"
+                            }
+                          >
+                            {link.status}
+                          </Badge>
+
+                          {/* Autopilot health badge */}
+                          <div className="inline-flex items-center gap-1 text-[10px]">
+                            <span
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border font-medium ${
+                                link.lastHealthStatus === "healthy"
+                                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                                  : link.lastHealthStatus === "broken"
+                                  ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+                                  : link.lastHealthStatus === "degraded"
+                                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                                  : "bg-muted text-muted-foreground border-border"
+                              }`}
+                              title={
+                                link.lastHealthCheckAt
+                                  ? `Last ping: ${formatDate(link.lastHealthCheckAt)}`
+                                  : "Never pinged by Autopilot"
+                              }
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  link.lastHealthStatus === "healthy"
+                                    ? "bg-emerald-500 animate-pulse"
+                                    : link.lastHealthStatus === "broken"
+                                    ? "bg-rose-500"
+                                    : link.lastHealthStatus === "degraded"
+                                    ? "bg-amber-500"
+                                    : "bg-muted-foreground"
+                                }`}
+                              />
+                              <span className="capitalize">{link.lastHealthStatus || "Untested"}</span>
+                            </span>
+
+                            <button
+                              type="button"
+                              onClick={() => handlePingHealth(link)}
+                              disabled={pingingCode === link.shortCode}
+                              title="Ping Destination with Autopilot Lite"
+                              className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-50"
+                            >
+                              <Activity
+                                className={`h-3 w-3 ${
+                                  pingingCode === link.shortCode ? "animate-spin text-primary" : ""
+                                }`}
+                              />
+                            </button>
+                          </div>
+                        </div>
                       </td>
 
                       {/* Created date */}
@@ -636,12 +813,22 @@ export default function DashboardPage() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              title="View Click Analytics"
+                              title="Smart Analytics & Insights"
                               className="h-8 w-8 text-primary"
                             >
                               <BarChart3 className="h-4 w-4" />
                             </Button>
                           </Link>
+
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => openHistoryModal(link)}
+                            title="Undo & Version History"
+                            className="h-8 w-8 text-amber-500 hover:text-amber-600"
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" />
+                          </Button>
 
                           <Button
                             variant="ghost"
@@ -835,6 +1022,51 @@ export default function DashboardPage() {
             </div>
           </div>
 
+          {/* A/B Traffic Splitting */}
+          <div className="rounded-xl border border-border p-3.5 bg-muted/20 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <label className="text-xs font-bold text-foreground flex items-center gap-1.5 cursor-pointer">
+                  <GitFork className="h-3.5 w-3.5 text-indigo-500" />
+                  <span>A/B Traffic Splitting (Free)</span>
+                </label>
+                <p className="text-[11px] text-muted-foreground">
+                  Split visitors 50/50 between two landing pages to test conversions without paid tools.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={newIsAbTest}
+                onChange={(e) => setNewIsAbTest(e.target.checked)}
+                className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
+              />
+            </div>
+
+            {newIsAbTest && (
+              <div className="pt-2 border-t border-border space-y-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-foreground mb-1">
+                    Variant B Destination URL <span className="text-destructive">*</span>
+                  </label>
+                  <Input
+                    type="text"
+                    placeholder="https://example.com/landing-page-b"
+                    value={newVariantBUrl}
+                    onChange={(e) => setNewVariantBUrl(e.target.value)}
+                    required={newIsAbTest}
+                    className="text-xs"
+                  />
+                </div>
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>Traffic Split: 50% Variant A / 50% Variant B</span>
+                  <Badge variant="outline" className="text-[10px] text-indigo-500 border-indigo-500/20">
+                    Even Split
+                  </Badge>
+                </div>
+              </div>
+            )}
+          </div>
+
           {createError && (
             <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
               <AlertCircle className="h-4 w-4 shrink-0" />
@@ -1000,6 +1232,78 @@ export default function DashboardPage() {
               isLoading={deleting}
             >
               Delete Link
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* VERSION HISTORY & UNDO MODAL */}
+      <Modal
+        isOpen={historyModalOpen}
+        onClose={() => setHistoryModalOpen(false)}
+        title="Link Version History & 1-Click Undo"
+        description="Every destination update creates an automatic snapshot. Restore any earlier destination without paying for premium services."
+        className="max-w-xl"
+      >
+        <div className="space-y-4">
+          {activeLink && (
+            <div className="p-3 rounded-lg bg-muted/40 border border-border text-xs space-y-1">
+              <span className="font-semibold text-foreground">Current Active Destination:</span>
+              <p className="font-mono text-primary text-[11px] break-all">{activeLink.destinationUrl}</p>
+            </div>
+          )}
+
+          {loadingHistory ? (
+            <div className="py-8 text-center text-xs text-muted-foreground animate-pulse">
+              Loading version history snapshots...
+            </div>
+          ) : linkHistory.length === 0 ? (
+            <div className="py-8 text-center space-y-2 border border-dashed border-border rounded-xl">
+              <History className="h-6 w-6 text-muted-foreground mx-auto" />
+              <p className="text-xs font-semibold text-foreground">No previous versions yet</p>
+              <p className="text-[11px] text-muted-foreground max-w-xs mx-auto">
+                This link is currently on its initial version. Whenever you edit the destination URL, previous snapshots will appear here with instant 1-click restore.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
+              {linkHistory.map((h, idx) => (
+                <div
+                  key={h.id}
+                  className="p-3.5 rounded-xl border border-border bg-card hover:border-primary/30 transition-colors flex items-start justify-between gap-3 text-xs"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="text-[10px]">
+                        Version #{linkHistory.length - idx}
+                      </Badge>
+                      <span className="text-[10px] text-muted-foreground">
+                        {formatDate(h.changed_at)}
+                      </span>
+                    </div>
+                    <p className="font-mono text-[11px] text-foreground truncate max-w-sm" title={h.destination_url}>
+                      {h.destination_url}
+                    </p>
+                  </div>
+
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleRestoreHistory(h.id)}
+                    disabled={restoringHistoryId === h.id}
+                    className="gap-1.5 shrink-0 text-xs h-8 font-medium"
+                  >
+                    <RotateCcw className={`h-3 w-3 ${restoringHistoryId === h.id ? "animate-spin" : ""}`} />
+                    <span>{restoringHistoryId === h.id ? "Restoring..." : "Restore"}</span>
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="flex justify-end pt-2">
+            <Button variant="outline" onClick={() => setHistoryModalOpen(false)}>
+              Close
             </Button>
           </div>
         </div>

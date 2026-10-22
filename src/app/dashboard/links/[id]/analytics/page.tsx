@@ -17,6 +17,15 @@ import {
   Smartphone,
   Layers,
   Clock,
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  GitFork,
+  Trophy,
+  Zap,
+  Lightbulb,
+  ShieldCheck,
 } from "lucide-react";
 import {
   AreaChart,
@@ -31,7 +40,26 @@ import { DashboardLayout } from "@/components/layout/dashboard-layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { formatNumber, formatDate } from "@/lib/utils";
+import { useToast } from "@/components/ui/toast";
+import { formatNumber, formatDate, truncateUrl } from "@/lib/utils";
+
+interface SmartInsight {
+  id: string;
+  type: "spike" | "drop" | "milestone" | "referral_source" | "device_skew" | "health_warning" | "general";
+  title: string;
+  description: string;
+  badge: string;
+  actionSuggestion?: string;
+}
+
+interface VariantAnalytics {
+  id: string;
+  label: string;
+  destinationUrl: string;
+  weight: number;
+  clicks: number;
+  percentage: number;
+}
 
 interface AnalyticsData {
   link: {
@@ -39,6 +67,8 @@ interface AnalyticsData {
     shortCode: string;
     title: string | null;
     destinationUrl: string;
+    isAbTest?: boolean;
+    lastHealthStatus?: "healthy" | "broken" | "degraded" | "untested";
   };
   summary: {
     totalClicks: number;
@@ -53,16 +83,26 @@ interface AnalyticsData {
     byDevice: { name: string; count: number; percentage: number }[];
     byBrowser: { name: string; count: number; percentage: number }[];
     byOS: { name: string; count: number; percentage: number }[];
+    variants?: VariantAnalytics[];
+    smartInsights?: SmartInsight[];
   };
 }
 
 export default function LinkAnalyticsPage() {
   const params = useParams();
   const linkId = params.id as string;
+  const { toast } = useToast();
 
   const [timeRange, setTimeRange] = React.useState<"24h" | "7d" | "30d" | "90d" | "all">("7d");
   const [data, setData] = React.useState<AnalyticsData | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const [pinging, setPinging] = React.useState(false);
+  const [pingData, setPingData] = React.useState<{
+    status: string;
+    statusCode: number;
+    responseTimeMs: number;
+    isHealthy: boolean;
+  } | null>(null);
 
   const fetchAnalytics = React.useCallback(async () => {
     setLoading(true);
@@ -79,6 +119,30 @@ export default function LinkAnalyticsPage() {
     }
   }, [linkId, timeRange]);
 
+  const handlePingAutopilot = async () => {
+    if (!data?.link.shortCode) return;
+    setPinging(true);
+    try {
+      const res = await fetch(`/api/v1/links/${data.link.shortCode}/health`, {
+        method: "POST",
+      });
+      const json = await res.json();
+      if (res.ok) {
+        setPingData(json);
+        toast(
+          `Autopilot Ping: Status ${json.statusCode} (${json.responseTimeMs}ms) - ${json.status.toUpperCase()}`,
+          json.isHealthy ? "success" : "warning"
+        );
+      } else {
+        toast(json.error || "Failed to check destination health.", "error");
+      }
+    } catch {
+      toast("Health check request failed.", "error");
+    } finally {
+      setPinging(false);
+    }
+  };
+
   React.useEffect(() => {
     if (linkId) {
       fetchAnalytics();
@@ -90,7 +154,7 @@ export default function LinkAnalyticsPage() {
       <div className="space-y-8">
         {/* Header with back link and range selector */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <Link
               href="/dashboard"
               className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium transition-colors"
@@ -98,10 +162,18 @@ export default function LinkAnalyticsPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to Links</span>
             </Link>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl font-bold tracking-tight text-foreground">
                 {data?.link.title || (data ? `/${data.link.shortCode}` : "Link Analytics")}
               </h1>
+
+              {data?.link.isAbTest && (
+                <Badge variant="outline" className="text-xs bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20 gap-1">
+                  <GitFork className="h-3 w-3" />
+                  <span>A/B Traffic Split Active</span>
+                </Badge>
+              )}
+
               {data && (
                 <a
                   href={data.link.destinationUrl}
@@ -133,6 +205,202 @@ export default function LinkAnalyticsPage() {
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Smart Analytics Insights Banner */}
+        {data?.summary.smartInsights && data.summary.smartInsights.length > 0 && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-primary" />
+                <h2 className="text-sm font-bold text-foreground">Smart Analytics Insights</h2>
+              </div>
+              <span className="text-[11px] text-muted-foreground font-mono">
+                Rule-Based Intelligence
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {data.summary.smartInsights.map((insight) => (
+                <div
+                  key={insight.id}
+                  className={`p-4 rounded-xl border transition-all ${
+                    insight.type === "health_warning"
+                      ? "bg-rose-500/5 border-rose-500/30 text-rose-700 dark:text-rose-300"
+                      : insight.type === "spike"
+                      ? "bg-emerald-500/5 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                      : insight.type === "drop"
+                      ? "bg-amber-500/5 border-amber-500/30 text-amber-700 dark:text-amber-300"
+                      : "bg-card border-border text-foreground"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="text-xs font-bold">{insight.title}</span>
+                    <Badge
+                      variant="outline"
+                      className={`text-[10px] shrink-0 ${
+                        insight.type === "health_warning"
+                          ? "border-rose-500/30 text-rose-600 dark:text-rose-400"
+                          : insight.type === "spike"
+                          ? "border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                          : "border-primary/30 text-primary"
+                      }`}
+                    >
+                      {insight.badge}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {insight.description}
+                  </p>
+                  {insight.actionSuggestion && (
+                    <div className="mt-3 pt-2.5 border-t border-border/40 flex items-start gap-1.5 text-[11px] text-primary">
+                      <Lightbulb className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                      <span>{insight.actionSuggestion}</span>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* A/B Traffic Splitting & Winner Matrix */}
+        {data?.summary.variants && data.summary.variants.length > 0 && (
+          <Card className="p-6 border-indigo-500/30 bg-gradient-to-r from-indigo-500/[0.03] to-transparent space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <GitFork className="h-4 w-4 text-indigo-500" />
+                <h3 className="font-bold text-foreground text-sm">A/B Testing Traffic Matrix</h3>
+              </div>
+              <Badge variant="outline" className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 border-indigo-500/30">
+                Split Ratio: 50/50
+              </Badge>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Variant A (Original) */}
+              <div className="p-4 rounded-xl border border-border bg-card space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-xs text-foreground">Variant A (Primary)</span>
+                  <Badge variant="outline" className="text-[10px]">Weight: 50%</Badge>
+                </div>
+                <p className="font-mono text-[11px] text-muted-foreground truncate" title={data.link.destinationUrl}>
+                  {data.link.destinationUrl}
+                </p>
+                <div className="flex items-baseline justify-between pt-1">
+                  <span className="text-2xl font-extrabold text-foreground">
+                    {formatNumber(
+                      Math.max(
+                        0,
+                        data.summary.totalClicks -
+                          data.summary.variants.reduce((acc, v) => acc + v.clicks, 0)
+                      )
+                    )}
+                  </span>
+                  <span className="text-xs text-muted-foreground font-semibold">
+                    {data.summary.totalClicks > 0
+                      ? `${Math.round(
+                          (Math.max(
+                            0,
+                            data.summary.totalClicks -
+                              data.summary.variants.reduce((acc, v) => acc + v.clicks, 0)
+                          ) /
+                            data.summary.totalClicks) *
+                            100
+                        )}% of total clicks`
+                      : "0%"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Variant B and additional variants */}
+              {data.summary.variants.map((v) => {
+                const variantAClicks = Math.max(
+                  0,
+                  data.summary.totalClicks -
+                    data.summary.variants!.reduce((acc, item) => acc + item.clicks, 0)
+                );
+                const isWinner = v.clicks > variantAClicks;
+
+                return (
+                  <div
+                    key={v.id}
+                    className={`p-4 rounded-xl border bg-card space-y-3 relative ${
+                      isWinner ? "border-amber-500/50 shadow-xs" : "border-border"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-bold text-xs text-foreground">{v.label}</span>
+                        {isWinner && (
+                          <Badge variant="outline" className="text-[10px] text-amber-600 dark:text-amber-400 border-amber-500/30 gap-1">
+                            <Trophy className="h-3 w-3" />
+                            <span>Winner</span>
+                          </Badge>
+                        )}
+                      </div>
+                      <Badge variant="outline" className="text-[10px]">Weight: {v.weight}%</Badge>
+                    </div>
+                    <p className="font-mono text-[11px] text-muted-foreground truncate" title={v.destinationUrl}>
+                      {v.destinationUrl}
+                    </p>
+                    <div className="flex items-baseline justify-between pt-1">
+                      <span className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
+                        {formatNumber(v.clicks)}
+                      </span>
+                      <span className="text-xs text-muted-foreground font-semibold">
+                        {v.percentage}% of total clicks
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+        )}
+
+        {/* Autopilot Lite Diagnostics Bar */}
+        <div className="p-4 rounded-xl border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+              <Activity className="h-4 w-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-foreground">Link Autopilot Lite Status:</span>
+                <span
+                  className={`font-semibold capitalize px-2 py-0.5 rounded text-[11px] ${
+                    (pingData?.status || data?.link.lastHealthStatus) === "healthy"
+                      ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
+                      : (pingData?.status || data?.link.lastHealthStatus) === "broken"
+                      ? "bg-rose-500/10 text-rose-600 border border-rose-500/20"
+                      : "bg-muted text-muted-foreground border border-border"
+                  }`}
+                >
+                  {pingData?.status || data?.link.lastHealthStatus || "Untested"}
+                </span>
+                {pingData && (
+                  <span className="text-muted-foreground">
+                    ({pingData.statusCode} in {pingData.responseTimeMs}ms)
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                Autopilot monitors destination URLs to protect against 404 dead ends and server outages.
+              </p>
+            </div>
+          </div>
+
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handlePingAutopilot}
+            disabled={pinging}
+            className="gap-1.5 shrink-0 text-xs"
+          >
+            <Activity className={`h-3.5 w-3.5 ${pinging ? "animate-spin text-primary" : ""}`} />
+            <span>{pinging ? "Pinging..." : "Ping Destination Now"}</span>
+          </Button>
         </div>
 
         {/* Metric Overview Cards */}
@@ -394,3 +662,4 @@ export default function LinkAnalyticsPage() {
     </DashboardLayout>
   );
 }
+

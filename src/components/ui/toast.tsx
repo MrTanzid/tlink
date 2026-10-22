@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
+import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type ToastType = "success" | "error" | "info";
+type ToastType = "success" | "error" | "warning" | "info";
 
 interface ToastItem {
   id: string;
@@ -62,6 +62,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 "bg-emerald-50 text-emerald-950 border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-100 dark:border-emerald-800",
               t.type === "error" &&
                 "bg-rose-50 text-rose-950 border-rose-200 dark:bg-rose-950/80 dark:text-rose-100 dark:border-rose-800",
+              t.type === "warning" &&
+                "bg-amber-50 text-amber-950 border-amber-200 dark:bg-amber-950/80 dark:text-amber-100 dark:border-amber-800",
               t.type === "info" &&
                 "bg-card text-foreground border-border"
             )}
@@ -74,6 +76,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               )}
               {t.type === "error" && (
                 <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
+              )}
+              {t.type === "warning" && (
+                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
               )}
               {t.type === "info" && (
                 <Info className="h-4 w-4 text-primary shrink-0" />
@@ -105,3 +110,4 @@ export function useToast() {
   }
   return context;
 }
+

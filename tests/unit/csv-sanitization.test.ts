@@ -48,3 +48,4 @@ describe("CSV Formula Injection Protection (RFC 4180)", () => {
     expect(csv).toContain('"Safe Title","25"');
   });
 });
+

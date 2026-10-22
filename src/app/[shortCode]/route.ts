@@ -27,7 +27,7 @@ export async function GET(
     // Query link from database
     const { data: link, error } = await adminDb
       .from("links")
-      .select("id, short_code, destination_url, status, expires_at, starts_at, max_clicks, password_hash, click_count")
+      .select("id, short_code, destination_url, status, expires_at, starts_at, max_clicks, password_hash, click_count, is_ab_test")
       .eq("short_code", code)
       .single();
 
@@ -67,6 +67,31 @@ export async function GET(
       return NextResponse.redirect(`${baseUrl}/verify?code=${encodeURIComponent(code)}`, 307);
     }
 
+    // 7. A/B Traffic Splitting calculation
+    let targetDestination = link.destination_url;
+    let selectedVariantId: string | null = null;
+
+    if (link.is_ab_test) {
+      const { data: variants } = await adminDb
+        .from("link_variants")
+        .select("id, destination_url, weight, label")
+        .eq("link_id", link.id);
+
+      if (variants && variants.length > 0) {
+        // Roll random number 1 to 100
+        const roll = Math.floor(Math.random() * 100) + 1;
+        let cumulative = 0;
+        for (const variant of variants) {
+          cumulative += variant.weight;
+          if (roll <= cumulative) {
+            targetDestination = variant.destination_url;
+            selectedVariantId = variant.id;
+            break;
+          }
+        }
+      }
+    }
+
     // 7. Parse request analytics information
     const userAgent = req.headers.get("user-agent") || "";
     const isBot = BOT_REGEX.test(userAgent);
@@ -102,6 +127,7 @@ export async function GET(
       try {
         const { error: rpcError } = await adminDb.rpc("record_link_click", {
           p_link_id: link.id,
+          p_variant_id: selectedVariantId,
           p_country_code: countryCode,
           p_referrer_host: referrerHost,
           p_device_type: deviceType,
@@ -114,6 +140,7 @@ export async function GET(
           // Fallback manual update if RPC not applied
           await adminDb.from("click_events").insert({
             link_id: link.id,
+            variant_id: selectedVariantId,
             country_code: countryCode,
             referrer_host: referrerHost,
             device_type: deviceType,
@@ -134,8 +161,8 @@ export async function GET(
       }
     })();
 
-    // 9. Redirect to destination URL
-    const response = NextResponse.redirect(link.destination_url, 307);
+    // 10. Redirect to selected destination URL
+    const response = NextResponse.redirect(targetDestination, 307);
     response.headers.set("Cache-Control", "no-cache, no-store, max-age=0, must-revalidate");
     return response;
   } catch (err) {

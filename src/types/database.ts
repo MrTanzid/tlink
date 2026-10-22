@@ -1,6 +1,7 @@
 export type UserRole = "user" | "admin";
 export type AccountStatus = "active" | "suspended";
 export type LinkStatus = "active" | "disabled" | "expired" | "suspended";
+export type HealthStatus = "healthy" | "broken" | "degraded" | "unchecked";
 export type ReportStatus = "pending" | "investigating" | "resolved" | "dismissed";
 
 export interface Profile {
@@ -13,9 +14,48 @@ export interface Profile {
   updated_at: string;
 }
 
+export interface Folder {
+  id: string;
+  owner_id: string;
+  name: string;
+  color: string;
+  created_at: string;
+}
+
+export interface LinkVariant {
+  id: string;
+  link_id: string;
+  destination_url: string;
+  label: string;
+  weight: number;
+  click_count: number;
+  created_at: string;
+}
+
+export interface LinkHistory {
+  id: string;
+  link_id: string;
+  destination_url: string;
+  title: string | null;
+  changed_at: string;
+  changed_by: string | null;
+  version: number;
+}
+
+export interface LinkHealthCheck {
+  id: string;
+  link_id: string;
+  status_code: number | null;
+  response_time_ms: number | null;
+  is_healthy: boolean;
+  error_message: string | null;
+  checked_at: string;
+}
+
 export interface Link {
   id: string;
   owner_id: string | null;
+  folder_id: string | null;
   guest_token_hash: string | null;
   domain_id: string | null;
   short_code: string;
@@ -26,16 +66,23 @@ export interface Link {
   starts_at: string | null;
   max_clicks: number | null;
   password_hash: string | null;
+  is_ab_test: boolean;
+  is_monitored: boolean;
+  last_health_status: HealthStatus;
+  last_health_check_at: string | null;
   click_count: number;
   created_at: string;
   updated_at: string;
   last_clicked_at: string | null;
   tags?: Tag[];
+  variants?: LinkVariant[];
+  history?: LinkHistory[];
 }
 
 export interface ClickEvent {
   id: string;
   link_id: string;
+  variant_id: string | null;
   clicked_at: string;
   country_code: string | null;
   referrer_host: string | null;
@@ -56,6 +103,16 @@ export interface Tag {
 export interface LinkTag {
   link_id: string;
   tag_id: string;
+}
+
+export interface ApiKey {
+  id: string;
+  owner_id: string;
+  name: string;
+  key_prefix: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
 }
 
 export interface AbuseReport {
@@ -95,4 +152,11 @@ export interface AnalyticsSummary {
   byDevice: { name: string; count: number; percentage: number }[];
   byBrowser: { name: string; count: number; percentage: number }[];
   byOS: { name: string; count: number; percentage: number }[];
+  variants?: { id: string; label: string; destinationUrl: string; weight: number; clicks: number; percentage: number }[];
+  smartInsights?: {
+    type: "spike" | "drop" | "top_referrer" | "security" | "health" | "tip";
+    title: string;
+    description: string;
+    severity?: "info" | "warning" | "success";
+  }[];
 }
