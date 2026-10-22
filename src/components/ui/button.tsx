@@ -23,24 +23,24 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      "inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none select-none rounded-lg active:scale-[0.98]";
+      "inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none select-none rounded-xl active:scale-[0.98]";
 
     const variants = {
       primary:
-        "bg-primary text-primary-foreground hover:bg-blue-600 dark:hover:bg-blue-500 shadow-sm shadow-blue-500/20",
+        "bg-primary text-primary-foreground hover:opacity-90 shadow-subtle",
       secondary:
-        "bg-secondary text-secondary-foreground hover:bg-slate-200 dark:hover:bg-slate-800",
+        "bg-surface-2 text-foreground hover:bg-surface-3 border border-border/50",
       outline:
-        "border border-border bg-card hover:bg-muted text-foreground shadow-xs",
-      ghost: "hover:bg-muted text-foreground",
+        "border border-border bg-card hover:bg-surface-2 hover:border-zinc-400 dark:hover:border-zinc-600 text-foreground shadow-subtle",
+      ghost: "hover:bg-surface-2 text-foreground",
       destructive:
-        "bg-destructive text-destructive-foreground hover:bg-red-600 shadow-sm shadow-red-500/20",
+        "bg-destructive text-destructive-foreground hover:opacity-90 shadow-subtle",
     };
 
     const sizes = {
       sm: "h-8 px-3 text-xs gap-1.5",
-      md: "h-10 px-4 text-sm gap-2",
-      lg: "h-12 px-6 text-base gap-2.5",
+      md: "h-9 px-4 text-xs gap-2",
+      lg: "h-11 px-6 text-sm gap-2.5",
       icon: "h-9 w-9 p-0",
     };
 
@@ -58,4 +58,3 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   }
 );
 Button.displayName = "Button";
-
