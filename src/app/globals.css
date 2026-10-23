@@ -104,6 +104,25 @@
     linear-gradient(180deg, rgba(255, 255, 255, 0.035) 1px, transparent 0);
 }
 
+/* Luxury Cyber-Grid & Precision Line Patterns */
+.bg-grid-lines {
+  background-size: 48px 48px;
+  background-image: 
+    linear-gradient(to right, rgba(9, 10, 15, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 10, 15, 0.08) 1px, transparent 1px);
+}
+
+.dark .bg-grid-lines {
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+}
+
+.mask-radial-hero {
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 28%, #000 50%, transparent 98%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 28%, #000 50%, transparent 98%);
+}
+
 /* Luxury High-Precision Card Shadows */
 .shadow-subtle {
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 4px 12px 0 rgba(0, 0, 0, 0.02);

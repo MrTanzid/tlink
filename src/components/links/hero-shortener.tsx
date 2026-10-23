@@ -116,7 +116,7 @@ export function HeroShortener() {
         className="rounded-2xl border border-border bg-card/90 backdrop-blur-md p-4 sm:p-5 shadow-sm space-y-3.5 hover:border-zinc-400 dark:hover:border-zinc-700 transition-colors"
       >
         <div className="flex flex-col sm:flex-row gap-2.5">
-          <div className="relative flex-1">
+          <div className="relative flex-1 min-w-0">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground">
               <Link2 className="h-4 w-4" />
             </div>
@@ -173,7 +173,7 @@ export function HeroShortener() {
                 placeholder="my-custom-name"
                 value={customSlug}
                 onChange={(e) => setCustomSlug(e.target.value)}
-                className="font-mono text-xs h-10"
+                className="font-mono text-xs h-10 min-w-0 flex-1"
               />
             </div>
             <p className="text-[11px] text-muted-foreground">
@@ -219,7 +219,7 @@ export function HeroShortener() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <Button
                 variant={copied ? "secondary" : "primary"}
                 size="sm"
