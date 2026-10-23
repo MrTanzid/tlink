@@ -10,14 +10,33 @@ interface LogoProps {
 export function LogoMark({ className = "w-8 h-8" }: { className?: string }) {
   return (
     <div
-      className={`relative rounded-xl bg-foreground text-background flex items-center justify-center shadow-xs shrink-0 overflow-hidden ${className}`}
+      className={`relative rounded-xl bg-foreground text-background dark:bg-white dark:text-zinc-950 flex items-center justify-center shadow-xs shrink-0 overflow-hidden ${className}`}
+      style={{
+        width: 32,
+        height: 32,
+        minWidth: 32,
+        minHeight: 32,
+        maxWidth: 32,
+        maxHeight: 32,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
       aria-hidden="true"
     >
       <svg
         viewBox="0 0 32 32"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="w-[72%] h-[72%]"
+        width="22"
+        height="22"
+        style={{
+          width: 22,
+          height: 22,
+          maxWidth: 22,
+          maxHeight: 22,
+          display: "block",
+        }}
       >
         {/* Top T-bar with rounded pill aesthetic */}
         <path
@@ -59,6 +78,7 @@ export function Logo({
       href="/"
       aria-label="TLink Home"
       className={`group inline-flex items-center gap-2.5 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl ${className}`}
+      style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}
     >
       <LogoMark
         className={`${sizeClasses.icon} group-hover:scale-105 transition-transform duration-200`}
@@ -73,4 +93,3 @@ export function Logo({
     </Link>
   );
 }
-
