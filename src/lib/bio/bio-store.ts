@@ -39,8 +39,8 @@ memoryBioStore.set("tanzid", {
   bio: "Software Engineer & Builder. Creating cutting-edge web tools, private link infrastructure, and edge systems.",
   theme: "obsidian",
   socialLinks: {
-    github: "https://github.com",
-    twitter: "https://twitter.com",
+    github: "https://github.com/MrTanzid",
+    twitter: "https://twitter.com/tlinkbond",
     website: "https://ttech.bond",
   },
   customLinks: [
@@ -53,7 +53,7 @@ memoryBioStore.set("tanzid", {
     {
       id: "2",
       title: "GitHub Open Source Projects",
-      url: "https://github.com",
+      url: "https://github.com/MrTanzid",
     },
     {
       id: "3",

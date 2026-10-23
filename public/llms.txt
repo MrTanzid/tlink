@@ -8,7 +8,10 @@ TLink (https://tlink.bond) provides sub-100ms edge URL redirection, free vector 
 - **URL Shortener:** Convert long URLs into clean, fast short links with optional custom aliases (e.g. `tlink.bond/launch`).
 - **Vector QR Code Studio:** Generate scalable vector SVG and high-resolution PNG QR codes with configurable Reed-Solomon error correction (L, M, Q, H).
 - **Link-in-Bio Builder:** Build mobile-friendly bio pages at `tlink.bond/bio/[handle]` with custom links and social buttons.
-- **Zero-Cookie Telemetry:** Measure clicks, geographic countries, and device categories directly from stateless HTTP headers without cookies or GDPR consent banners.
+- **Zero-Cookie Telemetry:** Measure clicks, precise cities, countries, and device categories directly from stateless HTTP headers without cookies or GDPR consent banners.
+- **Precision City & Country Tracking:** Real-time edge geolocation mapping link engagement down to individual cities (e.g. New York, Tokyo, London, Dhaka).
+- **Device & OS Dynamic Routing:** Route iOS visitors to the App Store, Android to Google Play, and desktop to web landing pages from a single smart short link.
+- **OpenGraph Social Preview Customizer:** Customize preview card titles, descriptions, and banner images for Twitter, Discord, and LinkedIn bots.
 - **Developer REST API:** Programmatic link creation, bulk operations, and analytics queries using SHA-256 API tokens.
 - **SSRF and Threat Protection:** Pre-flight IP validation blocking loopbacks (127.0.0.1) and private RFC 1918 subnets.
 

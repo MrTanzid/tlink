@@ -20,7 +20,7 @@ export default function BlogIndexPage() {
   const [search, setSearch] = React.useState("");
   const [selectedCategory, setSelectedCategory] = React.useState<string>("All");
 
-  const categories = ["All", "Engineering", "Security", "Growth & Privacy", "Hardware & Print"];
+  const categories = ["All", "Engineering", "Security", "Growth & Privacy", "Hardware & Print", "Marketing & Strategy"];
 
   const filteredPosts = React.useMemo(() => {
     return BLOG_POSTS.filter((post) => {

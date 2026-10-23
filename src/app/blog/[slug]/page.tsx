@@ -62,15 +62,51 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
   const post = BLOG_POSTS.find((p) => p.slug === params.slug);
   if (!post) notFound();
 
-  // Simple markdown renderer for headers, bold, code blocks, lists
+  // Markdown renderer for headers, bold, code blocks, lists, and tables
   const renderContent = (content: string) => {
     const lines = content.trim().split("\n");
     const elements: React.ReactNode[] = [];
     let inCodeBlock = false;
     let codeBuffer: string[] = [];
+    let tableRows: string[][] = [];
+
+    const flushTable = (keyIdx: number) => {
+      if (tableRows.length > 0) {
+        const headerRow = tableRows[0];
+        const bodyRows = tableRows.slice(1).filter((r) => !r.every((c) => /^[:\s-]+$/.test(c)));
+        elements.push(
+          <div key={`table-wrapper-${keyIdx}`} className="my-6 overflow-x-auto rounded-xl border border-border">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="bg-muted/50 border-b border-border">
+                <tr>
+                  {headerRow.map((col, cIdx) => (
+                    <th key={`th-${cIdx}`} className="p-3 font-semibold text-foreground">
+                      {col.trim()}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {bodyRows.map((row, rIdx) => (
+                  <tr key={`tr-${rIdx}`} className="hover:bg-muted/20 transition-colors">
+                    {row.map((cell, cIdx) => (
+                      <td key={`td-${cIdx}`} className="p-3 text-muted-foreground whitespace-nowrap">
+                        {cell.trim().replace(/\*\*(.*?)\*\*/g, "$1")}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+        tableRows = [];
+      }
+    };
 
     lines.forEach((line, idx) => {
       if (line.startsWith("```")) {
+        flushTable(idx);
         if (inCodeBlock) {
           elements.push(
             <div
@@ -93,6 +129,16 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
         return;
       }
 
+      if (line.trim().startsWith("|")) {
+        const cells = line.split("|").slice(1, -1);
+        if (cells.length > 0) {
+          tableRows.push(cells);
+        }
+        return;
+      }
+
+      flushTable(idx);
+
       if (line.startsWith("### ")) {
         elements.push(
           <h3 key={idx} className="text-xl sm:text-2xl font-bold text-foreground mt-8 mb-3 tracking-tight">
@@ -113,10 +159,10 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
             {line.replace("> ", "")}
           </blockquote>
         );
-      } else if (line.startsWith("- ")) {
+      } else if (line.startsWith("- ") || line.startsWith("* ")) {
         elements.push(
           <li key={idx} className="text-xs sm:text-sm text-muted-foreground ml-5 list-disc leading-relaxed my-1">
-            {line.replace("- ", "")}
+            {line.replace(/^[-*]\s/, "")}
           </li>
         );
       } else if (/^\d+\.\s/.test(line)) {
@@ -133,6 +179,8 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
         );
       }
     });
+
+    flushTable(lines.length);
 
     return elements;
   };

@@ -138,7 +138,7 @@ export default function ContactPage() {
                     Your Name <span className="text-destructive">*</span>
                   </label>
                   <Input
-                    placeholder="Jane Doe"
+                    placeholder="Your full name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
@@ -151,7 +151,7 @@ export default function ContactPage() {
                   </label>
                   <Input
                     type="email"
-                    placeholder="jane@example.com"
+                    placeholder="you@domain.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
