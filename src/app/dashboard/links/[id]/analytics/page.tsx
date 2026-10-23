@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -78,6 +78,8 @@ interface AnalyticsData {
     last30DaysClicks: number;
     avgDailyClicks: number;
     clicksOverTime: { date: string; clicks: number }[];
+    byLocation?: { location: string; city: string; country: string; countryCode: string; count: number; percentage: number }[];
+    byCity?: { name: string; country: string; countryCode: string; count: number; percentage: number }[];
     byCountry: { name: string; count: number; percentage: number }[];
     byReferrer: { name: string; count: number; percentage: number }[];
     byDevice: { name: string; count: number; percentage: number }[];
@@ -96,6 +98,7 @@ export default function LinkAnalyticsPage() {
   const [timeRange, setTimeRange] = React.useState<"24h" | "7d" | "30d" | "90d" | "all">("7d");
   const [data, setData] = React.useState<AnalyticsData | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const [geoTab, setGeoTab] = React.useState<"locations" | "cities" | "countries">("locations");
   const [pinging, setPinging] = React.useState(false);
   const [pingData, setPingData] = React.useState<{
     status: string;
@@ -534,35 +537,139 @@ export default function LinkAnalyticsPage() {
 
         {/* Breakdown Grids */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Countries */}
+          {/* Precision Geographic Intelligence (City + Country) */}
           <Card className="p-6 space-y-4">
-            <div className="flex items-center gap-2">
-              <Globe2 className="h-4 w-4 text-primary" />
-              <h3 className="font-bold text-foreground text-sm">Top Geographic Locations</h3>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Globe2 className="h-4 w-4 text-primary" />
+                <h3 className="font-bold text-foreground text-sm">Top Geographic Locations</h3>
+              </div>
+              <div className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setGeoTab("locations")}
+                  className={`px-2.5 py-1 rounded-md font-medium transition-all ${
+                    geoTab === "locations"
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  City & Country
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGeoTab("cities")}
+                  className={`px-2.5 py-1 rounded-md font-medium transition-all ${
+                    geoTab === "cities"
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Cities
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGeoTab("countries")}
+                  className={`px-2.5 py-1 rounded-md font-medium transition-all ${
+                    geoTab === "countries"
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Countries
+                </button>
+              </div>
             </div>
 
             <div className="space-y-3">
-              {data?.summary.byCountry.length === 0 ? (
-                <p className="text-xs text-muted-foreground py-4 text-center">No location data yet.</p>
-              ) : (
-                data?.summary.byCountry.map((item) => (
-                  <div key={item.name} className="space-y-1">
-                    <div className="flex justify-between text-xs font-medium">
-                      <span className="text-foreground">{item.name}</span>
-                      <span className="text-muted-foreground">
-                        {item.count} clicks ({item.percentage}%)
-                      </span>
+              {geoTab === "locations" && (
+                (!data?.summary.byLocation || data.summary.byLocation.length === 0) ? (
+                  <p className="text-xs text-muted-foreground py-4 text-center">No precision location data recorded yet.</p>
+                ) : (
+                  data.summary.byLocation.map((item) => (
+                    <div key={item.location} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs font-medium">
+                        <div className="flex items-center gap-1.5 truncate max-w-[70%]">
+                          {item.countryCode && item.countryCode !== "XX" && (
+                            <span className="shrink-0 px-1.5 py-0.5 text-[10px] font-bold rounded bg-muted text-muted-foreground border border-border">
+                              {item.countryCode}
+                            </span>
+                          )}
+                          <span className="text-foreground truncate">{item.location}</span>
+                        </div>
+                        <span className="text-muted-foreground shrink-0">
+                          {item.count} clicks ({item.percentage}%)
+                        </span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
+                        <div
+                          className="h-full bg-primary rounded-full transition-all"
+                          style={{ width: `${item.percentage}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
-                      <div
-                        className="h-full bg-primary rounded-full transition-all"
-                        style={{ width: `${item.percentage}%` }}
-                      />
+                  ))
+                )
+              )}
+
+              {geoTab === "cities" && (
+                (!data?.summary.byCity || data.summary.byCity.length === 0) ? (
+                  <p className="text-xs text-muted-foreground py-4 text-center">No city data recorded yet.</p>
+                ) : (
+                  data.summary.byCity.map((item) => (
+                    <div key={`${item.name}-${item.countryCode}`} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs font-medium">
+                        <div className="flex items-center gap-1.5 truncate max-w-[70%]">
+                          {item.countryCode && item.countryCode !== "XX" && (
+                            <span className="shrink-0 px-1.5 py-0.5 text-[10px] font-bold rounded bg-muted text-muted-foreground border border-border">
+                              {item.countryCode}
+                            </span>
+                          )}
+                          <span className="text-foreground truncate">{item.name}</span>
+                          <span className="text-[11px] text-muted-foreground">({item.country})</span>
+                        </div>
+                        <span className="text-muted-foreground shrink-0">
+                          {item.count} clicks ({item.percentage}%)
+                        </span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-primary/20 overflow-hidden">
+                        <div
+                          className="h-full bg-primary rounded-full transition-all"
+                          style={{ width: `${item.percentage}%` }}
+                        />
+                      </div>
                     </div>
-                  </div>
-                ))
+                  ))
+                )
+              )}
+
+              {geoTab === "countries" && (
+                (!data?.summary.byCountry || data.summary.byCountry.length === 0) ? (
+                  <p className="text-xs text-muted-foreground py-4 text-center">No country data recorded yet.</p>
+                ) : (
+                  data.summary.byCountry.map((item) => (
+                    <div key={item.name} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs font-medium">
+                        <span className="text-foreground">{item.name}</span>
+                        <span className="text-muted-foreground shrink-0">
+                          {item.count} clicks ({item.percentage}%)
+                        </span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
+                        <div
+                          className="h-full bg-primary rounded-full transition-all"
+                          style={{ width: `${item.percentage}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))
+                )
               )}
             </div>
+
+            <p className="text-[11px] text-muted-foreground/80 pt-1 border-t border-border/50">
+              Zero-latency edge IP telemetry extracted directly from Cloudflare and Vercel infrastructure without tracking cookies.
+            </p>
           </Card>
 
           {/* Referrers */}

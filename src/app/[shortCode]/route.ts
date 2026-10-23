@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isReservedSlug } from "@/lib/urls/code-generator";
 import { getAppBaseUrl } from "@/lib/utils";
 import { getLinkAdvancedMeta } from "@/lib/urls/link-metadata";
+import { resolveGeoFromHeaders, recordGeoClickToBuffer } from "@/lib/analytics/geo";
 
 // Common crawler user agents
 const BOT_REGEX = /(bot|spider|crawl|slurp|facebookexternalhit|whatsapp|slackbot|telegrambot|twitterbot|linkedinbot|embedly|quora link preview|pinterest)/i;
@@ -84,13 +85,10 @@ export async function GET(
       ? rawDevice.charAt(0).toUpperCase() + rawDevice.slice(1)
       : "Desktop";
 
-    // Extract country from Cloudflare or Vercel headers if available
-    const countryCode = (
-      req.headers.get("cf-ipcountry") ||
-      req.headers.get("x-vercel-ip-country") ||
-      req.headers.get("x-country-code") ||
-      ""
-    ).toUpperCase() || null;
+    // Extract precise geographic telemetry from Cloudflare, Vercel, or dev headers
+    const geo = resolveGeoFromHeaders(req.headers, req.nextUrl.searchParams);
+    const countryCode = geo.countryCode;
+    const cityName = geo.cityName;
 
     // 9. Dynamic Destination Resolution (Priority: Geo -> Device/OS -> A/B Split -> Default)
     let targetDestination = link.destination_url;
@@ -184,9 +182,12 @@ export async function GET(
       }
     }
 
-    // 11. Record click event & Webhook alert asynchronously
+    // 11. Record click event & Webhook alert asynchronously with precision city telemetry
     (async () => {
       try {
+        // Asynchronously buffer geo click for real-time sub-millisecond precision
+        recordGeoClickToBuffer(link.id, cityName, countryCode).catch(() => {});
+
         const { error: rpcError } = await adminDb.rpc("record_link_click", {
           p_link_id: link.id,
           p_variant_id: selectedVariantId,
@@ -196,10 +197,11 @@ export async function GET(
           p_browser_family: browserFamily,
           p_os_family: osFamily,
           p_is_bot: isBot,
+          p_city_name: cityName,
         });
 
         if (rpcError) {
-          await adminDb.from("click_events").insert({
+          const insertPayload: Record<string, unknown> = {
             link_id: link.id,
             variant_id: selectedVariantId,
             country_code: countryCode,
@@ -208,7 +210,16 @@ export async function GET(
             browser_family: browserFamily,
             os_family: osFamily,
             is_bot: isBot,
-          });
+          };
+          if (cityName) {
+            insertPayload.city_name = cityName;
+          }
+          const { error: insertErr } = await adminDb.from("click_events").insert(insertPayload);
+          if (insertErr && cityName) {
+            // If column city_name not yet migrated in database, retry without city_name
+            delete insertPayload.city_name;
+            await adminDb.from("click_events").insert(insertPayload);
+          }
           await adminDb
             .from("links")
             .update({
@@ -218,7 +229,7 @@ export async function GET(
             .eq("id", link.id);
         }
 
-        // Webhook Trigger (Smart Spike Alert / Click Notification)
+        // Webhook Trigger (Smart Spike Alert / Click Notification) with City & Country precision
         if (advancedMeta.webhookUrl && !isBot) {
           const webhookPayload = {
             event: "link.clicked",
@@ -231,6 +242,9 @@ export async function GET(
             browser: browserFamily,
             os: osFamily,
             country: countryCode || "Unknown",
+            countryName: geo.countryName,
+            city: cityName || "Unknown",
+            location: geo.locationLabel,
             timestamp: new Date().toISOString(),
           };
 

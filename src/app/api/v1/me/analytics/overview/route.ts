@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth/auth-utils";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getCountryName, formatLocation } from "@/lib/analytics/geo";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,8 @@ export async function GET(_req: NextRequest) {
     let last7DaysClicks = 0;
     let last30DaysClicks = 0;
     const clicksOverTimeMap = new Map<string, number>();
+    const locationMap = new Map<string, { location: string; city: string; country: string; countryCode: string; count: number }>();
+    const cityMap = new Map<string, { name: string; country: string; countryCode: string; count: number }>();
 
     // Generate past 7 days keys
     for (let i = 6; i >= 0; i--) {
@@ -60,7 +63,7 @@ export async function GET(_req: NextRequest) {
 
       const { data: events } = await adminDb
         .from("click_events")
-        .select("clicked_at")
+        .select("clicked_at, country_code, city_name")
         .in("link_id", linkIds)
         .gte("clicked_at", thirtyDaysAgo.toISOString());
 
@@ -74,6 +77,40 @@ export async function GET(_req: NextRequest) {
             clicksOverTimeMap.set(dateKey, (clicksOverTimeMap.get(dateKey) || 0) + 1);
           }
         }
+
+        // Precision location aggregation
+        const rawCity = e.city_name ? String(e.city_name).trim() : null;
+        const rawCountry = e.country_code ? String(e.country_code).trim().toUpperCase() : null;
+        const countryTitle = rawCountry ? getCountryName(rawCountry) : "Unknown";
+        const locLabel = formatLocation(rawCity, rawCountry);
+
+        const existingLoc = locationMap.get(locLabel);
+        if (existingLoc) {
+          existingLoc.count++;
+        } else {
+          locationMap.set(locLabel, {
+            location: locLabel,
+            city: rawCity || (countryTitle !== "Unknown" ? `Undisclosed (${countryTitle})` : "Undisclosed"),
+            country: countryTitle,
+            countryCode: rawCountry || "XX",
+            count: 1,
+          });
+        }
+
+        if (rawCity) {
+          const cKey = `${rawCity}::${rawCountry || "XX"}`;
+          const existingCity = cityMap.get(cKey);
+          if (existingCity) {
+            existingCity.count++;
+          } else {
+            cityMap.set(cKey, {
+              name: rawCity,
+              country: countryTitle,
+              countryCode: rawCountry || "XX",
+              count: 1,
+            });
+          }
+        }
       });
     }
 
@@ -81,6 +118,31 @@ export async function GET(_req: NextRequest) {
       date,
       clicks,
     }));
+
+    const totalForGeo = Math.max(last30DaysClicks, 1);
+
+    const topLocations = Array.from(locationMap.values())
+      .map((item) => ({
+        location: item.location,
+        city: item.city,
+        country: item.country,
+        countryCode: item.countryCode,
+        count: item.count,
+        percentage: Math.round((item.count / totalForGeo) * 100),
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8);
+
+    const topCities = Array.from(cityMap.values())
+      .map((item) => ({
+        name: item.name,
+        country: item.country,
+        countryCode: item.countryCode,
+        count: item.count,
+        percentage: Math.round((item.count / totalForGeo) * 100),
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8);
 
     return NextResponse.json({
       totalLinks,
@@ -90,6 +152,8 @@ export async function GET(_req: NextRequest) {
       activeLinks,
       inactiveOrExpiredLinks,
       clicksOverTime,
+      topLocations,
+      topCities,
     });
   } catch (err) {
     console.error("Error in overview analytics:", err);

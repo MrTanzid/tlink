@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth/auth-utils";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateSmartInsights } from "@/lib/analytics/insights";
+import { getCountryName, formatLocation, getBufferedGeoClicks } from "@/lib/analytics/geo";
 
 export const dynamic = "force-dynamic";
 
@@ -73,7 +74,7 @@ export async function GET(
     const uniqueSignatures = new Set(
       humanClicks.map(
         (e) =>
-          `${e.country_code || "XX"}_${e.device_type || "d"}_${e.browser_family || "b"}_${e.os_family || "o"}_${e.clicked_at.slice(0, 10)}`
+          `${e.country_code || "XX"}_${e.city_name || "c"}_${e.device_type || "d"}_${e.browser_family || "b"}_${e.os_family || "o"}_${e.clicked_at.slice(0, 10)}`
       )
     );
     const uniqueVisitors = Math.min(totalClicks, uniqueSignatures.size || (humanClicks.length > 0 ? 1 : 0));
@@ -89,9 +90,13 @@ export async function GET(
     let last7DaysClicks = 0;
     let last30DaysClicks = 0;
 
-    // Aggregations
+    // Precision Location Maps
+    const locationMap = new Map<string, { location: string; city: string; country: string; countryCode: string; count: number }>();
+    const cityMap = new Map<string, { name: string; country: string; countryCode: string; count: number }>();
+    const countryMap = new Map<string, { name: string; code: string; count: number }>();
+
+    // Technology and referral maps
     const dateMap = new Map<string, number>();
-    const countryMap = new Map<string, number>();
     const referrerMap = new Map<string, number>();
     const deviceMap = new Map<string, number>();
     const browserMap = new Map<string, number>();
@@ -117,9 +122,55 @@ export async function GET(
       const dateKey = evt.clicked_at.slice(0, 10);
       dateMap.set(dateKey, (dateMap.get(dateKey) || 0) + 1);
 
-      // Country
-      const country = evt.country_code ? evt.country_code.toUpperCase() : "Unknown";
-      countryMap.set(country, (countryMap.get(country) || 0) + 1);
+      // Geographic Precision Extraction (City + Country)
+      const rawCity = evt.city_name ? String(evt.city_name).trim() : null;
+      const rawCountry = evt.country_code ? String(evt.country_code).trim().toUpperCase() : null;
+      const countryTitle = rawCountry ? getCountryName(rawCountry) : "Unknown";
+      const fullLocation = formatLocation(rawCity, rawCountry);
+
+      // 1. By Location (City, Country combined)
+      const locKey = fullLocation;
+      const existingLoc = locationMap.get(locKey);
+      if (existingLoc) {
+        existingLoc.count++;
+      } else {
+        locationMap.set(locKey, {
+          location: fullLocation,
+          city: rawCity || (countryTitle !== "Unknown" ? `Undisclosed (${countryTitle})` : "Undisclosed"),
+          country: countryTitle,
+          countryCode: rawCountry || "XX",
+          count: 1,
+        });
+      }
+
+      // 2. By City
+      if (rawCity) {
+        const cityKey = `${rawCity}::${rawCountry || "XX"}`;
+        const existingCity = cityMap.get(cityKey);
+        if (existingCity) {
+          existingCity.count++;
+        } else {
+          cityMap.set(cityKey, {
+            name: rawCity,
+            country: countryTitle,
+            countryCode: rawCountry || "XX",
+            count: 1,
+          });
+        }
+      }
+
+      // 3. By Country
+      const countryKey = rawCountry || "Unknown";
+      const existingCountry = countryMap.get(countryKey);
+      if (existingCountry) {
+        existingCountry.count++;
+      } else {
+        countryMap.set(countryKey, {
+          name: countryTitle,
+          code: rawCountry || "XX",
+          count: 1,
+        });
+      }
 
       // Referrer
       const ref = evt.referrer_host || "Direct / None";
@@ -138,6 +189,37 @@ export async function GET(
       osMap.set(os, (osMap.get(os) || 0) + 1);
     }
 
+    // Merge any real-time buffered geo clicks from Redis / memory
+    const bufferedGeo = await getBufferedGeoClicks(params.id);
+    for (const [mapKey, bufCount] of bufferedGeo.entries()) {
+      const [bufCity, bufCode] = mapKey.split("::");
+      const cleanCity = bufCity === "Undisclosed City" || !bufCity ? null : bufCity;
+      const cleanCode = bufCode === "XX" || !bufCode ? null : bufCode;
+      const locLabel = formatLocation(cleanCity, cleanCode);
+      const cTitle = cleanCode ? getCountryName(cleanCode) : "Unknown";
+
+      if (!locationMap.has(locLabel)) {
+        locationMap.set(locLabel, {
+          location: locLabel,
+          city: cleanCity || (cTitle !== "Unknown" ? `Undisclosed (${cTitle})` : "Undisclosed"),
+          country: cTitle,
+          countryCode: cleanCode || "XX",
+          count: bufCount,
+        });
+      }
+      if (cleanCity) {
+        const cKey = `${cleanCity}::${cleanCode || "XX"}`;
+        if (!cityMap.has(cKey)) {
+          cityMap.set(cKey, {
+            name: cleanCity,
+            country: cTitle,
+            countryCode: cleanCode || "XX",
+            count: bufCount,
+          });
+        }
+      }
+    }
+
     const clicksOverTime = Array.from(dateMap.entries()).map(([date, clicks]) => ({
       date,
       clicks,
@@ -151,12 +233,46 @@ export async function GET(
           percentage: totalClicks > 0 ? Math.round((count / totalClicks) * 100) : 0,
         }))
         .sort((a, b) => b.count - a.count);
-      return entries.slice(0, 10); // top 10
+      return entries.slice(0, 10);
     };
 
     const avgDailyClicks = daysInRange > 0 ? Number((totalClicks / daysInRange).toFixed(1)) : 0;
+    const totalForGeo = Math.max(totalClicks, 1);
 
-    const byCountry = buildBreakdown(countryMap);
+    // Formatted breakdowns for UI
+    const byLocation = Array.from(locationMap.values())
+      .map((item) => ({
+        location: item.location,
+        city: item.city,
+        country: item.country,
+        countryCode: item.countryCode,
+        count: item.count,
+        percentage: Math.round((item.count / totalForGeo) * 100),
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+
+    const byCity = Array.from(cityMap.values())
+      .map((item) => ({
+        name: item.name,
+        country: item.country,
+        countryCode: item.countryCode,
+        count: item.count,
+        percentage: Math.round((item.count / totalForGeo) * 100),
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+
+    const byCountry = Array.from(countryMap.values())
+      .map((item) => ({
+        name: item.name,
+        code: item.code,
+        count: item.count,
+        percentage: Math.round((item.count / totalForGeo) * 100),
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+
     const byReferrer = buildBreakdown(referrerMap);
     const byDevice = buildBreakdown(deviceMap);
     const byBrowser = buildBreakdown(browserMap);
@@ -192,6 +308,7 @@ export async function GET(
       byReferrer,
       byDevice,
       byCountry,
+      byCity,
       lastHealthStatus: link.last_health_status,
     });
 
@@ -212,6 +329,8 @@ export async function GET(
         last30DaysClicks,
         avgDailyClicks,
         clicksOverTime,
+        byLocation,
+        byCity,
         byCountry,
         byReferrer,
         byDevice,

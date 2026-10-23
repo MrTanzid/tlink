@@ -14,6 +14,7 @@ export function generateSmartInsights(params: {
   byReferrer: { name: string; count: number; percentage: number }[];
   byDevice: { name: string; count: number; percentage: number }[];
   byCountry: { name: string; count: number; percentage: number }[];
+  byCity?: { name: string; country: string; count: number; percentage: number }[];
   lastHealthStatus?: string;
 }): SmartInsight[] {
   const insights: SmartInsight[] = [];
@@ -25,6 +26,7 @@ export function generateSmartInsights(params: {
     byReferrer,
     byDevice,
     byCountry,
+    byCity,
     lastHealthStatus,
   } = params;
 
@@ -90,6 +92,19 @@ export function generateSmartInsights(params: {
         type: "tip",
         title: `High Engagement in ${topCountry.name}`,
         description: `Over half (${topCountry.percentage}%) of your clicks originate from ${topCountry.name}. Schedule posts to align with their peak timezone hours.`,
+        severity: "info",
+      });
+    }
+  }
+
+  // 7. Metro / City Hotspot Concentration
+  if (byCity && byCity.length > 0) {
+    const topCity = byCity[0];
+    if (topCity.percentage >= 35 && topCity.name && !topCity.name.toLowerCase().includes("undisclosed")) {
+      insights.push({
+        type: "tip",
+        title: `Metro Hotspot: ${topCity.name}`,
+        description: `${topCity.percentage}% of your visitors are concentrated in ${topCity.name}, ${topCity.country}. Tailoring localized campaigns or time-sensitive releases for this city can drive higher conversions.`,
         severity: "info",
       });
     }
