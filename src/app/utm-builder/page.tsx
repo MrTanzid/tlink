@@ -5,13 +5,17 @@ import { UtmBuilderTool } from "@/components/tools/utm-builder-tool";
 import { Compass, Sparkles, BarChart, ArrowUpRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Free UTM Campaign URL Builder",
-  description: "Generate tracking URLs with UTM parameters for Google Analytics, newsletters, and ad campaigns. Shorten immediately into manageable trackable links.",
+  title: "Free UTM Campaign URL Builder & Analytics Tag Generator | TLink",
+  description:
+    "Assemble standardized Google Analytics UTM parameters (source, medium, campaign, term, content) with live URL preview and 1-click short link creation.",
+  alternates: {
+    canonical: "/utm-builder",
+  },
 };
 
 export default function UtmBuilderPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
       <Header />
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">

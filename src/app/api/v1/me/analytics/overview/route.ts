@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-
-export const dynamic = "force-dynamic";
 import { getSessionUser } from "@/lib/auth/auth-utils";
 import { createAdminClient } from "@/lib/supabase/admin";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(_req: NextRequest) {
   try {

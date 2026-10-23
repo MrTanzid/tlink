@@ -145,7 +145,7 @@ export async function performSafetyCheck(
         signal: controller.signal,
         redirect: "follow",
         headers: {
-          "User-Agent": "TTechLink-SafetyBot/1.0 (+https://tlink.app/safety)",
+          "User-Agent": "TLink-SafetyBot/1.0 (+https://tlink.bond/safety-checker)",
         },
       });
 

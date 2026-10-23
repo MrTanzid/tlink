@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -410,7 +410,7 @@ export default function LinkAnalyticsPage() {
               Total Clicks
             </span>
             <p className="text-2xl font-extrabold text-foreground">
-              {data ? formatNumber(data.summary.totalClicks) : "—"}
+              {data ? formatNumber(data.summary.totalClicks) : "-"}
             </p>
           </Card>
 
@@ -419,7 +419,7 @@ export default function LinkAnalyticsPage() {
               Unique Visitors
             </span>
             <p className="text-2xl font-extrabold text-primary">
-              {data ? formatNumber(data.summary.uniqueVisitors) : "—"}
+              {data ? formatNumber(data.summary.uniqueVisitors) : "-"}
             </p>
           </Card>
 
@@ -428,7 +428,7 @@ export default function LinkAnalyticsPage() {
               Clicks Today
             </span>
             <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
-              {data ? formatNumber(data.summary.todayClicks) : "—"}
+              {data ? formatNumber(data.summary.todayClicks) : "-"}
             </p>
           </Card>
 
@@ -437,7 +437,7 @@ export default function LinkAnalyticsPage() {
               Last 7 Days
             </span>
             <p className="text-2xl font-extrabold text-foreground">
-              {data ? formatNumber(data.summary.last7DaysClicks) : "—"}
+              {data ? formatNumber(data.summary.last7DaysClicks) : "-"}
             </p>
           </Card>
 
@@ -446,7 +446,7 @@ export default function LinkAnalyticsPage() {
               Last 30 Days
             </span>
             <p className="text-2xl font-extrabold text-foreground">
-              {data ? formatNumber(data.summary.last30DaysClicks) : "—"}
+              {data ? formatNumber(data.summary.last30DaysClicks) : "-"}
             </p>
           </Card>
 
@@ -455,7 +455,7 @@ export default function LinkAnalyticsPage() {
               Daily Average
             </span>
             <p className="text-2xl font-extrabold text-indigo-500">
-              {data ? data.summary.avgDailyClicks : "—"}
+              {data ? data.summary.avgDailyClicks : "-"}
             </p>
           </Card>
         </div>

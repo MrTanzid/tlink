@@ -5,6 +5,7 @@ import { UAParser } from "ua-parser-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isReservedSlug } from "@/lib/urls/code-generator";
 import { getAppBaseUrl } from "@/lib/utils";
+import { getLinkAdvancedMeta } from "@/lib/urls/link-metadata";
 
 // Common crawler user agents
 const BOT_REGEX = /(bot|spider|crawl|slurp|facebookexternalhit|whatsapp|slackbot|telegrambot|twitterbot|linkedinbot|embedly|quora link preview|pinterest)/i;
@@ -27,7 +28,7 @@ export async function GET(
     // Query link from database
     const { data: link, error } = await adminDb
       .from("links")
-      .select("id, short_code, destination_url, status, expires_at, starts_at, max_clicks, password_hash, click_count, is_ab_test")
+      .select("id, short_code, destination_url, title, status, expires_at, starts_at, max_clicks, password_hash, click_count, is_ab_test")
       .eq("short_code", code)
       .single();
 
@@ -67,18 +68,58 @@ export async function GET(
       return NextResponse.redirect(`${baseUrl}/verify?code=${encodeURIComponent(code)}`, 307);
     }
 
-    // 7. A/B Traffic Splitting calculation
+    // 7. Load Advanced Metadata (OS routing, Geo-targets, OpenGraph, Webhook)
+    const advancedMeta = await getLinkAdvancedMeta(link.id, link.short_code);
+
+    // 8. Parse request analytics information & user agent
+    const userAgent = req.headers.get("user-agent") || "";
+    const isBot = BOT_REGEX.test(userAgent);
+    const isPreviewRequest = req.nextUrl.searchParams.has("preview");
+
+    const ua = new UAParser(userAgent);
+    const browserFamily = ua.getBrowser().name || "Unknown";
+    const osFamily = ua.getOS().name || "Unknown";
+    const rawDevice = ua.getDevice().type;
+    const deviceType = rawDevice
+      ? rawDevice.charAt(0).toUpperCase() + rawDevice.slice(1)
+      : "Desktop";
+
+    // Extract country from Cloudflare or Vercel headers if available
+    const countryCode = (
+      req.headers.get("cf-ipcountry") ||
+      req.headers.get("x-vercel-ip-country") ||
+      req.headers.get("x-country-code") ||
+      ""
+    ).toUpperCase() || null;
+
+    // 9. Dynamic Destination Resolution (Priority: Geo -> Device/OS -> A/B Split -> Default)
     let targetDestination = link.destination_url;
     let selectedVariantId: string | null = null;
 
-    if (link.is_ab_test) {
+    // 9a. Geo-Targeted Routing (Header-Based)
+    if (countryCode && advancedMeta.geoTargets && advancedMeta.geoTargets[countryCode]) {
+      targetDestination = advancedMeta.geoTargets[countryCode];
+    }
+    // 9b. Device & OS Dynamic Routing (iOS / Android)
+    else if (
+      (osFamily.toLowerCase().includes("ios") || /iPhone|iPad|iPod/i.test(userAgent)) &&
+      advancedMeta.iosUrl
+    ) {
+      targetDestination = advancedMeta.iosUrl;
+    } else if (
+      (osFamily.toLowerCase().includes("android") || /Android/i.test(userAgent)) &&
+      advancedMeta.androidUrl
+    ) {
+      targetDestination = advancedMeta.androidUrl;
+    }
+    // 9c. 50/50 A/B Traffic Splitting
+    else if (link.is_ab_test) {
       const { data: variants } = await adminDb
         .from("link_variants")
         .select("id, destination_url, weight, label")
         .eq("link_id", link.id);
 
       if (variants && variants.length > 0) {
-        // Roll random number 1 to 100
         const roll = Math.floor(Math.random() * 100) + 1;
         let cumulative = 0;
         for (const variant of variants) {
@@ -92,23 +133,45 @@ export async function GET(
       }
     }
 
-    // 7. Parse request analytics information
-    const userAgent = req.headers.get("user-agent") || "";
-    const isBot = BOT_REGEX.test(userAgent);
+    // 10. OpenGraph Social Card Injection (For Discord, Twitter, WhatsApp, Facebook bots)
+    if ((isBot || isPreviewRequest) && (advancedMeta.ogTitle || advancedMeta.ogDescription || advancedMeta.ogImage)) {
+      const escapeHtml = (str: string | null | undefined) =>
+        (str || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m] || m));
 
-    const ua = new UAParser(userAgent);
-    const browserFamily = ua.getBrowser().name || "Unknown";
-    const osFamily = ua.getOS().name || "Unknown";
-    const rawDevice = ua.getDevice().type;
-    const deviceType = rawDevice
-      ? rawDevice.charAt(0).toUpperCase() + rawDevice.slice(1)
-      : "Desktop";
+      const metaTitle = escapeHtml(advancedMeta.ogTitle || link.title || code);
+      const metaDesc = escapeHtml(advancedMeta.ogDescription || `Short link for ${link.destination_url}`);
+      const metaImg = escapeHtml(advancedMeta.ogImage || `${baseUrl}/og-preview.png`);
 
-    // Extract country from Cloudflare or Vercel headers if available
-    const countryCode =
-      req.headers.get("cf-ipcountry") ||
-      req.headers.get("x-vercel-ip-country") ||
-      null;
+      const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>${metaTitle}</title>
+  <meta name="description" content="${metaDesc}" />
+  <meta property="og:title" content="${metaTitle}" />
+  <meta property="og:description" content="${metaDesc}" />
+  <meta property="og:image" content="${metaImg}" />
+  <meta property="og:url" content="${baseUrl}/${code}" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${metaTitle}" />
+  <meta name="twitter:description" content="${metaDesc}" />
+  <meta name="twitter:image" content="${metaImg}" />
+  <meta http-equiv="refresh" content="0;url=${targetDestination}" />
+</head>
+<body style="background:#08090C;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
+  <p>Redirecting to <a href="${targetDestination}" style="color:#A7F432;">${targetDestination}</a>...</p>
+</body>
+</html>`;
+
+      return new NextResponse(html, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+        },
+      });
+    }
 
     // Referrer
     const rawReferer = req.headers.get("referer");
@@ -121,8 +184,7 @@ export async function GET(
       }
     }
 
-    // 8. Record click event asynchronously
-    // Using atomic RPC record_link_click defined in schema migration
+    // 11. Record click event & Webhook alert asynchronously
     (async () => {
       try {
         const { error: rpcError } = await adminDb.rpc("record_link_click", {
@@ -137,7 +199,6 @@ export async function GET(
         });
 
         if (rpcError) {
-          // Fallback manual update if RPC not applied
           await adminDb.from("click_events").insert({
             link_id: link.id,
             variant_id: selectedVariantId,
@@ -156,12 +217,35 @@ export async function GET(
             })
             .eq("id", link.id);
         }
+
+        // Webhook Trigger (Smart Spike Alert / Click Notification)
+        if (advancedMeta.webhookUrl && !isBot) {
+          const webhookPayload = {
+            event: "link.clicked",
+            linkId: link.id,
+            shortCode: code,
+            shortUrl: `${baseUrl}/${code}`,
+            destinationUrl: targetDestination,
+            clickCount: (link.click_count || 0) + 1,
+            device: deviceType,
+            browser: browserFamily,
+            os: osFamily,
+            country: countryCode || "Unknown",
+            timestamp: new Date().toISOString(),
+          };
+
+          fetch(advancedMeta.webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(webhookPayload),
+          }).catch((whErr) => console.warn("Webhook dispatch failed:", whErr));
+        }
       } catch (clickErr) {
         console.error("Error recording click event:", clickErr);
       }
     })();
 
-    // 10. Redirect to selected destination URL
+    // 12. HTTP 307 Temporary Redirect
     const response = NextResponse.redirect(targetDestination, 307);
     response.headers.set("Cache-Control", "no-cache, no-store, max-age=0, must-revalidate");
     return response;

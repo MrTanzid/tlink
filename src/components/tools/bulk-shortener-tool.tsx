@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import { Upload, Download, Check, AlertCircle, Layers, FileText, ArrowRight, Loader2 } from "lucide-react";
@@ -190,7 +190,7 @@ export function BulkShortenerTool() {
         <Button
           onClick={handleProcessBulk}
           isLoading={processing}
-          className="gap-2"
+          className="gap-2 rounded-xl text-xs active:scale-95 transition-all shadow-sm bg-palette-lime text-black hover:brightness-105 glow-lime-sm font-semibold"
         >
           <Layers className="h-4 w-4" />
           <span>Process Bulk Shortening</span>
@@ -245,7 +245,7 @@ export function BulkShortenerTool() {
                           {r.shortUrl}
                         </a>
                       ) : (
-                        <span className="text-muted-foreground">—</span>
+                        <span className="text-muted-foreground">-</span>
                       )}
                     </td>
                     <td className="px-4 py-3 max-w-xs truncate text-muted-foreground">

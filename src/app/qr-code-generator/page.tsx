@@ -5,13 +5,17 @@ import { QrGenerator } from "@/components/qr/qr-generator";
 import { QrCode, Sparkles, ShieldCheck, Zap } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Free Custom QR Code Generator",
-  description: "Create, customize, and download high-resolution QR codes in PNG and SVG formats. No subscriptions or hidden fees.",
+  title: "Free Vector SVG & High-DPI PNG QR Code Generator | TLink",
+  description:
+    "Create, customize, and download lossless vector SVG and high-resolution PNG QR codes with smartphone viewfinder simulator. 100% free with zero watermarks or subscriptions.",
+  alternates: {
+    canonical: "/qr-code-generator",
+  },
 };
 
 export default function QrCodeGeneratorPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
       <Header />
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
@@ -29,7 +33,7 @@ export default function QrCodeGeneratorPage() {
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-6 sm:p-10 shadow-sm max-w-5xl mx-auto mb-16">
-          <QrGenerator initialUrl="https://tlink.app" />
+          <QrGenerator initialUrl="https://tlink.bond" />
         </div>
 
         {/* Feature badges */}

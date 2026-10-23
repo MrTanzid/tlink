@@ -1,7 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { Link2, Copy, Check, ExternalLink, QrCode, ArrowRight, Sparkles, AlertCircle, ShieldCheck } from "lucide-react";
+import {
+  Link2,
+  Copy,
+  Check,
+  ExternalLink,
+  QrCode,
+  ArrowRight,
+  Sparkles,
+  AlertCircle,
+  SlidersHorizontal,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
@@ -35,14 +45,13 @@ export function HeroShortener() {
     setError(null);
 
     if (!url.trim()) {
-      setError("Please enter a valid destination URL.");
+      setError("Please enter a valid destination link.");
       return;
     }
 
-    // Client-side quick check
     const clientVal = validateDestinationUrl(url);
     if (!clientVal.isValid) {
-      setError(clientVal.error || "Enter a valid HTTP or HTTPS URL.");
+      setError(clientVal.error || "Enter a valid HTTP or HTTPS web address.");
       return;
     }
 
@@ -79,9 +88,9 @@ export function HeroShortener() {
         createdAt: data.createdAt,
       });
 
-      toast("Link shortened successfully!", "success");
+      toast("Short link created successfully.", "success");
     } catch {
-      setError("Network error. Could not connect to the shortening service.");
+      setError("Network connection issue. Please check your network and retry.");
     } finally {
       setLoading(false);
     }
@@ -89,34 +98,41 @@ export function HeroShortener() {
 
   const handleCopy = async () => {
     if (!result?.shortUrl) return;
-    await navigator.clipboard.writeText(result.shortUrl);
-    setCopied(true);
-    toast("Link copied to clipboard.", "success");
-    setTimeout(() => setCopied(false), 2500);
+    try {
+      await navigator.clipboard.writeText(result.shortUrl);
+      setCopied(true);
+      toast("Link copied to clipboard.", "success");
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      toast("Could not copy automatically. Please copy manually.", "error");
+    }
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-6">
+    <div className="w-full max-w-2xl mx-auto space-y-4">
       {/* Shortening Form Card */}
       <form
         onSubmit={handleShorten}
-        className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xl shadow-primary/5 space-y-4"
+        className="rounded-2xl border border-border bg-card/90 backdrop-blur-md p-4 sm:p-5 shadow-sm space-y-3.5 hover:border-zinc-400 dark:hover:border-zinc-700 transition-colors"
       >
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground">
               <Link2 className="h-4 w-4" />
             </div>
             <input
-              type="text"
-              placeholder="Paste your long link here (e.g. https://example.com/very/long/url)..."
+              type="url"
+              inputMode="url"
+              placeholder="Paste any long link (e.g. https://yourwebsite.com/article)..."
               value={url}
               onChange={(e) => {
                 setUrl(e.target.value);
                 if (error) setError(null);
               }}
               disabled={loading}
-              className="w-full h-12 pl-10 pr-4 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-transparent transition-all"
+              className="w-full h-12 pl-10 pr-4 rounded-xl border border-border bg-surface-2/60 hover:bg-surface-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-palette-lime/40 focus:border-palette-lime/60 transition-all font-mono text-xs sm:text-sm"
+              aria-label="Destination URL"
+              required
             />
           </div>
 
@@ -124,50 +140,51 @@ export function HeroShortener() {
             type="submit"
             size="lg"
             isLoading={loading}
-            className="h-12 px-6 shrink-0 font-semibold gap-2"
+            className="h-12 px-6 shrink-0 font-semibold gap-2 rounded-xl text-xs active:scale-[0.98] transition-all bg-palette-lime text-black hover:brightness-105"
           >
             <span>Shorten Link</span>
             <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
 
-        {/* Toggle optional alias */}
-        <div className="flex items-center justify-between text-xs pt-1">
+        {/* Custom Slug Toggle */}
+        <div className="flex items-center justify-between text-xs pt-1 px-1">
           <button
             type="button"
             onClick={() => setShowAdvanced(!showAdvanced)}
-            className="text-primary hover:underline font-medium flex items-center gap-1"
+            className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 transition-colors focus:outline-none"
           >
-            <span>{showAdvanced ? "Hide options" : "Customize link alias"}</span>
+            <SlidersHorizontal className="w-3 h-3" />
+            <span>{showAdvanced ? "Hide custom alias" : "Add custom alias (optional)"}</span>
           </button>
-          <span className="text-muted-foreground text-[11px]">Free guest shortening</span>
+          <span className="text-muted-foreground text-[11px] font-mono">Free permanent link</span>
         </div>
 
         {showAdvanced && (
-          <div className="pt-2 space-y-2 animate-in fade-in">
-            <label className="block text-xs font-medium text-foreground">
-              Custom Alias (Registered accounts only)
+          <div className="pt-2 space-y-2 border-t border-border/60">
+            <label className="block text-xs font-semibold text-foreground">
+              Custom Alias
             </label>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground font-mono bg-muted px-2.5 py-2 rounded-lg border border-border">
-                tlink.app/
+              <span className="text-xs text-muted-foreground font-mono bg-surface-2 px-3 py-2 rounded-lg border border-border shrink-0">
+                tlink.bond/
               </span>
               <Input
                 placeholder="my-custom-name"
                 value={customSlug}
                 onChange={(e) => setCustomSlug(e.target.value)}
-                className="font-mono text-xs"
+                className="font-mono text-xs h-10"
               />
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Custom aliases require a free registered account to reserve permanently.
+              Make your link memorable with a short name like tlink.bond/launch.
             </p>
           </div>
         )}
 
         {/* Error message */}
         {error && (
-          <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium animate-in fade-in">
+          <div className="flex items-center gap-2 p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -176,28 +193,28 @@ export function HeroShortener() {
 
       {/* Result Card */}
       {result && (
-        <div className="rounded-2xl border border-primary/30 bg-card p-5 sm:p-6 shadow-lg shadow-primary/5 space-y-4 animate-in fade-in slide-in-from-top-3">
+        <div className="rounded-2xl border border-palette-lime/40 bg-card p-4 sm:p-5 shadow-sm space-y-3 animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-palette-lime">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Short Link Created</span>
+              <span>Link Ready to Share</span>
             </div>
-            <span className="text-xs text-muted-foreground">
-              Ready to share
+            <span className="text-[11px] text-muted-foreground font-mono">
+              Redirecting at edge
             </span>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-border bg-background">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-border bg-surface-1">
             <div className="min-w-0">
               <a
                 href={result.shortUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono text-base font-bold text-primary hover:underline truncate block"
+                className="font-mono text-base font-bold text-foreground hover:text-palette-lime underline underline-offset-4 truncate block transition-colors"
               >
                 {result.shortUrl}
               </a>
-              <p className="text-xs text-muted-foreground truncate max-w-md mt-0.5">
+              <p className="text-xs text-muted-foreground truncate max-w-md mt-0.5 font-mono text-[11px]">
                 Target: {result.destinationUrl}
               </p>
             </div>
@@ -207,9 +224,13 @@ export function HeroShortener() {
                 variant={copied ? "secondary" : "primary"}
                 size="sm"
                 onClick={handleCopy}
-                className="gap-1.5"
+                className="gap-1.5 rounded-lg text-xs font-semibold"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
                 <span>{copied ? "Copied" : "Copy"}</span>
               </Button>
 
@@ -217,8 +238,8 @@ export function HeroShortener() {
                 variant="outline"
                 size="sm"
                 onClick={() => setQrModalOpen(true)}
-                title="Generate QR code"
-                className="gap-1.5"
+                title="Download QR code"
+                className="gap-1.5 rounded-lg text-xs font-medium"
               >
                 <QrCode className="h-3.5 w-3.5" />
                 <span>QR Code</span>
@@ -228,8 +249,8 @@ export function HeroShortener() {
                 href={result.shortUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                title="Visit link"
+                className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-border hover:bg-surface-2 text-muted-foreground hover:text-foreground transition-colors"
+                title="Open short link"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
@@ -242,8 +263,8 @@ export function HeroShortener() {
       <Modal
         isOpen={qrModalOpen}
         onClose={() => setQrModalOpen(false)}
-        title="QR Code for Short Link"
-        description="Scan with any smartphone camera or download high-resolution PNG / SVG."
+        title="Vector QR Code for Short Link"
+        description="Scan with any smartphone or export in lossless vector SVG and high-resolution PNG."
         className="max-w-2xl"
       >
         {result?.shortUrl && <QrGenerator initialUrl={result.shortUrl} />}
@@ -251,4 +272,3 @@ export function HeroShortener() {
     </div>
   );
 }
-

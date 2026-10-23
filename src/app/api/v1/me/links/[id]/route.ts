@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-
-export const dynamic = "force-dynamic";
 import { z } from "zod";
 import { getSessionUser, logAuditEvent } from "@/lib/auth/auth-utils";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { validateDestinationUrl } from "@/lib/urls/validation";
 import { getAppBaseUrl } from "@/lib/utils";
+import { getLinkAdvancedMeta, saveLinkAdvancedMeta } from "@/lib/urls/link-metadata";
+
+export const dynamic = "force-dynamic";
 
 const updateLinkSchema = z.object({
   title: z.string().max(255).optional().nullable(),
@@ -15,6 +16,13 @@ const updateLinkSchema = z.object({
   startsAt: z.string().datetime().optional().nullable(),
   maxClicks: z.number().int().positive().optional().nullable(),
   tags: z.array(z.string()).optional(),
+  iosUrl: z.string().optional().nullable(),
+  androidUrl: z.string().optional().nullable(),
+  geoTargets: z.record(z.string()).optional().nullable(),
+  ogTitle: z.string().max(255).optional().nullable(),
+  ogDescription: z.string().max(1000).optional().nullable(),
+  ogImage: z.string().optional().nullable(),
+  webhookUrl: z.string().optional().nullable(),
 });
 
 export async function GET(
@@ -41,6 +49,7 @@ export async function GET(
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const tags = (link.link_tags || []).map((lt: any) => lt.tags).filter(Boolean);
+    const advancedMeta = await getLinkAdvancedMeta(link.id, link.short_code);
 
     return NextResponse.json({
       id: link.id,
@@ -58,6 +67,7 @@ export async function GET(
       updatedAt: link.updated_at,
       lastClickedAt: link.last_clicked_at,
       tags,
+      ...advancedMeta,
     });
   } catch (err) {
     console.error("Error fetching single link:", err);
@@ -101,7 +111,22 @@ export async function PATCH(
       );
     }
 
-    const { title, destinationUrl, status, expiresAt, startsAt, maxClicks, tags } = parseResult.data;
+    const {
+      title,
+      destinationUrl,
+      status,
+      expiresAt,
+      startsAt,
+      maxClicks,
+      tags,
+      iosUrl,
+      androidUrl,
+      geoTargets,
+      ogTitle,
+      ogDescription,
+      ogImage,
+      webhookUrl,
+    } = parseResult.data;
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const updateData: Record<string, any> = {
@@ -147,6 +172,17 @@ export async function PATCH(
       console.error("Error updating link:", updateError);
       return NextResponse.json({ error: "Failed to update link." }, { status: 500 });
     }
+
+    // Save advanced metadata (OS, Geo, OpenGraph, Webhook)
+    await saveLinkAdvancedMeta(existingLink.id, existingLink.short_code, {
+      iosUrl,
+      androidUrl,
+      geoTargets,
+      ogTitle,
+      ogDescription,
+      ogImage,
+      webhookUrl,
+    });
 
     // Sync tags if provided
     if (tags && Array.isArray(tags)) {

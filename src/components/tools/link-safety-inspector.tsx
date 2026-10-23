@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import {
@@ -88,7 +88,7 @@ export function LinkSafetyInspector({ initialUrl = "" }: { initialUrl?: string }
             type="submit"
             size="lg"
             isLoading={loading}
-            className="h-12 px-6 shrink-0 gap-2 font-semibold shadow-sm shadow-primary/20"
+            className="h-12 px-6 shrink-0 gap-2 font-semibold shadow-sm rounded-xl active:scale-95 transition-all bg-palette-lime text-black hover:brightness-105 glow-lime-sm"
           >
             <ShieldCheck className="h-4 w-4" />
             <span>Scan Security</span>
@@ -186,7 +186,7 @@ export function LinkSafetyInspector({ initialUrl = "" }: { initialUrl?: string }
                 Response Latency
               </span>
               <p className="text-sm font-bold text-foreground font-mono">
-                {result.responseTimeMs ? `${result.responseTimeMs} ms` : "—"}
+                {result.responseTimeMs ? `${result.responseTimeMs} ms` : "-"}
               </p>
             </div>
 

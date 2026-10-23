@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-
-export const dynamic = "force-dynamic";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/auth-utils";
 import { createAdminClient } from "@/lib/supabase/admin";
+
+export const dynamic = "force-dynamic";
 
 const tagSchema = z.object({
   name: z.string().min(1).max(50),

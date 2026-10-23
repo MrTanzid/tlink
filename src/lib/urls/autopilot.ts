@@ -28,7 +28,7 @@ export async function checkLinkHealth(linkId: string, destinationUrl: string): P
       method: "HEAD",
       signal: controller.signal,
       headers: {
-        "User-Agent": "TTechLink-Autopilot/1.0 (+https://tlink.app/autopilot)",
+        "User-Agent": "TLink-Autopilot/1.0 (+https://tlink.bond/help)",
       },
     });
 

@@ -15,7 +15,7 @@ export default function DashboardQrCodePage() {
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-          <QrGenerator initialUrl="https://tlink.app" />
+          <QrGenerator initialUrl="https://tlink.bond" />
         </div>
       </div>
     </DashboardLayout>

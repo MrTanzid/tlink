@@ -5,13 +5,17 @@ import { LinkSafetyInspector } from "@/components/tools/link-safety-inspector";
 import { ShieldCheck, Lock, Search, Sparkles, Zap, AlertTriangle } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Free Link Safety Checker & Threat Inspector",
-  description: "Inspect destination URLs for phishing patterns, high-risk TLDs, SSL certificates, server status, and response latency before clicking or sharing.",
+  title: "Free Link Safety Checker & Threat Inspector | TLink",
+  description:
+    "Inspect destination URLs for phishing patterns, high-risk TLDs, SSL certificates, server status, and response latency before clicking or sharing.",
+  alternates: {
+    canonical: "/safety-checker",
+  },
 };
 
 export default function SafetyCheckerPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
       <Header />
 
       <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 w-full space-y-12">

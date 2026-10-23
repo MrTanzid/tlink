@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import { DashboardLayout } from "@/components/layout/dashboard-layout";
@@ -53,7 +53,7 @@ export default function OverallAnalyticsPage() {
               Total Links Created
             </span>
             <p className="text-3xl font-extrabold text-foreground">
-              {data ? formatNumber(data.totalLinks) : "—"}
+              {data ? formatNumber(data.totalLinks) : "-"}
             </p>
             <p className="text-[11px] text-muted-foreground">Across all campaigns</p>
           </Card>
@@ -63,7 +63,7 @@ export default function OverallAnalyticsPage() {
               Total Recorded Clicks
             </span>
             <p className="text-3xl font-extrabold text-primary">
-              {data ? formatNumber(data.totalClicks) : "—"}
+              {data ? formatNumber(data.totalClicks) : "-"}
             </p>
             <p className="text-[11px] text-muted-foreground">Lifetime redirection events</p>
           </Card>
@@ -73,7 +73,7 @@ export default function OverallAnalyticsPage() {
               Last 7 Days
             </span>
             <p className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
-              {data ? formatNumber(data.last7DaysClicks) : "—"}
+              {data ? formatNumber(data.last7DaysClicks) : "-"}
             </p>
             <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Recent engagement</p>
           </Card>
@@ -83,10 +83,10 @@ export default function OverallAnalyticsPage() {
               Active Redirections
             </span>
             <p className="text-3xl font-extrabold text-indigo-500">
-              {data ? formatNumber(data.activeLinks) : "—"}
+              {data ? formatNumber(data.activeLinks) : "-"}
             </p>
             <p className="text-[11px] text-muted-foreground">
-              {data ? `${data.inactiveOrExpiredLinks} inactive / expired` : "—"}
+              {data ? `${data.inactiveOrExpiredLinks} inactive / expired` : "-"}
             </p>
           </Card>
         </div>

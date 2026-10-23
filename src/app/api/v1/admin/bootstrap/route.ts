@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-
-export const dynamic = "force-dynamic";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logAuditEvent } from "@/lib/auth/auth-utils";
+
+export const dynamic = "force-dynamic";
 
 const bootstrapSchema = z.object({
   secret: z.string().min(1, "Bootstrap secret is required"),

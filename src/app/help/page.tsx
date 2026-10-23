@@ -5,8 +5,12 @@ import Link from "next/link";
 import { HelpCircle, ArrowRight, ShieldCheck, QrCode, Layers, BarChart } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Help Center & Documentation",
-  description: "Guides, tutorials, and frequently asked questions for TTech Link URL shortener.",
+  title: "Help Center, Guides & Knowledge Base | TLink",
+  description:
+    "Guides, technical tutorials, and answers for TLink: URL shortening, custom aliases, vector QR studio, and API integration. A free tool by TTech.",
+  alternates: {
+    canonical: "/help",
+  },
 };
 
 export default function HelpPage() {
@@ -50,7 +54,7 @@ export default function HelpPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
       <Header />
 
       <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full space-y-12">

@@ -201,7 +201,7 @@ export function HeroStudio() {
     <div className="w-full max-w-3xl mx-auto space-y-6">
       {/* Studio Mode Selector Pills */}
       <div className="flex items-center justify-center">
-        <div className="inline-flex rounded-xl border border-border bg-surface-2/80 p-1 shadow-xs backdrop-blur-sm">
+        <div className="inline-flex rounded-xl border border-border bg-surface-1/90 p-1 shadow-subtle backdrop-blur-md">
           <button
             type="button"
             onClick={() => {
@@ -210,8 +210,8 @@ export function HeroStudio() {
             }}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
               activeTab === "shorten"
-                ? "bg-background text-foreground shadow-xs border border-border/60"
-                : "text-muted-foreground hover:text-foreground hover:bg-surface-2"
+                ? "bg-surface-2 text-foreground shadow-xs border border-border"
+                : "text-muted-foreground hover:text-foreground hover:bg-surface-2/60"
             }`}
           >
             <Link2 className="h-3.5 w-3.5" />
@@ -226,13 +226,13 @@ export function HeroStudio() {
             }}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
               activeTab === "ab_split"
-                ? "bg-background text-foreground shadow-xs border border-border/60"
-                : "text-muted-foreground hover:text-foreground hover:bg-surface-2"
+                ? "bg-surface-2 text-foreground shadow-xs border border-border"
+                : "text-muted-foreground hover:text-foreground hover:bg-surface-2/60"
             }`}
           >
             <GitFork className="h-3.5 w-3.5" />
             <span>A/B Traffic Split</span>
-            <span className="text-[9px] font-mono py-0 px-1 rounded bg-secondary text-secondary-foreground border border-border">
+            <span className="text-[9px] font-mono py-0.5 px-1.5 rounded-full bg-palette-lime/10 text-palette-lime border border-palette-lime/25">
               Free
             </span>
           </button>
@@ -245,8 +245,8 @@ export function HeroStudio() {
             }}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
               activeTab === "safety"
-                ? "bg-background text-foreground shadow-xs border border-border/60"
-                : "text-muted-foreground hover:text-foreground hover:bg-surface-2"
+                ? "bg-surface-2 text-foreground shadow-xs border border-border"
+                : "text-muted-foreground hover:text-foreground hover:bg-surface-2/60"
             }`}
           >
             <ShieldCheck className="h-3.5 w-3.5" />
@@ -259,7 +259,7 @@ export function HeroStudio() {
       {activeTab === "shorten" && (
         <form
           onSubmit={handleShorten}
-          className="rounded-2xl border border-border bg-card p-5 sm:p-7 shadow-xs space-y-4 animate-in fade-in transition-colors hover:border-zinc-400 dark:hover:border-zinc-700"
+          className="rounded-2xl border border-border bg-card p-5 sm:p-7 shadow-subtle space-y-4 animate-in fade-in transition-all hover:border-zinc-400 dark:hover:border-zinc-700"
         >
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
@@ -275,7 +275,7 @@ export function HeroStudio() {
                   if (error) setError(null);
                 }}
                 disabled={loading}
-                className="w-full h-12 pl-10 pr-4 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-transparent transition-all"
+                className="w-full h-12 pl-10 pr-4 rounded-xl border border-border bg-surface-2/40 hover:bg-surface-2/60 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-palette-lime/40 focus-visible:border-palette-lime/70 transition-all font-mono text-xs sm:text-sm"
               />
             </div>
 
@@ -283,7 +283,7 @@ export function HeroStudio() {
               type="submit"
               size="lg"
               isLoading={loading}
-              className="h-12 px-6 shrink-0 font-semibold gap-2 rounded-xl text-xs active:scale-95 transition-all shadow-xs"
+              className="h-12 px-6 shrink-0 font-semibold gap-2 rounded-xl text-xs active:scale-95 transition-all shadow-sm bg-palette-lime text-black hover:brightness-105 glow-lime-sm"
             >
               <span>Shorten URL</span>
               <ArrowRight className="h-4 w-4" />
@@ -304,11 +304,11 @@ export function HeroStudio() {
           {showAdvanced && (
             <div className="pt-2 space-y-2 animate-in fade-in">
               <label className="block text-xs font-semibold text-foreground font-mono">
-                Custom Alias / Slug (e.g. tlink.app/summer-sale)
+                Custom Alias / Slug (e.g. tlink.bond/summer-sale)
               </label>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground font-mono bg-surface-2 px-2.5 py-2 rounded-lg border border-border">
-                  tlink.app/
+                  tlink.bond/
                 </span>
                 <Input
                   placeholder="my-custom-slug"

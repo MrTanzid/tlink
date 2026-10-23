@@ -59,7 +59,7 @@ export default function ReportAbusePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
       <Header />
 
       <main className="flex-1 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full">
@@ -71,7 +71,7 @@ export default function ReportAbusePage() {
             Report Abusive or Phishing Link
           </h1>
           <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed max-w-md mx-auto">
-            Help us protect the community. If you encountered a suspicious link, malware download, or phishing attempt created through TTech Link, report it below for immediate review.
+            Help us protect the community. If you encountered a suspicious link, malware download, or phishing attempt created through TLink, report it below or email <span className="font-mono text-foreground font-semibold">support@tlink.bond</span>.
           </p>
         </div>
 
@@ -96,7 +96,7 @@ export default function ReportAbusePage() {
                   Reported Short Link <span className="text-destructive">*</span>
                 </label>
                 <Input
-                  placeholder="https://tlink.app/abc1234 or /abc1234"
+                  placeholder="https://tlink.bond/abc1234 or /abc1234"
                   value={shortUrl}
                   onChange={(e) => setShortUrl(e.target.value)}
                   required

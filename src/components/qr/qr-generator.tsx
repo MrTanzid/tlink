@@ -25,7 +25,8 @@ interface QrGeneratorProps {
 }
 
 const COLOR_PRESETS = [
-  { name: "Obsidian Classic", fg: "#0f172a", bg: "#ffffff" },
+  { name: "Neon Luxury", fg: "#a7f432", bg: "#08090c" },
+  { name: "Obsidian Classic", fg: "#08090c", bg: "#ffffff" },
   { name: "Electric Indigo", fg: "#4f46e5", bg: "#f8fafc" },
   { name: "Cyan Horizon", fg: "#0284c7", bg: "#f0f9ff" },
   { name: "Emerald Signal", fg: "#059669", bg: "#ecfdf5" },
@@ -34,7 +35,7 @@ const COLOR_PRESETS = [
 ];
 
 export function QrGenerator({ initialUrl = "" }: QrGeneratorProps) {
-  const [url, setUrl] = React.useState(initialUrl || "https://tlink.app");
+  const [url, setUrl] = React.useState(initialUrl || "https://tlink.bond");
   const [fgColor, setFgColor] = React.useState("#0f172a");
   const [bgColor, setBgColor] = React.useState("#ffffff");
   const [correctionLevel, setCorrectionLevel] = React.useState<"L" | "M" | "Q" | "H">("Q");
@@ -52,7 +53,7 @@ export function QrGenerator({ initialUrl = "" }: QrGeneratorProps) {
 
   // Generate QR Code
   React.useEffect(() => {
-    const textToEncode = url.trim() || "https://tlink.app";
+    const textToEncode = url.trim() || "https://tlink.bond";
 
     QRCode.toDataURL(textToEncode, {
       width: qrSize,
@@ -146,7 +147,7 @@ export function QrGenerator({ initialUrl = "" }: QrGeneratorProps) {
               type="text"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://tlink.app/summer-sale"
+              placeholder="https://tlink.bond/summer-sale"
               className="text-xs sm:text-sm font-mono"
             />
             {url && (
@@ -321,7 +322,7 @@ export function QrGenerator({ initialUrl = "" }: QrGeneratorProps) {
 
             <div className="rounded-2xl bg-slate-900 p-6 flex flex-col items-center justify-center space-y-4 relative overflow-hidden">
               <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/80 px-2.5 py-1 rounded-full border border-emerald-800">
-                ● Camera Scanner Active
+                 Camera Scanner Active
               </span>
 
               {/* Viewfinder brackets */}

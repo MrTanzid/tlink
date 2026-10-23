@@ -96,7 +96,7 @@ function VerifyPasswordForm() {
 
       <div className="pt-4 border-t border-border flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
         <ShieldCheck className="h-4 w-4 text-emerald-500" />
-        <span>End-to-end access validation by TTech Link</span>
+        <span>End-to-end access validation by TLink</span>
       </div>
     </div>
   );

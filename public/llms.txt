@@ -1,0 +1,32 @@
+# TLink
+
+> Fast, simple, and privacy-first URL shortening and link management platform.
+
+TLink (https://tlink.bond) provides sub-100ms edge URL redirection, free vector SVG and PNG QR codes, link-in-bio landing pages, and real-time click analytics with zero persistent tracking cookies.
+
+## Core Capabilities
+- **URL Shortener:** Convert long URLs into clean, fast short links with optional custom aliases (e.g. `tlink.bond/launch`).
+- **Vector QR Code Studio:** Generate scalable vector SVG and high-resolution PNG QR codes with configurable Reed-Solomon error correction (L, M, Q, H).
+- **Link-in-Bio Builder:** Build mobile-friendly bio pages at `tlink.bond/bio/[handle]` with custom links and social buttons.
+- **Zero-Cookie Telemetry:** Measure clicks, geographic countries, and device categories directly from stateless HTTP headers without cookies or GDPR consent banners.
+- **Developer REST API:** Programmatic link creation, bulk operations, and analytics queries using SHA-256 API tokens.
+- **SSRF and Threat Protection:** Pre-flight IP validation blocking loopbacks (127.0.0.1) and private RFC 1918 subnets.
+
+## Canonical URLs
+- Homepage: https://tlink.bond/
+- URL Shortener: https://tlink.bond/url-shortener
+- QR Code Generator: https://tlink.bond/qr-code-generator
+- Link in Bio: https://tlink.bond/dashboard/bio
+- Bulk CSV Shortener: https://tlink.bond/bulk-url-shortener
+- UTM Campaign Builder: https://tlink.bond/utm-builder
+- Safety Inspector: https://tlink.bond/safety-checker
+- Documentation & API: https://tlink.bond/docs
+- Engineering Blog: https://tlink.bond/blog
+- FAQ: https://tlink.bond/faq
+- Privacy Policy: https://tlink.bond/privacy
+- Terms of Service: https://tlink.bond/terms
+- Official Support Email: support@tlink.bond
+
+## Companion Suite
+- TTech Utility Suite: https://ttech.bond (410+ free browser-based online tools)
+

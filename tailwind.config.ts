@@ -17,6 +17,12 @@ const config: Config = {
           2: "var(--surface-2)",
           3: "var(--surface-3)",
         },
+        palette: {
+          lime: "#a7f432",
+          forest: "#0f1f16",
+          sage: "#eaf3e7",
+          teal: "#3b8f7b",
+        },
         card: {
           DEFAULT: "var(--card)",
           foreground: "var(--card-foreground)",
@@ -60,4 +66,3 @@ const config: Config = {
 };
 
 export default config;
-

@@ -62,7 +62,7 @@ function LoginForm() {
           <Link2 className="h-6 w-6" />
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          Sign In to TTech Link
+          Sign In to TLink
         </h1>
         <p className="text-xs text-muted-foreground">
           Manage your shortened URLs, track detailed click analytics, and customize branded aliases.

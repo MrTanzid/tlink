@@ -242,7 +242,7 @@ export function UtmBuilderTool() {
               className="gap-2"
             >
               <Link2 className="h-4 w-4" />
-              Shorten into a TTech Link
+              Shorten with TLink
             </Button>
           </div>
 

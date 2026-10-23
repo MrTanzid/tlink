@@ -5,13 +5,17 @@ import { HeroShortener } from "@/components/links/hero-shortener";
 import { Link2, ShieldCheck, Zap, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Fast URL Shortener & Link Generator",
-  description: "Shorten long URLs into clean, reliable, and trackable short links with instant QR code generation.",
+  title: "Fast URL Shortener & Free Custom Link Generator | TLink",
+  description:
+    "Convert unwieldy URLs into high-speed, memorable short links with optional custom slugs, sub-100ms edge routing, and instant vector QR codes.",
+  alternates: {
+    canonical: "/url-shortener",
+  },
 };
 
 export default function UrlShortenerPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
       <Header />
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">

@@ -5,13 +5,17 @@ import { BulkShortenerTool } from "@/components/tools/bulk-shortener-tool";
 import { Layers, Sparkles, FileSpreadsheet, ShieldAlert } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Bulk URL Shortener & CSV Batch Processing",
-  description: "Shorten up to 50 URLs in one batch. Upload CSV files or paste links, assign custom titles, and download output spreadsheets securely.",
+  title: "Bulk URL Shortener & CSV Batch Spreadsheet Processing | TLink",
+  description:
+    "Shorten up to 50 URLs in one batch operation. Upload spreadsheets or paste catalogs with RFC 4180 formula injection defense and download canonical CSV output.",
+  alternates: {
+    canonical: "/bulk-url-shortener",
+  },
 };
 
 export default function BulkUrlShortenerPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
       <Header />
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">

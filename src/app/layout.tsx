@@ -1,41 +1,88 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ToastProvider } from "@/components/ui/toast";
+import { JsonLd } from "@/components/seo/json-ld";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], display: "swap" });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcfcfd" },
+    { media: "(prefers-color-scheme: dark)", color: "#08090c" },
+  ],
+};
+
+const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://tlink.bond";
 
 export const metadata: Metadata = {
   title: {
-    default: "TTech Link - Modern URL Shortener & Link Management",
-    template: "%s | TTech Link",
+    default: "TLink | Free URL Shortener, Custom QR Codes & Bio Pages",
+    template: "%s | TLink",
   },
   description:
-    "Shorten links, track clicks, generate customizable QR codes, and manage your marketing campaigns with privacy-friendly analytics.",
+    "Fast, simple, and privacy-first link management. Shorten long URLs, create free custom vector QR codes, build mobile bio pages, and track real-time click insights. A free tool by TTech.",
   keywords: [
+    "TLink",
     "URL shortener",
-    "link management",
-    "QR code generator",
+    "free link shortener",
+    "custom short link",
+    "free QR code generator",
+    "vector QR code",
+    "link in bio",
     "click analytics",
-    "custom short links",
-    "UTM builder",
-    "bulk link shortener",
+    "privacy friendly shortener",
+    "TTech",
   ],
-  authors: [{ name: "TTech Link Team" }],
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  authors: [{ name: "TLink by TTech", url: "https://ttech.bond" }],
+  creator: "TLink",
+  publisher: "TTech (ttech.bond)",
+  metadataBase: new URL(baseUrl),
+  alternates: {
+    canonical: "/",
+  },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.png", type: "image/png", sizes: "32x32" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   openGraph: {
-    title: "TTech Link - Modern URL Shortener & Link Management",
-    description: "Create short links in seconds, track clicks, and generate QR codes.",
+    title: "TLink | Free URL Shortener, Custom QR Codes & Bio Pages",
+    description:
+      "Fast, simple, and privacy-first link management. Shorten URLs, generate free vector QR codes, and track real-time click analytics. By TTech.",
     url: "/",
-    siteName: "TTech Link",
+    siteName: "TLink",
     locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TLink | Free URL Shortener & Link Management",
+    description:
+      "Simple, fast, and privacy-first URL shortener with free vector QR codes and real-time click stats. By TTech.",
+    creator: "@tlinkbond",
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
+  category: "technology",
 };
 
 export default function RootLayout({
@@ -45,6 +92,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <JsonLd url={baseUrl} />
+      </head>
       <body className={inter.className}>
         <ThemeProvider
           attribute="class"
@@ -58,4 +108,3 @@ export default function RootLayout({
     </html>
   );
 }
-

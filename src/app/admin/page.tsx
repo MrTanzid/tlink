@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -378,7 +378,7 @@ export default function AdminPage() {
                   Registered Users
                 </span>
                 <p className="text-2xl font-extrabold text-foreground">
-                  {stats ? formatNumber(stats.totalUsers) : "—"}
+                  {stats ? formatNumber(stats.totalUsers) : "-"}
                 </p>
               </Card>
 
@@ -387,7 +387,7 @@ export default function AdminPage() {
                   Total Links
                 </span>
                 <p className="text-2xl font-extrabold text-primary">
-                  {stats ? formatNumber(stats.totalLinks) : "—"}
+                  {stats ? formatNumber(stats.totalLinks) : "-"}
                 </p>
               </Card>
 
@@ -396,7 +396,7 @@ export default function AdminPage() {
                   Created (24h)
                 </span>
                 <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
-                  {stats ? formatNumber(stats.linksLast24h) : "—"}
+                  {stats ? formatNumber(stats.linksLast24h) : "-"}
                 </p>
               </Card>
 
@@ -405,7 +405,7 @@ export default function AdminPage() {
                   Suspended Links
                 </span>
                 <p className="text-2xl font-extrabold text-destructive">
-                  {stats ? formatNumber(stats.suspendedLinks) : "—"}
+                  {stats ? formatNumber(stats.suspendedLinks) : "-"}
                 </p>
               </Card>
 
@@ -414,7 +414,7 @@ export default function AdminPage() {
                   Total Clicks
                 </span>
                 <p className="text-2xl font-extrabold text-foreground">
-                  {stats ? formatNumber(stats.totalClicks) : "—"}
+                  {stats ? formatNumber(stats.totalClicks) : "-"}
                 </p>
               </Card>
 
@@ -423,7 +423,7 @@ export default function AdminPage() {
                   Pending Reports
                 </span>
                 <p className="text-2xl font-extrabold text-amber-500">
-                  {stats ? formatNumber(stats.pendingReports) : "—"}
+                  {stats ? formatNumber(stats.pendingReports) : "-"}
                 </p>
               </Card>
             </div>
@@ -731,7 +731,7 @@ export default function AdminPage() {
                           {log.entity_type}
                         </td>
                         <td className="px-4 py-3 font-mono text-[11px] text-muted-foreground">
-                          {log.entity_id ? log.entity_id.slice(0, 10) + "..." : "—"}
+                          {log.entity_id ? log.entity_id.slice(0, 10) + "..." : "-"}
                         </td>
                         <td className="px-4 py-3 font-mono text-[11px] text-muted-foreground">
                           {log.actor_user_id ? log.actor_user_id.slice(0, 10) + "..." : "System"}

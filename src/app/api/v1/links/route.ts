@@ -7,6 +7,7 @@ import { checkRateLimit, getClientIp } from "@/lib/rate-limit/rate-limiter";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAppBaseUrl } from "@/lib/utils";
+import { saveLinkAdvancedMeta } from "@/lib/urls/link-metadata";
 
 const createLinkSchema = z.object({
   url: z.string().min(1, "URL is required"),
@@ -27,6 +28,13 @@ const createLinkSchema = z.object({
       })
     )
     .optional(),
+  iosUrl: z.string().optional().nullable(),
+  androidUrl: z.string().optional().nullable(),
+  geoTargets: z.record(z.string()).optional().nullable(),
+  ogTitle: z.string().max(255).optional().nullable(),
+  ogDescription: z.string().max(1000).optional().nullable(),
+  ogImage: z.string().optional().nullable(),
+  webhookUrl: z.string().optional().nullable(),
 });
 
 export async function POST(req: NextRequest) {
@@ -69,7 +77,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { url, customSlug, title, expiresAt, startsAt, maxClicks, password, tags, isAbTest, variants } = parseResult.data;
+    const {
+      url,
+      customSlug,
+      title,
+      expiresAt,
+      startsAt,
+      maxClicks,
+      password,
+      tags,
+      isAbTest,
+      variants,
+      iosUrl,
+      androidUrl,
+      geoTargets,
+      ogTitle,
+      ogDescription,
+      ogImage,
+      webhookUrl,
+    } = parseResult.data;
 
     // 3. Server-side destination URL validation & SSRF protection
     const urlValidation = validateDestinationUrl(url);
@@ -192,6 +218,17 @@ export async function POST(req: NextRequest) {
         { status: 500 }
       );
     }
+
+    // Save advanced metadata (OS, Geo, OpenGraph, Webhook)
+    await saveLinkAdvancedMeta(insertedLink.id, finalCode, {
+      iosUrl,
+      androidUrl,
+      geoTargets,
+      ogTitle,
+      ogDescription,
+      ogImage,
+      webhookUrl,
+    });
 
     // Insert A/B testing variants if configured
     if (user && isAbTest && variants && Array.isArray(variants)) {
