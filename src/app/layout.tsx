@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ToastProvider } from "@/components/ui/toast";
@@ -17,6 +18,7 @@ export const viewport: Viewport = {
   ],
 };
 
+const gaId = process.env.NEXT_PUBLIC_GA_ID || "G-13E7Y01PTS";
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://tlink.bond";
 
 export const metadata: Metadata = {
@@ -104,6 +106,19 @@ export default function RootLayout({
         >
           <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>
+        {/* Google tag (gtag.js) */}
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '${gaId}');
+          `}
+        </Script>
       </body>
     </html>
   );
