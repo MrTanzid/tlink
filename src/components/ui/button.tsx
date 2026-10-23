@@ -27,11 +27,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary:
-        "bg-primary text-primary-foreground font-semibold hover:brightness-105 active:scale-[0.96] shadow-subtle dark:shadow-[0_0_16px_rgba(167,244,50,0.18)]",
+        "bg-primary text-primary-foreground font-semibold hover:brightness-105 active:scale-[0.96] shadow-subtle dark:shadow-[0_0_16px_rgba(167,244,50,0.22)]",
       secondary:
-        "bg-surface-2 text-foreground hover:bg-surface-3 border border-border/60 active:bg-surface-3",
+        "bg-surface-2 text-foreground hover:bg-surface-3 border border-border/80 dark:border-white/15 active:bg-surface-3",
       outline:
-        "border border-border/80 bg-card hover:bg-surface-2 hover:border-zinc-400 dark:hover:border-zinc-600 text-foreground shadow-subtle active:bg-surface-2",
+        "border border-border/80 dark:border-white/20 bg-card hover:bg-surface-2 hover:border-zinc-400 dark:hover:border-white/40 text-foreground shadow-subtle active:bg-surface-2",
       ghost: "hover:bg-surface-2 text-foreground active:bg-surface-3",
       destructive:
         "bg-destructive text-destructive-foreground hover:opacity-90 shadow-subtle active:opacity-100",

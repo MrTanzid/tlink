@@ -16,7 +16,7 @@ export function Badge({
     success: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
     warning: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
     destructive: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
-    outline: "border-border text-foreground bg-transparent",
+    outline: "border-border dark:border-white/20 text-foreground bg-transparent",
   };
 
   return (

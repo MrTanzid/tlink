@@ -51,7 +51,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         className={cn(
-          "relative z-50 w-full max-w-lg rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-2xl transition-[opacity,transform] duration-150 ease-out animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto overscroll-contain",
+          "relative z-50 w-full max-w-lg rounded-2xl border border-border dark:border-white/15 bg-card p-4 sm:p-6 shadow-2xl transition-[opacity,transform] duration-150 ease-out animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto overscroll-contain",
           className
         )}
       >

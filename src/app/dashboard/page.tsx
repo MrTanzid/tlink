@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -793,8 +793,8 @@ export default function DashboardPage() {
               onClick={() => setQuickFilter("all")}
               className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-150 ${
                 quickFilter === "all"
-                  ? "bg-surface-3 text-foreground font-semibold border border-border shadow-xs"
-                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+                  ? "bg-surface-3 text-foreground font-semibold border border-border dark:border-white/20 shadow-xs"
+                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/40 dark:border-white/10"
               }`}
             >
               All Links ({links.length})
@@ -804,8 +804,8 @@ export default function DashboardPage() {
               onClick={() => setQuickFilter("active")}
               className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-150 ${
                 quickFilter === "active"
-                  ? "bg-surface-3 text-emerald-400 font-semibold border border-border shadow-xs"
-                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+                  ? "bg-surface-3 text-emerald-400 font-semibold border border-emerald-500/30 shadow-xs"
+                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/40 dark:border-white/10"
               }`}
             >
               Active Only
@@ -815,8 +815,8 @@ export default function DashboardPage() {
               onClick={() => setQuickFilter("ab")}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-150 ${
                 quickFilter === "ab"
-                  ? "bg-surface-3 text-indigo-400 font-semibold border border-border shadow-xs"
-                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+                  ? "bg-surface-3 text-indigo-400 font-semibold border border-indigo-500/30 shadow-xs"
+                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/40 dark:border-white/10"
               }`}
             >
               <GitFork className="h-3 w-3" />
@@ -827,8 +827,8 @@ export default function DashboardPage() {
               onClick={() => setQuickFilter("locked")}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-150 ${
                 quickFilter === "locked"
-                  ? "bg-surface-3 text-amber-400 font-semibold border border-border shadow-xs"
-                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+                  ? "bg-surface-3 text-amber-400 font-semibold border border-amber-500/30 shadow-xs"
+                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/40 dark:border-white/10"
               }`}
             >
               <Lock className="h-3 w-3" />
@@ -839,8 +839,8 @@ export default function DashboardPage() {
               onClick={() => setQuickFilter("issues")}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-150 ${
                 quickFilter === "issues"
-                  ? "bg-surface-3 text-rose-400 font-semibold border border-rose-500/30 shadow-xs"
-                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+                  ? "bg-surface-3 text-rose-400 font-semibold border border-rose-500/40 shadow-xs"
+                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/40 dark:border-white/10"
               }`}
             >
               <AlertTriangle className="h-3 w-3 text-rose-500" />
@@ -873,7 +873,7 @@ export default function DashboardPage() {
                     setStatusFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="h-10 pl-3.5 pr-8 appearance-none rounded-xl border border-border/80 bg-surface-1/70 text-xs text-foreground cursor-pointer hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-palette-lime transition-colors"
+                  className="h-10 pl-3.5 pr-8 appearance-none rounded-xl border border-border/80 dark:border-white/15 bg-surface-1/70 text-xs text-foreground cursor-pointer hover:bg-surface-2 dark:hover:border-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-palette-lime transition-colors"
                 >
                   <option value="all">All Statuses</option>
                   <option value="active">Active</option>
@@ -891,7 +891,7 @@ export default function DashboardPage() {
                     setSortBy(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="h-10 pl-3.5 pr-8 appearance-none rounded-xl border border-border/80 bg-surface-1/70 text-xs text-foreground cursor-pointer hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-palette-lime transition-colors"
+                  className="h-10 pl-3.5 pr-8 appearance-none rounded-xl border border-border/80 dark:border-white/15 bg-surface-1/70 text-xs text-foreground cursor-pointer hover:bg-surface-2 dark:hover:border-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-palette-lime transition-colors"
                 >
                   <option value="created_desc">Newest First</option>
                   <option value="created_asc">Oldest First</option>

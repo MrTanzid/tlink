@@ -56,13 +56,13 @@
     --secondary: #141720;
     --secondary-foreground: #ffffff;
     --muted: #141720;
-    --muted-foreground: #8e95a5;
+    --muted-foreground: #9ca3af;
     --accent: #a7f432;
     --accent-foreground: #08090c;
     --destructive: #ef4444;
     --destructive-foreground: #ffffff;
-    --border: rgba(255, 255, 255, 0.09);
-    --input: rgba(255, 255, 255, 0.09);
+    --border: rgba(255, 255, 255, 0.12);
+    --input: rgba(255, 255, 255, 0.13);
     --ring: #a7f432;
 
     --palette-lime: #a7f432;
