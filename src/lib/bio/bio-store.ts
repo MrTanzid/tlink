@@ -29,39 +29,8 @@ export interface BioPageData {
   updatedAt?: string;
 }
 
-// In-memory fallback map for dev & seamless operation before migration 002
+// In-memory fallback map for active runtime caching
 const memoryBioStore = new Map<string, BioPageData>();
-
-// Seed a default demo bio page for @tanzid if not present
-memoryBioStore.set("tanzid", {
-  handle: "tanzid",
-  displayName: "Tanzid",
-  bio: "Software Engineer & Builder. Creating cutting-edge web tools, private link infrastructure, and edge systems.",
-  theme: "obsidian",
-  socialLinks: {
-    github: "https://github.com/MrTanzid",
-    twitter: "https://twitter.com/tlinkbond",
-    website: "https://ttech.bond",
-  },
-  customLinks: [
-    {
-      id: "1",
-      title: "TTech: 410+ Free Online Web Tools",
-      url: "https://ttech.bond",
-      highlight: true,
-    },
-    {
-      id: "2",
-      title: "GitHub Open Source Projects",
-      url: "https://github.com/MrTanzid",
-    },
-    {
-      id: "3",
-      title: "TLink Documentation and API",
-      url: "/docs",
-    },
-  ],
-});
 
 export async function getBioPageByHandle(handle: string): Promise<BioPageData | null> {
   const normalized = handle.trim().toLowerCase();
