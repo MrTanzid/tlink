@@ -38,30 +38,32 @@ export function Modal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-      {/* Backdrop */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      {/* Lightweight, high-performance backdrop (no expensive real-time blur for low-end GPUs) */}
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity animate-in fade-in"
+        className="fixed inset-0 bg-black/75 transition-opacity duration-150 animate-in fade-in"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Modal Dialog */}
+      {/* Modal Dialog with hardware-accelerated transform */}
       <div
         role="dialog"
         aria-modal="true"
         className={cn(
-          "relative z-50 w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-xl transition-all duration-200 animate-in fade-in zoom-in-95",
+          "relative z-50 w-full max-w-lg rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-2xl transition-[opacity,transform] duration-150 ease-out animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto overscroll-contain",
           className
         )}
       >
-        <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
-          <div>
+        <div className="flex items-center justify-between pb-3 border-b border-border/80 mb-4 sticky top-0 bg-card z-10">
+          <div className="pr-4">
             {title && (
-              <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+              <h2 className="text-base sm:text-lg font-bold text-foreground tracking-tight">
+                {title}
+              </h2>
             )}
             {description && (
-              <p className="text-sm text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
                 {description}
               </p>
             )}
@@ -69,10 +71,10 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            className="rounded-xl p-2 text-muted-foreground hover:bg-surface-2 hover:text-foreground active:scale-95 transition-all touch-manipulation shrink-0"
             aria-label="Close dialog"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 

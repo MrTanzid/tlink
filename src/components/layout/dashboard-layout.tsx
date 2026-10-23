@@ -77,8 +77,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   return (
     <div className="min-h-screen bg-background flex flex-col md:flex-row transition-colors">
-      {/* Mobile Top Header */}
-      <div className="md:hidden flex items-center justify-between border-b border-border bg-card px-4 py-3">
+      {/* Mobile Top Header (Sticky) */}
+      <div className="md:hidden flex items-center justify-between border-b border-border bg-card/95 backdrop-blur-xs px-4 py-3 sticky top-0 z-30">
         <Logo size="sm" />
         <div className="flex items-center gap-2">
           <ThemeToggle />

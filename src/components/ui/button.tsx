@@ -23,18 +23,18 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      "inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none select-none rounded-xl active:scale-[0.98]";
+      "inline-flex items-center justify-center font-medium transition-[transform,opacity,background-color,border-color,box-shadow] duration-100 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none select-none rounded-xl active:scale-[0.97] touch-manipulation cursor-pointer";
 
     const variants = {
       primary:
-        "bg-primary text-primary-foreground font-semibold hover:brightness-105 active:scale-95 transition-all shadow-subtle dark:shadow-[0_0_16px_rgba(167,244,50,0.18)]",
+        "bg-primary text-primary-foreground font-semibold hover:brightness-105 active:scale-[0.96] shadow-subtle dark:shadow-[0_0_16px_rgba(167,244,50,0.18)]",
       secondary:
-        "bg-surface-2 text-foreground hover:bg-surface-3 border border-border/50",
+        "bg-surface-2 text-foreground hover:bg-surface-3 border border-border/60 active:bg-surface-3",
       outline:
-        "border border-border bg-card hover:bg-surface-2 hover:border-zinc-400 dark:hover:border-zinc-600 text-foreground shadow-subtle",
-      ghost: "hover:bg-surface-2 text-foreground",
+        "border border-border/80 bg-card hover:bg-surface-2 hover:border-zinc-400 dark:hover:border-zinc-600 text-foreground shadow-subtle active:bg-surface-2",
+      ghost: "hover:bg-surface-2 text-foreground active:bg-surface-3",
       destructive:
-        "bg-destructive text-destructive-foreground hover:opacity-90 shadow-subtle",
+        "bg-destructive text-destructive-foreground hover:opacity-90 shadow-subtle active:opacity-100",
     };
 
     const sizes = {
@@ -51,7 +51,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(baseStyles, variants[variant], sizes[size], className)}
         {...props}
       >
-        {isLoading && <Loader2 className="h-4 w-4 animate-spin text-current" />}
+        {isLoading && <Loader2 className="h-4 w-4 animate-spin text-current shrink-0" />}
         {children}
       </button>
     );

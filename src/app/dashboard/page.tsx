@@ -97,6 +97,15 @@ export default function DashboardPage() {
 
   // Filters
   const [searchQuery, setSearchQuery] = React.useState("");
+  const [debouncedQuery, setDebouncedQuery] = React.useState("");
+
+  // Debounce search query by 250ms for low-end device CPU efficiency
+  React.useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+    }, 250);
+    return () => clearTimeout(handler);
+  }, [searchQuery]);
   const [statusFilter, setStatusFilter] = React.useState("all");
   const [sortBy, setSortBy] = React.useState("created_desc");
   const [quickFilter, setQuickFilter] = React.useState<"all" | "active" | "ab" | "locked" | "issues">("all");
@@ -187,8 +196,8 @@ export default function DashboardPage() {
         sort: sortBy,
         status: statusFilter,
       });
-      if (searchQuery.trim()) {
-        params.set("q", searchQuery.trim());
+      if (debouncedQuery.trim()) {
+        params.set("q", debouncedQuery.trim());
       }
 
       const res = await fetch(`/api/v1/me/links?${params.toString()}`);
@@ -203,7 +212,7 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, sortBy, statusFilter, searchQuery]);
+  }, [currentPage, sortBy, statusFilter, debouncedQuery]);
 
   React.useEffect(() => {
     fetchOverviewStats();
@@ -648,14 +657,14 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <Button
               variant="outline"
               size="sm"
               onClick={handleManualRefresh}
               disabled={isRefreshing}
               title="Sync metrics and statuses"
-              className="gap-1.5 text-xs h-9 px-3 rounded-xl hover:border-zinc-500 active:scale-95 transition-all"
+              className="gap-1.5 text-xs h-9 px-3 rounded-xl hover:border-zinc-500 active:scale-95 transition-all touch-manipulation"
             >
               <RotateCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin text-palette-lime" : ""}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -667,7 +676,7 @@ export default function DashboardPage() {
               onClick={handleBatchHealthScan}
               disabled={batchPinging || links.length === 0}
               title="Ping all destinations with Autopilot Lite"
-              className="gap-1.5 text-xs h-9 px-3 rounded-xl hover:border-zinc-500 active:scale-95 transition-all"
+              className="gap-1.5 text-xs h-9 px-3 rounded-xl hover:border-zinc-500 active:scale-95 transition-all touch-manipulation"
             >
               <Activity className={`h-3.5 w-3.5 ${batchPinging ? "animate-spin text-emerald-400" : "text-emerald-500"}`} />
               <span className="hidden sm:inline">Autopilot Scan</span>
@@ -677,7 +686,7 @@ export default function DashboardPage() {
               variant="outline"
               size="sm"
               onClick={handleExportCsv}
-              className="gap-1.5 text-xs h-9 px-3 rounded-xl hover:border-zinc-500 active:scale-95 transition-all"
+              className="gap-1.5 text-xs h-9 px-3 rounded-xl hover:border-zinc-500 active:scale-95 transition-all touch-manipulation"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Export CSV</span>
@@ -686,7 +695,7 @@ export default function DashboardPage() {
             <Button
               size="sm"
               onClick={() => setCreateModalOpen(true)}
-              className="gap-1.5 text-xs h-9 px-4 font-semibold rounded-xl bg-palette-lime text-black hover:brightness-105 active:scale-95 glow-lime-sm shadow-sm transition-all"
+              className="gap-1.5 text-xs h-9 px-4 font-semibold rounded-xl bg-palette-lime text-black hover:brightness-105 active:scale-95 shadow-sm transition-all touch-manipulation flex-1 sm:flex-initial justify-center"
             >
               <Plus className="h-4 w-4" />
               <span>Create Link</span>
@@ -897,7 +906,8 @@ export default function DashboardPage() {
 
         {/* Links Table */}
         <div className="rounded-2xl border border-border/80 bg-surface-1/70 overflow-hidden shadow-subtle backdrop-blur-xs">
-          <div className="overflow-x-auto">
+          {/* DESKTOP TABLE VIEW (md and up) */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-surface-2/60 border-b border-border/70 text-muted-foreground uppercase text-[10px] font-mono tracking-wider font-semibold">
                 <tr>
@@ -1213,6 +1223,156 @@ export default function DashboardPage() {
             </table>
           </div>
 
+          {/* MOBILE CARDS VIEW (Visible only on small screens for comfortable touch navigation) */}
+          <div className="md:hidden divide-y divide-border/60">
+            {loading ? (
+              Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="p-4 space-y-3 animate-pulse">
+                  <div className="flex items-center justify-between">
+                    <div className="h-4 bg-muted/60 rounded w-36" />
+                    <div className="h-5 bg-muted/60 rounded w-14" />
+                  </div>
+                  <div className="h-3 bg-muted/40 rounded w-48" />
+                  <div className="h-8 bg-muted/30 rounded-xl w-full" />
+                </div>
+              ))
+            ) : displayedLinks.length === 0 ? (
+              <div className="p-8 text-center space-y-3">
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-2 text-muted-foreground mx-auto border border-border">
+                  <Link2 className="h-6 w-6" />
+                </div>
+                <h3 className="text-sm font-bold text-foreground">No links found</h3>
+                <p className="text-xs text-muted-foreground max-w-xs mx-auto">
+                  {searchQuery || statusFilter !== "all" || quickFilter !== "all"
+                    ? "No links match the selected filter or search term."
+                    : "You have not shortened any links yet."}
+                </p>
+                {!searchQuery && statusFilter === "all" && quickFilter === "all" && (
+                  <Button size="sm" onClick={() => setCreateModalOpen(true)} className="rounded-xl font-semibold">
+                    Create Your First Link
+                  </Button>
+                )}
+              </div>
+            ) : (
+              displayedLinks.map((link) => (
+                <div key={link.id} className="p-4 space-y-3 bg-surface-1/40 hover:bg-surface-1 transition-colors">
+                  {/* Title & Status */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-semibold text-foreground text-sm truncate">
+                          {link.title || link.shortCode}
+                        </span>
+                        {link.isAbTest && (
+                          <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                            A/B
+                          </span>
+                        )}
+                        {link.hasPassword && (
+                          <Lock className="h-3 w-3 text-amber-500 shrink-0" />
+                        )}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground truncate mt-0.5" title={link.destinationUrl}>
+                        {link.destinationUrl}
+                      </p>
+                    </div>
+
+                    <Badge
+                      variant={
+                        link.status === "active"
+                          ? "success"
+                          : link.status === "disabled"
+                          ? "warning"
+                          : "destructive"
+                      }
+                      className="shrink-0 text-[10px]"
+                    >
+                      {link.status}
+                    </Badge>
+                  </div>
+
+                  {/* Short Link Bar + Clicks */}
+                  <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-2/80 border border-border/60">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-mono text-xs font-bold text-primary truncate">
+                        /{link.shortCode}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyLink(link)}
+                        className="p-1 rounded-md bg-surface-1 hover:bg-surface-3 text-muted-foreground hover:text-foreground active:scale-95 transition-all touch-manipulation"
+                        title="Copy short link"
+                      >
+                        {copiedId === link.id ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-500" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                      <a
+                        href={link.shortUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="p-1 rounded-md bg-surface-1 hover:bg-surface-3 text-muted-foreground hover:text-foreground active:scale-95 transition-all touch-manipulation"
+                        title="Open link"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-foreground shrink-0 bg-surface-1 px-2.5 py-1 rounded-lg border border-border/50">
+                      <MousePointerClick className="h-3 w-3 text-palette-lime" />
+                      <span>{formatNumber(link.clickCount)}</span>
+                    </div>
+                  </div>
+
+                  {/* Mobile Action Buttons Bar (Large Touch Targets) */}
+                  <div className="grid grid-cols-4 gap-2 pt-1">
+                    <Link href={`/dashboard/links/${link.id}/analytics`} className="w-full">
+                      <Button variant="outline" size="sm" className="w-full h-8 text-[11px] gap-1 px-1">
+                        <BarChart3 className="h-3.5 w-3.5 text-palette-lime" />
+                        <span>Stats</span>
+                      </Button>
+                    </Link>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setActiveLink(link);
+                        setQrModalOpen(true);
+                      }}
+                      className="w-full h-8 text-[11px] gap-1 px-1"
+                    >
+                      <QrCode className="h-3.5 w-3.5 text-indigo-400" />
+                      <span>QR</span>
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openEditModal(link)}
+                      className="w-full h-8 text-[11px] gap-1 px-1"
+                    >
+                      <Edit2 className="h-3.5 w-3.5" />
+                      <span>Edit</span>
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setActiveLink(link);
+                        setDeleteModalOpen(true);
+                      }}
+                      className="w-full h-8 text-[11px] gap-1 px-1 text-destructive hover:bg-destructive/10"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>Delete</span>
+                    </Button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
           {/* Pagination Footer */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between px-4 py-3 border-t border-border bg-card text-xs text-muted-foreground">
@@ -1247,8 +1407,9 @@ export default function DashboardPage() {
       </div>
 
       {/* CREATE LINK MODAL */}
+      {createModalOpen && (
       <Modal
-        isOpen={createModalOpen}
+        isOpen={true}
         onClose={() => setCreateModalOpen(false)}
         title="Create New Short Link"
         description="Generate a high-performance short URL with cutting-edge edge intelligence."
@@ -1653,10 +1814,12 @@ export default function DashboardPage() {
           </div>
         </form>
       </Modal>
+      )}
 
       {/* EDIT LINK MODAL */}
+      {editModalOpen && activeLink && (
       <Modal
-        isOpen={editModalOpen}
+        isOpen={true}
         onClose={() => setEditModalOpen(false)}
         title="Edit Link Configuration"
         description="Update routing targets, metadata, tags, and intelligent redirects."
@@ -1996,21 +2159,25 @@ export default function DashboardPage() {
           </div>
         </form>
       </Modal>
+      )}
 
       {/* QR CODE MODAL */}
+      {qrModalOpen && activeLink && (
       <Modal
-        isOpen={qrModalOpen}
+        isOpen={true}
         onClose={() => setQrModalOpen(false)}
         title="Custom QR Code"
         description="High-resolution vector SVG and PNG downloads with color customization."
         className="max-w-2xl"
       >
-        {activeLink && <QrGenerator initialUrl={activeLink.shortUrl} />}
+        <QrGenerator initialUrl={activeLink.shortUrl} />
       </Modal>
+      )}
 
       {/* DELETE CONFIRMATION MODAL */}
+      {deleteModalOpen && activeLink && (
       <Modal
-        isOpen={deleteModalOpen}
+        isOpen={true}
         onClose={() => setDeleteModalOpen(false)}
         title="Delete Short Link?"
         description="Are you sure you want to permanently delete this link?"
@@ -2040,10 +2207,12 @@ export default function DashboardPage() {
           </div>
         </div>
       </Modal>
+      )}
 
       {/* VERSION HISTORY & UNDO MODAL */}
+      {historyModalOpen && activeLink && (
       <Modal
-        isOpen={historyModalOpen}
+        isOpen={true}
         onClose={() => setHistoryModalOpen(false)}
         title="Link Version History & 1-Click Undo"
         description="Every destination update creates an automatic snapshot. Restore any earlier destination without paying for premium services."
@@ -2112,6 +2281,7 @@ export default function DashboardPage() {
           </div>
         </div>
       </Modal>
+      )}
     </DashboardLayout>
   );
 }
