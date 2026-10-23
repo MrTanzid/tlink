@@ -12,7 +12,7 @@ export type AdminVerificationResult =
     };
 
 export async function verifyAdminRequest(): Promise<AdminVerificationResult> {
-  const session = await getSessionUser();
+  const session = await getSessionUser({ requireProfile: true });
   if (!session.user) {
     return {
       authorized: false,

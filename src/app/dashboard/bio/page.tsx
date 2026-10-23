@@ -24,25 +24,27 @@ import { useToast } from "@/components/ui/toast";
 import { BioPageData, CustomBioLink } from "@/lib/bio/bio-store";
 import { BioPageView } from "@/components/bio/bio-page-view";
 
+let cachedBioPage: BioPageData | null = null;
+
 export default function DashboardBioPage() {
-  const [handle, setHandle] = React.useState("");
-  const [displayName, setDisplayName] = React.useState("");
-  const [bioText, setBioText] = React.useState("");
-  const [avatarUrl, setAvatarUrl] = React.useState("");
-  const [theme, setTheme] = React.useState<"obsidian" | "midnight" | "emerald" | "minimal">("obsidian");
+  const [handle, setHandle] = React.useState(() => cachedBioPage?.handle || "");
+  const [displayName, setDisplayName] = React.useState(() => cachedBioPage?.displayName || "");
+  const [bioText, setBioText] = React.useState(() => cachedBioPage?.bio || "");
+  const [avatarUrl, setAvatarUrl] = React.useState(() => cachedBioPage?.avatarUrl || "");
+  const [theme, setTheme] = React.useState<"obsidian" | "midnight" | "emerald" | "minimal">(() => cachedBioPage?.theme || "obsidian");
 
-  const [twitter, setTwitter] = React.useState("");
-  const [github, setGithub] = React.useState("");
-  const [linkedin, setLinkedin] = React.useState("");
-  const [website, setWebsite] = React.useState("");
+  const [twitter, setTwitter] = React.useState(() => cachedBioPage?.socialLinks?.twitter || "");
+  const [github, setGithub] = React.useState(() => cachedBioPage?.socialLinks?.github || "");
+  const [linkedin, setLinkedin] = React.useState(() => cachedBioPage?.socialLinks?.linkedin || "");
+  const [website, setWebsite] = React.useState(() => cachedBioPage?.socialLinks?.website || "");
 
-  const [customLinks, setCustomLinks] = React.useState<CustomBioLink[]>([]);
+  const [customLinks, setCustomLinks] = React.useState<CustomBioLink[]>(() => cachedBioPage?.customLinks || []);
   const [newLinkTitle, setNewLinkTitle] = React.useState("");
   const [newLinkUrl, setNewLinkUrl] = React.useState("");
   const [newLinkIcon, setNewLinkIcon] = React.useState("-");
   const [newLinkHighlight, setNewLinkHighlight] = React.useState(false);
 
-  const [loading, setLoading] = React.useState(true);
+  const [loading, setLoading] = React.useState(!cachedBioPage);
   const [saving, setSaving] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
 
@@ -55,6 +57,7 @@ export default function DashboardBioPage() {
       .then((data) => {
         if (data.bioPage) {
           const bp: BioPageData = data.bioPage;
+          cachedBioPage = bp;
           setHandle(bp.handle || "");
           setDisplayName(bp.displayName || "");
           setBioText(bp.bio || "");

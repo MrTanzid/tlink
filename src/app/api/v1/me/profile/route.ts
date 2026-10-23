@@ -12,7 +12,7 @@ const updateProfileSchema = z.object({
 
 export async function GET(_req: NextRequest) {
   try {
-    const session = await getSessionUser();
+    const session = await getSessionUser({ requireProfile: true });
     if (!session.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -33,7 +33,7 @@ export async function GET(_req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const session = await getSessionUser();
+    const session = await getSessionUser({ requireProfile: true });
     if (!session.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

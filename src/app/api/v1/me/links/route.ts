@@ -53,18 +53,65 @@ export async function GET(req: NextRequest) {
     // Paginate
     query = query.range(offset, offset + limit - 1);
 
-    const { data: links, count, error } = await query;
+    // Execute paginated links and lightweight stats summary concurrently
+    const [linksRes, allLinksRes] = await Promise.all([
+      query,
+      adminDb
+        .from("links")
+        .select("id, status, click_count, expires_at")
+        .eq("owner_id", session.user.id),
+    ]);
 
-    if (error) {
-      console.error("Error fetching user links:", error);
+    if (linksRes.error) {
+      console.error("Error fetching user links:", linksRes.error);
       return NextResponse.json({ error: "Failed to fetch links" }, { status: 500 });
+    }
+
+    const links = linksRes.data || [];
+    const count = linksRes.count || 0;
+    const allLinks = allLinksRes.data || [];
+
+    const now = new Date();
+    let totalClicks = 0;
+    let activeLinks = 0;
+    let inactiveOrExpiredLinks = 0;
+
+    allLinks.forEach((l) => {
+      totalClicks += Number(l.click_count || 0);
+      const isExpired = l.expires_at && new Date(l.expires_at) < now;
+      if (l.status === "active" && !isExpired) {
+        activeLinks++;
+      } else {
+        inactiveOrExpiredLinks++;
+      }
+    });
+
+    const linkIds = allLinks.map((l) => l.id);
+    let last7DaysClicks = 0;
+    let last30DaysClicks = 0;
+
+    if (linkIds.length > 0) {
+      const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+      const { data: recentEvents } = await adminDb
+        .from("click_events")
+        .select("clicked_at")
+        .in("link_id", linkIds)
+        .gte("clicked_at", thirtyDaysAgo.toISOString());
+
+      (recentEvents || []).forEach((e) => {
+        last30DaysClicks++;
+        if (new Date(e.clicked_at) >= sevenDaysAgo) {
+          last7DaysClicks++;
+        }
+      });
     }
 
     const baseUrl = getAppBaseUrl();
 
     // Format links response
     const formatted = (links || []).map((link) => {
-      // Extract associated tags
       const tags = (link.link_tags || [])
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         .map((lt: any) => lt.tags)
@@ -97,14 +144,20 @@ export async function GET(req: NextRequest) {
       ? formatted.filter((l) => l.tags.some((t: { name: string }) => t.name.toLowerCase() === tag.toLowerCase()))
       : formatted;
 
-    const totalCount = count || 0;
-
     return NextResponse.json({
       links: filtered,
-      total: totalCount,
+      total: count,
       page,
       limit,
-      totalPages: Math.ceil(totalCount / limit),
+      totalPages: Math.ceil(count / limit),
+      stats: {
+        totalLinks: allLinks.length,
+        totalClicks,
+        last7DaysClicks,
+        last30DaysClicks,
+        activeLinks,
+        inactiveOrExpiredLinks,
+      },
     });
   } catch (err) {
     console.error("Unexpected error in /api/v1/me/links:", err);

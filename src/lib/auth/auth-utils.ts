@@ -14,7 +14,7 @@ export interface CurrentUserSession {
 /**
  * Get the currently authenticated user and verified profile on server.
  */
-export async function getSessionUser(): Promise<CurrentUserSession> {
+export async function getSessionUser(options?: { requireProfile?: boolean }): Promise<CurrentUserSession> {
   try {
     const supabase = createServerSupabaseClient();
     const {
@@ -24,6 +24,17 @@ export async function getSessionUser(): Promise<CurrentUserSession> {
 
     if (userError || !user) {
       return { user: null, profile: null, isAdmin: false };
+    }
+
+    if (!options?.requireProfile) {
+      return {
+        user: {
+          id: user.id,
+          email: user.email,
+        },
+        profile: null,
+        isAdmin: false,
+      };
     }
 
     // Fetch verified profile from database

@@ -36,9 +36,11 @@ interface OverviewData {
   topCities?: CityItem[];
 }
 
+let cachedOverview: OverviewData | null = null;
+
 export default function OverallAnalyticsPage() {
-  const [data, setData] = React.useState<OverviewData | null>(null);
-  const [loading, setLoading] = React.useState(true);
+  const [data, setData] = React.useState<OverviewData | null>(() => cachedOverview);
+  const [loading, setLoading] = React.useState(!cachedOverview);
   const [geoTab, setGeoTab] = React.useState<"locations" | "cities">("locations");
 
   React.useEffect(() => {
@@ -46,6 +48,7 @@ export default function OverallAnalyticsPage() {
       .then((res) => res.json())
       .then((json) => {
         setData(json);
+        cachedOverview = json;
         setLoading(false);
       })
       .catch((err) => {

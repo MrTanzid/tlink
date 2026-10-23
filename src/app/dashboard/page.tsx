@@ -87,13 +87,24 @@ interface OverviewStats {
   inactiveOrExpiredLinks: number;
 }
 
+// Persistent in-memory cache for instant zero-latency loading
+interface DashboardMemoryCache {
+  links: LinkItem[];
+  total: number;
+  totalPages: number;
+  stats: OverviewStats | null;
+  timestamp: number;
+}
+
+let memoryCache: DashboardMemoryCache | null = null;
+
 export default function DashboardPage() {
-  const [links, setLinks] = React.useState<LinkItem[]>([]);
-  const [totalLinks, setTotalLinks] = React.useState(0);
+  const [links, setLinks] = React.useState<LinkItem[]>(() => memoryCache?.links || []);
+  const [totalLinks, setTotalLinks] = React.useState<number>(() => memoryCache?.total || 0);
   const [currentPage, setCurrentPage] = React.useState(1);
-  const [totalPages, setTotalPages] = React.useState(1);
-  const [loading, setLoading] = React.useState(true);
-  const [stats, setStats] = React.useState<OverviewStats | null>(null);
+  const [totalPages, setTotalPages] = React.useState<number>(() => memoryCache?.totalPages || 1);
+  const [loading, setLoading] = React.useState<boolean>(() => !memoryCache);
+  const [stats, setStats] = React.useState<OverviewStats | null>(() => memoryCache?.stats || null);
 
   // Filters
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -173,22 +184,11 @@ export default function DashboardPage() {
 
   const { toast } = useToast();
 
-  // Load overview stats
-  const fetchOverviewStats = React.useCallback(async () => {
-    try {
-      const res = await fetch("/api/v1/me/analytics/overview");
-      if (res.ok) {
-        const data = await res.json();
-        setStats(data);
-      }
-    } catch (err) {
-      console.error("Failed to load overview metrics:", err);
+  // Load links and unified stats summary with search, pagination, and filters
+  const fetchLinks = React.useCallback(async (showSkeleton = false) => {
+    if (showSkeleton || !memoryCache) {
+      setLoading(true);
     }
-  }, []);
-
-  // Load links with search, pagination, and filters
-  const fetchLinks = React.useCallback(async () => {
-    setLoading(true);
     try {
       const params = new URLSearchParams({
         page: currentPage.toString(),
@@ -206,6 +206,16 @@ export default function DashboardPage() {
         setLinks(data.links || []);
         setTotalLinks(data.total || 0);
         setTotalPages(data.totalPages || 1);
+        if (data.stats) {
+          setStats(data.stats);
+        }
+        memoryCache = {
+          links: data.links || [],
+          total: data.total || 0,
+          totalPages: data.totalPages || 1,
+          stats: data.stats || null,
+          timestamp: Date.now(),
+        };
       }
     } catch (err) {
       console.error("Failed to load links:", err);
@@ -213,10 +223,6 @@ export default function DashboardPage() {
       setLoading(false);
     }
   }, [currentPage, sortBy, statusFilter, debouncedQuery]);
-
-  React.useEffect(() => {
-    fetchOverviewStats();
-  }, [fetchOverviewStats]);
 
   React.useEffect(() => {
     fetchLinks();
@@ -315,8 +321,7 @@ export default function DashboardPage() {
       setCreateModalTab("core");
 
       fetchLinks();
-      fetchOverviewStats();
-    } catch {
+          } catch {
       setCreateError("Network error while creating link.");
     } finally {
       setCreating(false);
@@ -522,8 +527,7 @@ export default function DashboardPage() {
       toast("Your link has been updated.", "success");
       setEditModalOpen(false);
       fetchLinks();
-      fetchOverviewStats();
-    } catch {
+          } catch {
       setEditError("Network error while updating link.");
     } finally {
       setEditing(false);
@@ -542,8 +546,7 @@ export default function DashboardPage() {
       if (res.ok) {
         toast(`Link ${nextStatus === "active" ? "reactivated" : "disabled"}.`, "success");
         fetchLinks();
-        fetchOverviewStats();
-      } else {
+              } else {
         toast("Failed to update status", "error");
       }
     } catch {
@@ -565,8 +568,7 @@ export default function DashboardPage() {
         toast("Link deleted successfully.", "success");
         setDeleteModalOpen(false);
         fetchLinks();
-        fetchOverviewStats();
-      } else {
+              } else {
         toast("Failed to delete link.", "error");
       }
     } catch {
@@ -593,7 +595,8 @@ export default function DashboardPage() {
   const handleManualRefresh = async () => {
     setIsRefreshing(true);
     try {
-      await Promise.allSettled([fetchLinks(), fetchOverviewStats()]);
+      memoryCache = null;
+      await fetchLinks(true);
       toast("Metrics and link statuses synchronized.", "info");
     } finally {
       setTimeout(() => setIsRefreshing(false), 500);

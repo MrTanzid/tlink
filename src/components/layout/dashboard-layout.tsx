@@ -28,31 +28,45 @@ interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
+// Persistent session cache across dashboard tab navigations
+let cachedSession: { userEmail: string; isAdmin: boolean; timestamp: number } | null = null;
+
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false);
-  const [userEmail, setUserEmail] = React.useState<string | null>(null);
-  const [isAdmin, setIsAdmin] = React.useState(false);
-  const [loading, setLoading] = React.useState(true);
+  const [userEmail, setUserEmail] = React.useState<string | null>(() => cachedSession?.userEmail || null);
+  const [isAdmin, setIsAdmin] = React.useState<boolean>(() => cachedSession?.isAdmin || false);
+  const [loading, setLoading] = React.useState<boolean>(() => !cachedSession);
   const supabase = React.useMemo(() => createClient(), []);
 
   React.useEffect(() => {
+    // If we have a fresh session (< 5 mins), avoid blocking round-trips
+    if (cachedSession && Date.now() - cachedSession.timestamp < 300000) {
+      return;
+    }
+
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) {
+        cachedSession = null;
         router.push("/login?redirect=" + encodeURIComponent(pathname));
         return;
       }
-      setUserEmail(user.email || null);
+      const email = user.email || null;
+      setUserEmail(email);
       supabase
         .from("profiles")
         .select("role")
         .eq("id", user.id)
         .single()
         .then(({ data }) => {
-          if (data?.role === "admin") {
-            setIsAdmin(true);
-          }
+          const admin = data?.role === "admin";
+          if (admin) setIsAdmin(true);
+          cachedSession = {
+            userEmail: email || "Account",
+            isAdmin: admin,
+            timestamp: Date.now(),
+          };
           setLoading(false);
         });
     });
@@ -69,6 +83,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   ];
 
   const handleLogout = async () => {
+    cachedSession = null;
     await supabase.auth.signOut();
     router.push("/");
   };
@@ -119,10 +134,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileSidebarOpen(false)}
-                  className={`group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-150 ${
+                  className={`group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-[color,background-color,border-color] duration-100 ${
                     isActive
                       ? "bg-surface-2 text-foreground font-semibold border border-border shadow-xs text-palette-lime dark:text-palette-lime before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r before:bg-palette-lime"
-                      : "text-muted-foreground hover:bg-surface-2/80 hover:text-foreground hover:translate-x-0.5"
+                      : "text-muted-foreground hover:bg-surface-2/80 hover:text-foreground"
                   }`}
                 >
                   <Icon
