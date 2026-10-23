@@ -9,8 +9,6 @@ import {
   LayoutDashboard,
   ShieldCheck,
   LogOut,
-  Search,
-  Command,
   ArrowRight,
   BookOpen,
   Newspaper,
@@ -77,20 +75,6 @@ export function Header() {
         <div className="flex items-center shrink-0">
           <Logo size="md" />
         </div>
-
-        {/* Search / Command Trigger Bar (Docs & API Quick Access) */}
-        <Link
-          href="/docs"
-          className="flex-1 max-w-xs lg:max-w-sm hidden md:flex items-center justify-between px-3.5 py-1.5 text-xs rounded-lg border border-border bg-surface-2/60 text-muted-foreground hover:border-zinc-400 dark:hover:border-zinc-700 hover:text-foreground hover:bg-surface-2 transition-all shadow-subtle"
-        >
-          <div className="flex items-center gap-2">
-            <Search className="w-3.5 h-3.5 text-muted-foreground" />
-            <span>Search docs, guides & API...</span>
-          </div>
-          <kbd className="hidden lg:inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground bg-surface-1 rounded border border-border">
-            <Command className="w-3 h-3" /> K
-          </kbd>
-        </Link>
 
         {/* Desktop Navigation Links */}
         <nav className="hidden md:flex items-center gap-1">

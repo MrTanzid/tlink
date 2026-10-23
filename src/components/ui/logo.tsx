@@ -5,6 +5,7 @@ interface LogoProps {
   className?: string;
   iconOnly?: boolean;
   size?: "sm" | "md" | "lg";
+  subtitle?: string | false;
 }
 
 export function LogoMark({ className = "w-8 h-8" }: { className?: string }) {
@@ -66,11 +67,12 @@ export function Logo({
   className = "",
   iconOnly = false,
   size = "md",
+  subtitle = "LINK INTELLIGENCE",
 }: LogoProps) {
   const sizeClasses = {
-    sm: { icon: "w-7 h-7", text: "text-lg" },
-    md: { icon: "w-8 h-8", text: "text-xl" },
-    lg: { icon: "w-10 h-10", text: "text-2xl" },
+    sm: { icon: "w-7 h-7", text: "text-base", sub: "text-[8px] tracking-[0.18em]" },
+    md: { icon: "w-8 h-8", text: "text-lg", sub: "text-[9px] tracking-[0.2em]" },
+    lg: { icon: "w-10 h-10", text: "text-xl", sub: "text-[10px] tracking-[0.22em]" },
   }[size];
 
   return (
@@ -84,11 +86,20 @@ export function Logo({
         className={`${sizeClasses.icon} group-hover:scale-105 transition-transform duration-200`}
       />
       {!iconOnly && (
-        <span
-          className={`font-black tracking-tight text-foreground font-mono ${sizeClasses.text}`}
-        >
-          TLink
-        </span>
+        <div className="flex flex-col justify-center leading-none">
+          <span
+            className={`font-black tracking-tight text-foreground font-mono ${sizeClasses.text} leading-none`}
+          >
+            TLink
+          </span>
+          {subtitle && (
+            <span
+              className={`font-bold uppercase text-muted-foreground/75 font-mono ${sizeClasses.sub} mt-1 leading-none`}
+            >
+              {subtitle}
+            </span>
+          )}
+        </div>
       )}
     </Link>
   );

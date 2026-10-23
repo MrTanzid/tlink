@@ -90,3 +90,4 @@ describe("High-Precision Geographic Intelligence Engine", () => {
     expect(buffered.get("London::GB")).toBe(1);
   });
 });
+
