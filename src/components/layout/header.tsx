@@ -201,7 +201,7 @@ export function Header() {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="fixed top-16 left-0 right-0 z-40 md:hidden border-b border-border/80 dark:border-white/15 bg-background/95 dark:bg-[#08090c]/98 backdrop-blur-xl p-4 sm:p-5 shadow-2xl space-y-4 animate-in fade-in slide-in-from-top-2 duration-200 max-h-[calc(100vh-4rem)] overflow-y-auto">
+        <div className="fixed top-16 left-0 right-0 z-40 md:hidden border-b border-border/80 dark:border-white/15 bg-background/95 dark:bg-[#000000]/98 backdrop-blur-xl p-4 sm:p-5 shadow-2xl space-y-4 animate-in fade-in slide-in-from-top-2 duration-200 max-h-[calc(100vh-4rem)] overflow-y-auto">
           {/* Navigation Links */}
           <nav className="flex flex-col gap-1.5">
             {navLinks.map((link) => {

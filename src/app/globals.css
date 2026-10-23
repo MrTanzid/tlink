@@ -38,35 +38,35 @@
   }
 
   .dark {
-    /* Premium Luxury Palette (Dark Theme)
-       Deep Obsidian Titanium canvas (Apple / Linear / ttech.bond style)
+    /* Pure Black OLED Palette (Dark Theme)
+       Deep Black canvas (#000000)
        with Electric Neon Lime (#A7F432) precision jewel accents
     */
-    --background: #08090c;
+    --background: #000000;
     --foreground: #ffffff;
-    --surface-1: #0e1015;
-    --surface-2: #141720;
-    --surface-3: #1a1e2a;
-    --card: #0e1015;
+    --surface-1: #0a0a0a;
+    --surface-2: #121212;
+    --surface-3: #1a1a1a;
+    --card: #0a0a0a;
     --card-foreground: #ffffff;
-    --popover: #0e1015;
+    --popover: #0a0a0a;
     --popover-foreground: #ffffff;
     --primary: #a7f432;
-    --primary-foreground: #08090c;
-    --secondary: #141720;
+    --primary-foreground: #000000;
+    --secondary: #121212;
     --secondary-foreground: #ffffff;
-    --muted: #141720;
+    --muted: #121212;
     --muted-foreground: #9ca3af;
     --accent: #a7f432;
-    --accent-foreground: #08090c;
+    --accent-foreground: #000000;
     --destructive: #ef4444;
     --destructive-foreground: #ffffff;
     --border: rgba(255, 255, 255, 0.12);
-    --input: rgba(255, 255, 255, 0.13);
+    --input: rgba(255, 255, 255, 0.14);
     --ring: #a7f432;
 
     --palette-lime: #a7f432;
-    --palette-obsidian: #08090c;
+    --palette-obsidian: #000000;
     --palette-cream: #e2e8f0;
     --palette-teal: #3b8f7b;
   }
@@ -104,23 +104,23 @@
     linear-gradient(180deg, rgba(255, 255, 255, 0.035) 1px, transparent 0);
 }
 
-/* Luxury Cyber-Grid & Precision Line Patterns */
+/* Luxury Precision Faint Grid Line Patterns */
 .bg-grid-lines {
-  background-size: 48px 48px;
+  background-size: 44px 44px;
   background-image: 
-    linear-gradient(to right, rgba(9, 10, 15, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(9, 10, 15, 0.08) 1px, transparent 1px);
+    linear-gradient(to right, rgba(9, 10, 15, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 10, 15, 0.05) 1px, transparent 1px);
 }
 
 .dark .bg-grid-lines {
   background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
 }
 
 .mask-radial-hero {
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 28%, #000 50%, transparent 98%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 28%, #000 50%, transparent 98%);
+  mask-image: radial-gradient(ellipse 95% 85% at 50% 32%, #000 45%, transparent 95%);
+  -webkit-mask-image: radial-gradient(ellipse 95% 85% at 50% 32%, #000 45%, transparent 95%);
 }
 
 /* Luxury High-Precision Card Shadows */

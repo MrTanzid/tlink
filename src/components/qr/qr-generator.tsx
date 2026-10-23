@@ -25,8 +25,8 @@ interface QrGeneratorProps {
 }
 
 const COLOR_PRESETS = [
-  { name: "Neon Luxury", fg: "#a7f432", bg: "#08090c" },
-  { name: "Obsidian Classic", fg: "#08090c", bg: "#ffffff" },
+  { name: "Neon Luxury", fg: "#a7f432", bg: "#000000" },
+  { name: "Obsidian Classic", fg: "#000000", bg: "#ffffff" },
   { name: "Electric Indigo", fg: "#4f46e5", bg: "#f8fafc" },
   { name: "Cyan Horizon", fg: "#0284c7", bg: "#f0f9ff" },
   { name: "Emerald Signal", fg: "#059669", bg: "#ecfdf5" },
