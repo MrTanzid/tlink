@@ -1062,67 +1062,60 @@ export default function DashboardPage() {
                         {formatNumber(link.clickCount)}
                       </td>
 
-                      {/* Status & Autopilot Health */}
+                      {/* Status & Autopilot Health (Unified Luxury SaaS Badge) */}
                       <td className="px-4 py-3.5 whitespace-nowrap">
-                        <div className="flex flex-col gap-1 items-start">
-                          <Badge
-                            variant={
-                              link.status === "active"
-                                ? "success"
-                                : link.status === "disabled"
-                                ? "warning"
-                                : "destructive"
+                        <div className="inline-flex items-center gap-2">
+                          <div
+                            className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono font-medium border transition-colors ${
+                              link.status !== "active"
+                                ? "bg-surface-2 text-muted-foreground border-border/80"
+                                : link.lastHealthStatus === "broken"
+                                ? "bg-rose-500/10 text-rose-500 border-rose-500/20"
+                                : link.lastHealthStatus === "degraded"
+                                ? "bg-amber-500/10 text-amber-500 border-amber-500/20"
+                                : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+                            }`}
+                            title={
+                              link.status !== "active"
+                                ? `Status: ${link.status}`
+                                : `Destination: ${link.lastHealthStatus || "healthy"}${
+                                    link.lastHealthCheckAt ? ` (checked ${formatDate(link.lastHealthCheckAt)})` : ""
+                                  }`
                             }
                           >
-                            {link.status}
-                          </Badge>
-
-                          {/* Autopilot health badge */}
-                          <div className="inline-flex items-center gap-1 text-[10px]">
                             <span
-                              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border font-medium ${
-                                link.lastHealthStatus === "healthy"
-                                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                                    : link.lastHealthStatus === "broken"
-                                    ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
-                                    : link.lastHealthStatus === "degraded"
-                                    ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
-                                    : "bg-surface-2 text-muted-foreground border-border"
+                              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                link.status !== "active"
+                                  ? "bg-zinc-500"
+                                  : link.lastHealthStatus === "broken"
+                                  ? "bg-rose-500 animate-ping"
+                                  : link.lastHealthStatus === "degraded"
+                                  ? "bg-amber-400"
+                                  : "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]"
                               }`}
-                              title={
-                                link.lastHealthCheckAt
-                                  ? `Last Autopilot ping: ${formatDate(link.lastHealthCheckAt)}`
-                                  : "Never pinged by Autopilot"
-                              }
-                            >
-                              <span
-                                className={`w-1.5 h-1.5 rounded-full ${
-                                  link.lastHealthStatus === "healthy"
-                                    ? "bg-emerald-500 animate-pulse"
-                                    : link.lastHealthStatus === "broken"
-                                    ? "bg-rose-500"
-                                    : link.lastHealthStatus === "degraded"
-                                    ? "bg-amber-500"
-                                    : "bg-muted-foreground"
-                                }`}
-                              />
-                              <span className="capitalize">{link.lastHealthStatus || "Untested"}</span>
+                            />
+                            <span className="capitalize text-[11px] font-semibold tracking-tight">
+                              {link.status !== "active"
+                                ? link.status
+                                : link.lastHealthStatus && link.lastHealthStatus !== "healthy"
+                                ? link.lastHealthStatus
+                                : "Healthy"}
                             </span>
-
-                            <button
-                              type="button"
-                              onClick={() => handlePingHealth(link)}
-                              disabled={pingingCode === link.shortCode}
-                              title="Ping Destination with Autopilot Lite"
-                              className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-surface-2 active:scale-95 transition-all disabled:opacity-50"
-                            >
-                              <Activity
-                                className={`h-3 w-3 ${
-                                  pingingCode === link.shortCode ? "animate-spin text-palette-lime" : ""
-                                }`}
-                              />
-                            </button>
                           </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handlePingHealth(link)}
+                            disabled={pingingCode === link.shortCode}
+                            title="Ping destination server in real time"
+                            className="p-1 rounded-lg text-muted-foreground hover:text-palette-lime hover:bg-surface-2 active:scale-95 transition-all touch-manipulation disabled:opacity-50"
+                          >
+                            <Activity
+                              className={`h-3.5 w-3.5 ${
+                                pingingCode === link.shortCode ? "animate-spin text-palette-lime" : ""
+                              }`}
+                            />
+                          </button>
                         </div>
                       </td>
 
@@ -1277,18 +1270,36 @@ export default function DashboardPage() {
                       </p>
                     </div>
 
-                    <Badge
-                      variant={
-                        link.status === "active"
-                          ? "success"
-                          : link.status === "disabled"
-                          ? "warning"
-                          : "destructive"
-                      }
-                      className="shrink-0 text-[10px]"
+                    <div
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium border shrink-0 ${
+                        link.status !== "active"
+                          ? "bg-surface-2 text-muted-foreground border-border/80"
+                          : link.lastHealthStatus === "broken"
+                          ? "bg-rose-500/10 text-rose-500 border-rose-500/20"
+                          : link.lastHealthStatus === "degraded"
+                          ? "bg-amber-500/10 text-amber-500 border-amber-500/20"
+                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+                      }`}
                     >
-                      {link.status}
-                    </Badge>
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                          link.status !== "active"
+                            ? "bg-zinc-500"
+                            : link.lastHealthStatus === "broken"
+                            ? "bg-rose-500 animate-ping"
+                            : link.lastHealthStatus === "degraded"
+                            ? "bg-amber-400"
+                            : "bg-emerald-400"
+                        }`}
+                      />
+                      <span className="capitalize font-semibold">
+                        {link.status !== "active"
+                          ? link.status
+                          : link.lastHealthStatus && link.lastHealthStatus !== "healthy"
+                          ? link.lastHealthStatus
+                          : "Healthy"}
+                      </span>
+                    </div>
                   </div>
 
                   {/* Short Link Bar + Clicks */}

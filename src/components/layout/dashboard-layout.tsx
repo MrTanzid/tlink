@@ -8,7 +8,6 @@ import {
   LayoutDashboard,
   BarChart3,
   QrCode,
-  Tag,
   Settings,
   ShieldCheck,
   LogOut,
@@ -66,7 +65,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     { label: "QR Codes", href: "/dashboard/qr-code", icon: QrCode },
     { label: "Bulk Shortener", href: "/dashboard/bulk", icon: Layers },
     { label: "UTM Builder", href: "/dashboard/utm-builder", icon: Compass },
-    { label: "Tags", href: "/dashboard/tags", icon: Tag },
     { label: "Account Settings", href: "/dashboard/settings", icon: Settings },
   ];
 
