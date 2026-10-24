@@ -40,6 +40,7 @@ export const RESERVED_SLUGS = new Set([
   "favicon.ico",
   "robots.txt",
   "sitemap.xml",
+  "ads.txt",
   "manifest.json",
   "assets",
   "static",

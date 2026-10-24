@@ -85,6 +85,9 @@ export const metadata: Metadata = {
     },
   },
   category: "technology",
+  other: {
+    "google-adsense-account": "ca-pub-5610631594838389",
+  },
 };
 
 export default function RootLayout({
@@ -106,6 +109,13 @@ export default function RootLayout({
         >
           <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>
+        {/* Google AdSense */}
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5610631594838389"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
         {/* Google tag (gtag.js) */}
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
