@@ -29,6 +29,7 @@ export default function robots(): MetadataRoute.Robots {
           "/utm-builder",
           "/contact",
           "/help",
+          "/ads.txt",
           "/llms.txt",
           "/llms-full.txt",
         ],
@@ -40,6 +41,14 @@ export default function robots(): MetadataRoute.Robots {
           "/api/*",
           "/verify*",
         ],
+      },
+      {
+        userAgent: "Mediapartners-Google",
+        allow: "/",
+      },
+      {
+        userAgent: "AdsBot-Google",
+        allow: "/",
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

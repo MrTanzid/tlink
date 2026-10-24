@@ -90,14 +90,14 @@ export default function CookiePolicyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-foreground">4. Managing Your Cookie Preferences</h2>
+            <h2 className="text-base sm:text-lg font-bold text-foreground">5. Managing Your Cookie Preferences</h2>
             <p>
               You can control and disable cookies at any time via your browser settings. Most modern browsers (Chrome, Firefox, Safari, Edge, Brave) allow you to block all third-party cookies or delete existing cookies upon browser close. Please note that disabling essential cookies may prevent you from logging into your TLink dashboard account.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-foreground">5. Questions & Contact</h2>
+            <h2 className="text-base sm:text-lg font-bold text-foreground">6. Questions & Contact</h2>
             <p>
               If you have any questions regarding our cookie practices, please contact us at{" "}
               <a href="mailto:support@tlink.bond" className="font-semibold text-primary hover:underline">

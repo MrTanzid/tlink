@@ -98,7 +98,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-foreground">5. Your Privacy Rights (GDPR & CCPA/CPRA)</h2>
+            <h2 className="text-base sm:text-lg font-bold text-foreground">6. Your Privacy Rights (GDPR & CCPA/CPRA)</h2>
             <p>
               Regardless of your jurisdiction, we extend full data transparency and control to all users:
             </p>
@@ -111,14 +111,14 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-foreground">6. Data Security Safeguards</h2>
+            <h2 className="text-base sm:text-lg font-bold text-foreground">7. Data Security Safeguards</h2>
             <p>
               All traffic to and from <span className="font-mono">https://tlink.bond</span> is encrypted in transit using Transport Layer Security (TLS 1.3 / SSL). API access keys are hashed with cryptographically secure SHA-256 before storage.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-foreground">7. Contact Our Privacy Team</h2>
+            <h2 className="text-base sm:text-lg font-bold text-foreground">8. Contact Our Privacy Team</h2>
             <p>
               If you have any questions about this Privacy Policy, wish to exercise your legal data rights, or have privacy concerns, please contact our team:
             </p>
