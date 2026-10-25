@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Logo } from "@/components/ui/logo";
 import { createClient } from "@/lib/supabase/client";
+import { isAuthorizedSuperAdmin } from "@/lib/auth/admin-constants";
 
 export function Header() {
   const pathname = usePathname();
@@ -54,26 +55,37 @@ export function Header() {
   }, [mobileMenuOpen]);
 
   React.useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setUser(user);
-      if (user) {
+    const checkAdmin = (authUser: { id: string; email?: string | null } | null) => {
+      if (authUser && isAuthorizedSuperAdmin(authUser.email, authUser.id)) {
         supabase
           .from("profiles")
           .select("role")
-          .eq("id", user.id)
+          .eq("id", authUser.id)
           .single()
-          .then(({ data }) => {
-            if (data?.role === "admin") {
-              setIsAdmin(true);
+          .then(
+            ({ data }) => {
+              setIsAdmin(data?.role === "admin");
+            },
+            () => {
+              setIsAdmin(false);
             }
-          });
+          );
+      } else {
+        setIsAdmin(false);
       }
+    };
+
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      setUser(user);
+      checkAdmin(user);
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user || null);
+      const authUser = session?.user || null;
+      setUser(authUser);
+      checkAdmin(authUser);
     });
 
     return () => {

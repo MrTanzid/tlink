@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Logo } from "@/components/ui/logo";
 import { createClient } from "@/lib/supabase/client";
+import { isAuthorizedSuperAdmin } from "@/lib/auth/admin-constants";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -54,21 +55,40 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       }
       const email = user.email || null;
       setUserEmail(email);
+
+      const isSuper = isAuthorizedSuperAdmin(email, user.id);
+      if (!isSuper) {
+        setIsAdmin(false);
+        cachedSession = {
+          userEmail: email || "Account",
+          isAdmin: false,
+          timestamp: Date.now(),
+        };
+        setLoading(false);
+        return;
+      }
+
       supabase
         .from("profiles")
         .select("role")
         .eq("id", user.id)
         .single()
-        .then(({ data }) => {
-          const admin = data?.role === "admin";
-          if (admin) setIsAdmin(true);
-          cachedSession = {
-            userEmail: email || "Account",
-            isAdmin: admin,
-            timestamp: Date.now(),
-          };
-          setLoading(false);
-        });
+        .then(
+          ({ data }) => {
+            const admin = Boolean(data?.role === "admin");
+            setIsAdmin(admin);
+            cachedSession = {
+              userEmail: email || "Account",
+              isAdmin: admin,
+              timestamp: Date.now(),
+            };
+            setLoading(false);
+          },
+          () => {
+            setIsAdmin(false);
+            setLoading(false);
+          }
+        );
     });
   }, [supabase, router, pathname]);
 

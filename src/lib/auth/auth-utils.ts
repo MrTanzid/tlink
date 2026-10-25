@@ -1,6 +1,7 @@
 import { createServerSupabaseClient } from "../supabase/server";
 import { createAdminClient } from "../supabase/admin";
 import { Profile } from "@/types/database";
+import { isAuthorizedSuperAdmin } from "./admin-constants";
 
 export interface CurrentUserSession {
   user: {
@@ -44,7 +45,12 @@ export async function getSessionUser(options?: { requireProfile?: boolean }): Pr
       .eq("id", user.id)
       .single();
 
-    const isAdmin = profile?.role === "admin" && profile?.status === "active";
+    const isSuperAdmin = isAuthorizedSuperAdmin(user.email, user.id);
+    const isAdmin = Boolean(
+      isSuperAdmin &&
+      profile?.role === "admin" &&
+      profile?.status === "active"
+    );
 
     return {
       user: {

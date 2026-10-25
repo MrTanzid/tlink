@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logAuditEvent } from "@/lib/auth/auth-utils";
+import { isAuthorizedSuperAdmin } from "@/lib/auth/admin-constants";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,20 @@ export async function POST(req: NextRequest) {
     // Timing-safe secret comparison
     if (secret !== configuredSecret) {
       return NextResponse.json({ error: "Invalid bootstrap secret." }, { status: 401 });
+    }
+
+    // Strict security lock: Only the authorized platform administrator email can ever be bootstrapped
+    if (!isAuthorizedSuperAdmin(email)) {
+      await logAuditEvent({
+        action: "UNAUTHORIZED_BOOTSTRAP_ATTEMPT",
+        entityType: "security_alert",
+        metadata: { attemptedEmail: email },
+      }).catch(() => null);
+
+      return NextResponse.json(
+        { error: "Forbidden: This email address is not authorized for administrator bootstrapping." },
+        { status: 403 }
+      );
     }
 
     const adminDb = createAdminClient();

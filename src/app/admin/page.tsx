@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -29,6 +29,8 @@ import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
 import { formatNumber, formatDate, formatDateTime, truncateUrl } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
+import { isAuthorizedSuperAdmin } from "@/lib/auth/admin-constants";
 
 interface AdminStats {
   totalUsers: number;
@@ -43,6 +45,7 @@ interface AdminStats {
 
 export default function AdminPage() {
   const router = useRouter();
+  const supabase = React.useMemo(() => createClient(), []);
   const [tab, setTab] = React.useState<"overview" | "links" | "reports" | "users" | "audit">("overview");
   const [stats, setStats] = React.useState<AdminStats | null>(null);
   const [loading, setLoading] = React.useState(true);
@@ -83,6 +86,16 @@ export default function AdminPage() {
   // Load stats and check admin authorization
   const fetchStats = React.useCallback(async () => {
     try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user || !isAuthorizedSuperAdmin(user.email, user.id)) {
+        setAuthorized(false);
+        setLoading(false);
+        return;
+      }
+
       const res = await fetch("/api/v1/admin/stats");
       if (res.status === 401 || res.status === 403) {
         setAuthorized(false);
@@ -93,13 +106,15 @@ export default function AdminPage() {
         const json = await res.json();
         setStats(json);
         setAuthorized(true);
+      } else {
+        setAuthorized(false);
       }
     } catch {
       setAuthorized(false);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [supabase]);
 
   // Fetch Links
   const fetchLinks = React.useCallback(async () => {
