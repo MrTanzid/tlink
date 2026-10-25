@@ -20,7 +20,6 @@ import {
   Smartphone,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Logo } from "@/components/ui/logo";
 import { createClient } from "@/lib/supabase/client";
 import { isAuthorizedSuperAdmin } from "@/lib/auth/admin-constants";
@@ -114,7 +113,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       <div className="md:hidden flex items-center justify-between border-b border-border bg-card/95 backdrop-blur-xs px-4 py-3 sticky top-0 z-30">
         <Logo size="sm" />
         <div className="flex items-center gap-2">
-          <ThemeToggle />
           <button
             onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
             className="w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground bg-surface-2 border border-border"
@@ -135,9 +133,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           {/* Logo */}
           <div className="h-16 flex items-center justify-between px-5 border-b border-border">
             <Logo size="sm" />
-            <div className="hidden md:block">
-              <ThemeToggle />
-            </div>
           </div>
 
           {/* Nav links */}

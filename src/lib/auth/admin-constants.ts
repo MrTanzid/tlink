@@ -54,3 +54,4 @@ export function isAuthorizedSuperAdmin(
   const allowed = getAllowedAdminEmails();
   return allowed.includes(normalized);
 }
+

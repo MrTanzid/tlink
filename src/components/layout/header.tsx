@@ -16,7 +16,6 @@ import {
   Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Logo } from "@/components/ui/logo";
 import { createClient } from "@/lib/supabase/client";
 import { isAuthorizedSuperAdmin } from "@/lib/auth/admin-constants";
@@ -185,8 +184,6 @@ export function Header() {
                 </Link>
               </div>
             )}
-
-            <ThemeToggle />
 
             {/* Mobile Menu Toggle Button */}
             <button
