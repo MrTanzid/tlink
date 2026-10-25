@@ -85,8 +85,18 @@ export const metadata: Metadata = {
     },
   },
   category: "technology",
+  verification: {
+    yandex: "76b3bfe36cccf0fe",
+    other: {
+      "yandex-verification": "76b3bfe36cccf0fe",
+      ...(process.env.NEXT_PUBLIC_BING_VERIFICATION
+        ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION }
+        : {}),
+    },
+  },
   other: {
     "google-adsense-account": "ca-pub-5610631594838389",
+    "yandex-verification": "76b3bfe36cccf0fe",
   },
 };
 
@@ -99,6 +109,7 @@ export default function RootLayout({
     <html lang="en" className="dark" style={{ colorScheme: "dark" }} suppressHydrationWarning>
       <head>
         <JsonLd url={baseUrl} />
+        <meta name="yandex-verification" content="76b3bfe36cccf0fe" />
       </head>
       <body className={inter.className}>
         <ThemeProvider

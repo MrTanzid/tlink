@@ -4,44 +4,71 @@ import { getAppBaseUrl } from "@/lib/utils";
 export default function robots(): MetadataRoute.Robots {
   const baseUrl = getAppBaseUrl();
 
+  const standardAllow = [
+    "/",
+    "/docs",
+    "/blog",
+    "/blog/*",
+    "/faq",
+    "/bio/*",
+    "/about",
+    "/privacy",
+    "/terms",
+    "/cookies",
+    "/dmca",
+    "/report-abuse",
+    "/features",
+    "/url-shortener",
+    "/qr-code-generator",
+    "/safety-checker",
+    "/bulk-url-shortener",
+    "/utm-builder",
+    "/contact",
+    "/help",
+    "/ads.txt",
+    "/llms.txt",
+    "/llms-full.txt",
+  ];
+
+  const standardDisallow = [
+    "/dashboard",
+    "/dashboard/*",
+    "/admin",
+    "/admin/*",
+    "/api/*",
+    "/verify*",
+  ];
+
   return {
     rules: [
       {
         userAgent: "*",
-        allow: [
-          "/",
-          "/docs",
-          "/blog",
-          "/blog/*",
-          "/faq",
-          "/bio/*",
-          "/about",
-          "/privacy",
-          "/terms",
-          "/cookies",
-          "/dmca",
-          "/report-abuse",
-          "/features",
-          "/url-shortener",
-          "/qr-code-generator",
-          "/safety-checker",
-          "/bulk-url-shortener",
-          "/utm-builder",
-          "/contact",
-          "/help",
-          "/ads.txt",
-          "/llms.txt",
-          "/llms-full.txt",
-        ],
-        disallow: [
-          "/dashboard",
-          "/dashboard/*",
-          "/admin",
-          "/admin/*",
-          "/api/*",
-          "/verify*",
-        ],
+        allow: standardAllow,
+        disallow: standardDisallow,
       },
+      // Microsoft Bing / Bingbot Optimization
+      {
+        userAgent: "bingbot",
+        allow: standardAllow,
+        disallow: standardDisallow,
+      },
+      {
+        userAgent: "msnbot",
+        allow: standardAllow,
+        disallow: standardDisallow,
+      },
+      // Yandex Search Engine / YandexBot Optimization
+      {
+        userAgent: "YandexBot",
+        allow: standardAllow,
+        disallow: standardDisallow,
+      },
+      {
+        userAgent: "Yandex",
+        allow: standardAllow,
+        disallow: standardDisallow,
+      },
+      // Google AdSense & Ads Bots
       {
         userAgent: "Mediapartners-Google",
         allow: "/",
