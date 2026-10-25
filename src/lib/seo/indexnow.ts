@@ -44,3 +44,4 @@ export async function submitToIndexNow(urls: string[]): Promise<boolean> {
     return false;
   }
 }
+
