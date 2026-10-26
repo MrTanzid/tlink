@@ -15,9 +15,12 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
         url: url,
         logo: {
           "@type": "ImageObject",
-          url: `${url}/favicon.ico`,
+          url: `${url}/logo.png`,
+          width: 512,
+          height: 512,
           caption: "TLink Logo",
         },
+        image: `${url}/logo.png`,
         sameAs: ["https://ttech.bond"],
         email: "support@tlink.bond",
         parentOrganization: {

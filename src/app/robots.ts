@@ -26,6 +26,8 @@ export default function robots(): MetadataRoute.Robots {
     "/contact",
     "/help",
     "/ads.txt",
+    "/manifest.webmanifest",
+    "/logo.png",
     "/llms.txt",
     "/llms-full.txt",
   ];
@@ -67,6 +69,16 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "Yandex",
         allow: standardAllow,
         disallow: standardDisallow,
+      },
+      // Googlebot and Googlebot-Image Favicon Crawler Optimization
+      {
+        userAgent: "Googlebot",
+        allow: standardAllow,
+        disallow: standardDisallow,
+      },
+      {
+        userAgent: "Googlebot-Image",
+        allow: "/",
       },
       // Google AdSense & Ads Bots
       {

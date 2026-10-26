@@ -12,6 +12,21 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "www.tlink.bond",
+          },
+        ],
+        destination: "https://tlink.bond/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
