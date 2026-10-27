@@ -27,7 +27,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary:
-        "bg-primary text-primary-foreground font-semibold hover:brightness-105 active:scale-[0.96] shadow-subtle dark:shadow-[0_0_16px_rgba(167,244,50,0.22)]",
+        "bg-primary text-primary-foreground font-semibold hover:brightness-105 active:scale-[0.96] shadow-subtle dark:shadow-[0_0_16px_rgba(206,255,82,0.28)]",
       secondary:
         "bg-surface-2 text-foreground hover:bg-surface-3 border border-border/80 dark:border-white/15 active:bg-surface-3",
       outline:

@@ -129,7 +129,7 @@ export default function FeaturesPage() {
         {/* Page Hero */}
         <div className="max-w-3xl mx-auto text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-surface-2 text-foreground border border-border shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-palette-lime shadow-[0_0_8px_#a7f432]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-palette-lime shadow-[0_0_8px_#ceff52]" />
             <span>Complete Architecture & Capabilities</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground leading-[1.1]">
@@ -196,7 +196,7 @@ export default function FeaturesPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link href="/signup">
-              <Button size="lg" className="gap-2 rounded-xl text-xs font-semibold shadow-sm bg-palette-lime text-black hover:brightness-105 glow-lime-sm">
+              <Button size="lg" className="gap-2 rounded-xl text-xs font-semibold shadow-sm bg-palette-lime text-[#152e40] hover:brightness-105 glow-lime-sm">
                 <span>Create Free Account</span>
                 <ArrowRight className="h-4 w-4" />
               </Button>

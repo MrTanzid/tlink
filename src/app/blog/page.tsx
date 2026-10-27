@@ -45,7 +45,7 @@ export default function BlogIndexPage() {
         {/* Blog Hero Header */}
         <div className="max-w-3xl mx-auto text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-medium bg-surface-2 text-foreground border border-border shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-palette-lime shadow-[0_0_8px_#a7f432]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-palette-lime shadow-[0_0_8px_#ceff52]" />
             <span>TLink Engineering & Architecture Blog</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground leading-[1.1]">

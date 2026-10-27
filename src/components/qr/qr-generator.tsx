@@ -25,8 +25,8 @@ interface QrGeneratorProps {
 }
 
 const COLOR_PRESETS = [
-  { name: "Neon Luxury", fg: "#a7f432", bg: "#000000" },
-  { name: "Obsidian Classic", fg: "#000000", bg: "#ffffff" },
+  { name: "TLink Signature", fg: "#ceff52", bg: "#152e40" },
+  { name: "Pearl Contrast", fg: "#152e40", bg: "#f8f9f3" },
   { name: "Electric Indigo", fg: "#4f46e5", bg: "#f8fafc" },
   { name: "Cyan Horizon", fg: "#0284c7", bg: "#f0f9ff" },
   { name: "Emerald Signal", fg: "#059669", bg: "#ecfdf5" },

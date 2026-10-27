@@ -11,7 +11,7 @@ interface LogoProps {
 export function LogoMark({ className = "w-8 h-8" }: { className?: string }) {
   return (
     <div
-      className={`relative rounded-xl bg-foreground text-background dark:bg-white dark:text-zinc-950 flex items-center justify-center shadow-xs shrink-0 overflow-hidden ${className}`}
+      className={`relative rounded-xl bg-[#f8f9f3] text-[#152e40] flex items-center justify-center shadow-xs shrink-0 overflow-hidden ${className}`}
       style={{
         width: 32,
         height: 32,
@@ -50,7 +50,7 @@ export function LogoMark({ className = "w-8 h-8" }: { className?: string }) {
           fill="currentColor"
         />
         {/* Link Node Dot with luminous accent */}
-        <circle cx="22" cy="18" r="2.5" fill="#a7f432" />
+        <circle cx="22" cy="18" r="2.5" fill="#ceff52" />
         <path
           d="M20 18C20 16.8954 20.8954 16 22 16C23.1046 16 24 16.8954 24 18C24 19.1046 23.1046 20 22 20"
           stroke="currentColor"

@@ -5,38 +5,39 @@
 @layer base {
   :root,
   .dark {
-    /* Pure Black OLED Palette (Permanent Dark Theme)
-       Deep Black canvas (#000000)
-       with Electric Neon Lime (#A7F432) precision jewel accents
+    /* 3-Color Harmonious Palette:
+       - Deep Midnight Teal Canvas: #152e40
+       - Clean Pearl White Foreground: #f8f9f3
+       - Radiant Electric Lime Accent: #ceff52
     */
-    --background: #000000;
-    --foreground: #ffffff;
-    --surface-1: #0a0a0a;
-    --surface-2: #121212;
-    --surface-3: #1a1a1a;
-    --card: #0a0a0a;
-    --card-foreground: #ffffff;
-    --popover: #0a0a0a;
-    --popover-foreground: #ffffff;
-    --primary: #a7f432;
-    --primary-foreground: #000000;
-    --secondary: #121212;
-    --secondary-foreground: #ffffff;
-    --muted: #121212;
-    --muted-foreground: #9ca3af;
-    --accent: #a7f432;
-    --accent-foreground: #000000;
+    --background: #152e40;
+    --foreground: #f8f9f3;
+    --surface-1: #1c3a4f;
+    --surface-2: #23465e;
+    --surface-3: #2b526d;
+    --card: #1c3a4f;
+    --card-foreground: #f8f9f3;
+    --popover: #1c3a4f;
+    --popover-foreground: #f8f9f3;
+    --primary: #ceff52;
+    --primary-foreground: #152e40;
+    --secondary: #23465e;
+    --secondary-foreground: #f8f9f3;
+    --muted: #23465e;
+    --muted-foreground: #c6d4dc;
+    --accent: #ceff52;
+    --accent-foreground: #152e40;
     --destructive: #ef4444;
     --destructive-foreground: #ffffff;
-    --border: rgba(255, 255, 255, 0.12);
-    --input: rgba(255, 255, 255, 0.14);
-    --ring: #a7f432;
+    --border: rgba(248, 249, 243, 0.14);
+    --input: rgba(248, 249, 243, 0.16);
+    --ring: #ceff52;
     --radius: 0.75rem;
 
-    --palette-lime: #a7f432;
-    --palette-obsidian: #000000;
-    --palette-cream: #e2e8f0;
-    --palette-teal: #3b8f7b;
+    --palette-lime: #ceff52;
+    --palette-obsidian: #152e40;
+    --palette-cream: #f8f9f3;
+    --palette-teal: #152e40;
   }
 }
 
@@ -62,39 +63,39 @@
 }
 
 ::selection {
-  background-color: rgba(167, 244, 50, 0.3);
-  color: #090a0f;
+  background-color: rgba(206, 255, 82, 0.35);
+  color: #ceff52;
 }
 
 .dark ::selection {
-  background-color: rgba(167, 244, 50, 0.35);
-  color: #a7f432;
+  background-color: rgba(206, 255, 82, 0.35);
+  color: #ceff52;
 }
 
-/* Subtle, razor-sharp luxury grid */
+/* Subtle, razor-sharp grid on #152e40 */
 .bg-grid-subtle {
   background-size: 40px 40px;
-  background-image: linear-gradient(90deg, rgba(9, 10, 15, 0.04) 1px, transparent 0),
-    linear-gradient(180deg, rgba(9, 10, 15, 0.04) 1px, transparent 0);
+  background-image: linear-gradient(90deg, rgba(248, 249, 243, 0.04) 1px, transparent 0),
+    linear-gradient(180deg, rgba(248, 249, 243, 0.04) 1px, transparent 0);
 }
 
 .dark .bg-grid-subtle {
-  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 0),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.035) 1px, transparent 0);
+  background-image: linear-gradient(90deg, rgba(248, 249, 243, 0.04) 1px, transparent 0),
+    linear-gradient(180deg, rgba(248, 249, 243, 0.04) 1px, transparent 0);
 }
 
-/* Luxury Precision Faint Grid Line Patterns */
+/* Precision Faint Grid Line Patterns */
 .bg-grid-lines {
   background-size: 44px 44px;
   background-image: 
-    linear-gradient(to right, rgba(9, 10, 15, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(9, 10, 15, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(248, 249, 243, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(248, 249, 243, 0.055) 1px, transparent 1px);
 }
 
 .dark .bg-grid-lines {
   background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgba(248, 249, 243, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(248, 249, 243, 0.055) 1px, transparent 1px);
 }
 
 .mask-radial-hero {
@@ -102,26 +103,26 @@
   -webkit-mask-image: radial-gradient(ellipse 95% 85% at 50% 32%, #000 45%, transparent 95%);
 }
 
-/* Luxury High-Precision Card Shadows */
+/* Luxury Card Shadows on Midnight Teal Canvas */
 .shadow-subtle {
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 4px 12px 0 rgba(0, 0, 0, 0.02);
+  box-shadow: 0 1px 2px 0 rgba(10, 20, 30, 0.3), 0 4px 12px 0 rgba(10, 20, 30, 0.25);
 }
 
 .dark .shadow-subtle {
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.5), 0 8px 24px -4px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 1px 3px 0 rgba(10, 20, 30, 0.5), 0 8px 24px -4px rgba(10, 20, 30, 0.6);
 }
 
-/* Glowing Neon Jewel Accents */
+/* Glowing Electric Lime Accents (#ceff52) */
 .glow-lime {
-  box-shadow: 0 0 24px rgba(167, 244, 50, 0.22);
+  box-shadow: 0 0 24px rgba(206, 255, 82, 0.28);
 }
 
 .glow-lime-sm {
-  box-shadow: 0 0 12px rgba(167, 244, 50, 0.18);
+  box-shadow: 0 0 12px rgba(206, 255, 82, 0.22);
 }
 
 .glow-teal {
-  box-shadow: 0 0 24px rgba(59, 143, 123, 0.18);
+  box-shadow: 0 0 24px rgba(33, 67, 92, 0.3);
 }
 
 /* Low-end optimized hardware-accelerated transitions */
@@ -132,7 +133,7 @@
   will-change: transform, opacity;
 }
 
-/* Custom Minimalist Scrollbars (No heavy GPU paint) */
+/* Custom Minimalist Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -143,18 +144,18 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(140, 150, 170, 0.2);
+  background: rgba(248, 249, 243, 0.16);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(140, 150, 170, 0.35);
+  background: rgba(248, 249, 243, 0.28);
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(248, 249, 243, 0.16);
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(248, 249, 243, 0.28);
 }

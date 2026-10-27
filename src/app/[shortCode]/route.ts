@@ -157,8 +157,8 @@ export async function GET(
   <meta name="twitter:image" content="${metaImg}" />
   <meta http-equiv="refresh" content="0;url=${targetDestination}" />
 </head>
-<body style="background:#08090C;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
-  <p>Redirecting to <a href="${targetDestination}" style="color:#A7F432;">${targetDestination}</a>...</p>
+<body style="background:#152e40;color:#f8f9f3;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
+  <p>Redirecting to <a href="${targetDestination}" style="color:#ceff52;">${targetDestination}</a>...</p>
 </body>
 </html>`;
 
