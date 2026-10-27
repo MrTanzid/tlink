@@ -46,10 +46,34 @@ export async function getSessionUser(options?: { requireProfile?: boolean }): Pr
       .single();
 
     const isSuperAdmin = isAuthorizedSuperAdmin(user.email, user.id);
+    let profileData = profile as Profile | null;
+
+    // Guarantee that authorized superadmin profile is automatically synchronized as active admin
+    if (isSuperAdmin && (!profileData || profileData.role !== "admin" || profileData.status !== "active")) {
+      try {
+        const adminClient = createAdminClient();
+        const { data: synced } = await adminClient
+          .from("profiles")
+          .upsert({
+            id: user.id,
+            display_name: profileData?.display_name || user.email?.split("@")[0] || "Administrator",
+            role: "admin",
+            status: "active",
+            updated_at: new Date().toISOString(),
+          })
+          .select()
+          .single();
+        if (synced) {
+          profileData = synced as Profile;
+        }
+      } catch (err) {
+        console.error("Auto-sync super admin profile error:", err);
+      }
+    }
+
     const isAdmin = Boolean(
-      isSuperAdmin &&
-      profile?.role === "admin" &&
-      profile?.status === "active"
+      isSuperAdmin ||
+      (profileData?.role === "admin" && profileData?.status === "active")
     );
 
     return {
@@ -57,7 +81,7 @@ export async function getSessionUser(options?: { requireProfile?: boolean }): Pr
         id: user.id,
         email: user.email,
       },
-      profile: profile as Profile | null,
+      profile: profileData,
       isAdmin,
     };
   } catch (err) {

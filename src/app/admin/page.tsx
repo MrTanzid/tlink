@@ -19,16 +19,19 @@ import {
   LifeBuoy,
   RefreshCw,
   ExternalLink,
+  Mail,
+  MousePointerClick,
+  Filter,
 } from "lucide-react";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
-import { formatNumber, formatDate, formatDateTime, truncateUrl } from "@/lib/utils";
+import { formatNumber, formatDate, formatDateTime } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { isAuthorizedSuperAdmin } from "@/lib/auth/admin-constants";
 
@@ -41,6 +44,25 @@ interface AdminStats {
   pendingReports: number;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   recentAuditEvents: any[];
+  recentUsers?: Array<{
+    id: string;
+    email: string;
+    displayName: string;
+    createdAt: string;
+    emailConfirmed: boolean;
+  }>;
+  recentLinks?: Array<{
+    id: string;
+    shortCode: string;
+    shortUrl: string;
+    destinationUrl: string;
+    clickCount: number;
+    status: string;
+    createdAt: string;
+    ownerId: string | null;
+    ownerName: string;
+    ownerEmail: string | null;
+  }>;
 }
 
 export default function AdminPage() {
@@ -49,6 +71,7 @@ export default function AdminPage() {
   const [tab, setTab] = React.useState<"overview" | "links" | "reports" | "users" | "audit">("overview");
   const [stats, setStats] = React.useState<AdminStats | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const [refreshing, setRefreshing] = React.useState(false);
   const [authorized, setAuthorized] = React.useState(false);
 
   // Lists state
@@ -61,8 +84,10 @@ export default function AdminPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [auditList, setAuditList] = React.useState<any[]>([]);
 
-  // Search
+  // Search & Filtering
   const [searchQuery, setSearchQuery] = React.useState("");
+  const [userFilter, setUserFilter] = React.useState<{ id: string; emailOrName: string } | null>(null);
+  const [linkScope, setLinkScope] = React.useState<"all" | "users" | "guests" | "suspended">("all");
 
   // Moderation modal
   const [modModalOpen, setModModalOpen] = React.useState(false);
@@ -83,7 +108,7 @@ export default function AdminPage() {
 
   const { toast } = useToast();
 
-  // Load stats and check admin authorization
+  // Load stats and verify admin authorization
   const fetchStats = React.useCallback(async () => {
     try {
       const {
@@ -116,21 +141,38 @@ export default function AdminPage() {
     }
   }, [supabase]);
 
-  // Fetch Links
-  const fetchLinks = React.useCallback(async () => {
-    try {
-      const q = searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : "";
-      const res = await fetch(`/api/v1/admin/links?limit=25${q}`);
-      if (res.ok) {
-        const json = await res.json();
-        setLinksList(json.links || []);
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  }, [searchQuery]);
+  // Fetch Links with multi-criteria support (ownerId, scope, query)
+  const fetchLinks = React.useCallback(
+    async (overrideOwnerId?: string | null, overrideScope?: string, overrideSearch?: string) => {
+      try {
+        const activeOwner = overrideOwnerId !== undefined ? overrideOwnerId : userFilter?.id;
+        const activeScope = overrideScope !== undefined ? overrideScope : linkScope;
+        const activeSearch = overrideSearch !== undefined ? overrideSearch : searchQuery;
 
-  // Fetch Reports
+        let url = `/api/v1/admin/links?limit=50`;
+        if (activeSearch) url += `&q=${encodeURIComponent(activeSearch)}`;
+        if (activeOwner) url += `&ownerId=${encodeURIComponent(activeOwner)}`;
+        if (activeScope && activeScope !== "all") {
+          if (activeScope === "suspended") {
+            url += `&status=suspended`;
+          } else {
+            url += `&scope=${encodeURIComponent(activeScope)}`;
+          }
+        }
+
+        const res = await fetch(url);
+        if (res.ok) {
+          const json = await res.json();
+          setLinksList(json.links || []);
+        }
+      } catch (err) {
+        console.error("Fetch links error:", err);
+      }
+    },
+    [searchQuery, userFilter, linkScope]
+  );
+
+  // Fetch Abuse Reports
   const fetchReports = React.useCallback(async () => {
     try {
       const res = await fetch("/api/v1/admin/reports");
@@ -139,23 +181,27 @@ export default function AdminPage() {
         setReportsList(json.reports || []);
       }
     } catch (err) {
-      console.error(err);
+      console.error("Fetch reports error:", err);
     }
   }, []);
 
-  // Fetch Users
-  const fetchUsers = React.useCallback(async () => {
-    try {
-      const q = searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : "";
-      const res = await fetch(`/api/v1/admin/users?limit=25${q}`);
-      if (res.ok) {
-        const json = await res.json();
-        setUsersList(json.users || []);
+  // Fetch Users (enriched with auth emails, link counts, and click metrics)
+  const fetchUsers = React.useCallback(
+    async (overrideSearch?: string) => {
+      try {
+        const activeSearch = overrideSearch !== undefined ? overrideSearch : searchQuery;
+        const q = activeSearch ? `&q=${encodeURIComponent(activeSearch)}` : "";
+        const res = await fetch(`/api/v1/admin/users?limit=50${q}`);
+        if (res.ok) {
+          const json = await res.json();
+          setUsersList(json.users || []);
+        }
+      } catch (err) {
+        console.error("Fetch users error:", err);
       }
-    } catch (err) {
-      console.error(err);
-    }
-  }, [searchQuery]);
+    },
+    [searchQuery]
+  );
 
   // Fetch Audit Logs
   const fetchAuditLogs = React.useCallback(async () => {
@@ -166,9 +212,39 @@ export default function AdminPage() {
         setAuditList(json.logs || []);
       }
     } catch (err) {
-      console.error(err);
+      console.error("Fetch audit logs error:", err);
     }
   }, []);
+
+  // Master refresh
+  const handleRefreshAll = async () => {
+    setRefreshing(true);
+    await Promise.all([
+      fetchStats(),
+      fetchLinks(),
+      fetchUsers(),
+      fetchReports(),
+      fetchAuditLogs(),
+    ]);
+    setRefreshing(false);
+    toast("Admin panel refreshed with real-time platform telemetry.", "success");
+  };
+
+  // Switch to Links tab filtered specifically to an individual user's links
+  const handleViewUserLinks = (user: { id: string; email?: string | null; displayName?: string }) => {
+    const label = user.email || user.displayName || user.id.slice(0, 8);
+    setUserFilter({ id: user.id, emailOrName: label });
+    setLinkScope("all");
+    setSearchQuery("");
+    setTab("links");
+    fetchLinks(user.id, "all", "");
+  };
+
+  // Clear user-specific link filter
+  const handleClearUserFilter = () => {
+    setUserFilter(null);
+    fetchLinks(null, linkScope, searchQuery);
+  };
 
   React.useEffect(() => {
     fetchStats();
@@ -176,11 +252,12 @@ export default function AdminPage() {
 
   React.useEffect(() => {
     if (!authorized) return;
+    if (tab === "overview") fetchStats();
     if (tab === "links") fetchLinks();
     if (tab === "reports") fetchReports();
     if (tab === "users") fetchUsers();
     if (tab === "audit") fetchAuditLogs();
-  }, [tab, authorized, fetchLinks, fetchReports, fetchUsers, fetchAuditLogs]);
+  }, [tab, authorized, fetchStats, fetchLinks, fetchReports, fetchUsers, fetchAuditLogs]);
 
   // Handle moderate link
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -292,7 +369,7 @@ export default function AdminPage() {
       <div className="min-h-screen flex flex-col bg-background">
         <Header />
         <main className="flex-1 flex items-center justify-center p-8 text-xs text-muted-foreground animate-pulse">
-          Verifying administrator credentials...
+          Verifying platform administrator credentials...
         </main>
         <Footer />
       </div>
@@ -310,7 +387,7 @@ export default function AdminPage() {
             </div>
             <h1 className="text-xl font-bold text-foreground">Access Restricted</h1>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              This administrative area requires verified Platform Administrator privileges. Your account does not have sufficient permissions.
+              This administrative portal requires verified Platform Administrator privileges. Your signed-in account is not permitted.
             </p>
             <div className="pt-2">
               <Link href="/dashboard">
@@ -334,23 +411,33 @@ export default function AdminPage() {
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <div className="h-11 w-11 rounded-xl bg-palette-lime/10 text-palette-lime border border-palette-lime/20 flex items-center justify-center shadow-xs">
               <ShieldCheck className="h-6 w-6" />
             </div>
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
                 <span>Platform Administration</span>
-                <Badge variant="warning">Admin Mode</Badge>
+                <Badge variant="warning" className="text-[10px]">Superadmin</Badge>
               </h1>
               <p className="text-xs text-muted-foreground">
-                Trust & safety enforcement, link moderation, user governance, and security audit logs.
+                Live platform monitoring, user signups, link traffic surveillance, and security governance.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRefreshAll}
+              disabled={refreshing}
+              className="gap-1.5 text-xs h-8"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+              <span>Refresh Telemetry</span>
+            </Button>
             <Link href="/dashboard">
-              <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs h-8">
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>User Dashboard</span>
               </Button>
@@ -359,87 +446,274 @@ export default function AdminPage() {
         </div>
 
         {/* Tab Selector */}
-        <div className="flex items-center gap-1 border-b border-border pb-2 overflow-x-auto text-xs">
+        <div className="flex items-center gap-1.5 border-b border-border pb-2 overflow-x-auto text-xs">
           {[
-            { id: "overview", label: "Overview & Metrics" },
-            { id: "links", label: "Link Moderation" },
-            { id: "reports", label: `Abuse Reports (${stats?.pendingReports || 0} pending)` },
-            { id: "users", label: "User Management" },
-            { id: "audit", label: "Audit Logs" },
-          ].map((t) => (
-            <button
-              key={t.id}
-              onClick={() => {
-                setTab(t.id as typeof tab);
-                setSearchQuery("");
-              }}
-              className={`px-3.5 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
-                tab === t.id
-                  ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+            { id: "overview", label: "Overview & Telemetry", icon: BarChart3 },
+            { id: "users", label: `User Signups (${stats?.totalUsers || 0})`, icon: Users },
+            { id: "links", label: `Link Surveillance (${stats?.totalLinks || 0})`, icon: Link2 },
+            { id: "reports", label: `Abuse Reports (${stats?.pendingReports || 0})`, icon: AlertTriangle },
+            { id: "audit", label: "Audit Logs", icon: Clock },
+          ].map((t) => {
+            const Icon = t.icon;
+            return (
+              <button
+                key={t.id}
+                onClick={() => {
+                  setTab(t.id as typeof tab);
+                  setSearchQuery("");
+                }}
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
+                  tab === t.id
+                    ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* TAB 1: OVERVIEW */}
         {tab === "overview" && (
           <div className="space-y-8">
+            {/* Metric Cards Grid */}
             <div className="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
-              <Card className="p-4 space-y-1">
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+              <Card
+                className="p-4 space-y-1 cursor-pointer hover:border-primary/50 transition-colors"
+                onClick={() => setTab("users")}
+              >
+                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
                   Registered Users
                 </span>
                 <p className="text-2xl font-extrabold text-foreground">
                   {stats ? formatNumber(stats.totalUsers) : "-"}
                 </p>
+                <span className="text-[10px] text-palette-lime hover:underline block">
+                  Inspect users →
+                </span>
               </Card>
 
-              <Card className="p-4 space-y-1">
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+              <Card
+                className="p-4 space-y-1 cursor-pointer hover:border-primary/50 transition-colors"
+                onClick={() => {
+                  setUserFilter(null);
+                  setLinkScope("all");
+                  setTab("links");
+                }}
+              >
+                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
                   Total Links
                 </span>
-                <p className="text-2xl font-extrabold text-primary">
+                <p className="text-2xl font-extrabold text-palette-lime">
                   {stats ? formatNumber(stats.totalLinks) : "-"}
                 </p>
+                <span className="text-[10px] text-palette-lime hover:underline block">
+                  Monitor links →
+                </span>
               </Card>
 
               <Card className="p-4 space-y-1">
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
                   Created (24h)
                 </span>
-                <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                <p className="text-2xl font-extrabold text-emerald-400">
                   {stats ? formatNumber(stats.linksLast24h) : "-"}
                 </p>
+                <span className="text-[10px] text-muted-foreground block">
+                  Platform link velocity
+                </span>
               </Card>
 
               <Card className="p-4 space-y-1">
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  Total Click Traffic
+                </span>
+                <p className="text-2xl font-extrabold text-foreground">
+                  {stats ? formatNumber(stats.totalClicks) : "-"}
+                </p>
+                <span className="text-[10px] text-muted-foreground block">
+                  Redirect events logged
+                </span>
+              </Card>
+
+              <Card
+                className="p-4 space-y-1 cursor-pointer hover:border-destructive/50 transition-colors"
+                onClick={() => {
+                  setUserFilter(null);
+                  setLinkScope("suspended");
+                  setTab("links");
+                }}
+              >
+                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
                   Suspended Links
                 </span>
                 <p className="text-2xl font-extrabold text-destructive">
                   {stats ? formatNumber(stats.suspendedLinks) : "-"}
                 </p>
-              </Card>
-
-              <Card className="p-4 space-y-1">
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase">
-                  Total Clicks
+                <span className="text-[10px] text-muted-foreground block">
+                  Enforced violations
                 </span>
-                <p className="text-2xl font-extrabold text-foreground">
-                  {stats ? formatNumber(stats.totalClicks) : "-"}
-                </p>
               </Card>
 
-              <Card className="p-4 space-y-1">
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+              <Card
+                className="p-4 space-y-1 cursor-pointer hover:border-amber-500/50 transition-colors"
+                onClick={() => setTab("reports")}
+              >
+                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
                   Pending Reports
                 </span>
                 <p className="text-2xl font-extrabold text-amber-500">
                   {stats ? formatNumber(stats.pendingReports) : "-"}
                 </p>
+                <span className="text-[10px] text-amber-500 hover:underline block">
+                  Review queue →
+                </span>
+              </Card>
+            </div>
+
+            {/* LIVE SURVEILLANCE PANELS: Recent Signups & Recent Links */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Card 1: Recent User Signups */}
+              <Card className="p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-foreground text-sm flex items-center gap-2">
+                    <Users className="h-4 w-4 text-palette-lime" />
+                    <span>Recent User Signups</span>
+                  </h3>
+                  <button
+                    onClick={() => setTab("users")}
+                    className="text-xs text-palette-lime hover:underline font-semibold"
+                  >
+                    View all users ({stats?.totalUsers || 0}) →
+                  </button>
+                </div>
+
+                <div className="divide-y divide-border rounded-lg border border-border overflow-hidden">
+                  {!stats?.recentUsers || stats.recentUsers.length === 0 ? (
+                    <div className="p-4 text-center text-xs text-muted-foreground">
+                      No user registrations recorded yet.
+                    </div>
+                  ) : (
+                    stats.recentUsers.map((u) => (
+                      <div
+                        key={u.id}
+                        className="p-3.5 bg-card hover:bg-muted/30 transition-colors flex items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="h-8 w-8 rounded-lg bg-palette-lime/10 text-palette-lime border border-palette-lime/20 flex items-center justify-center font-bold text-xs uppercase shrink-0">
+                            {u.displayName.slice(0, 1)}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-semibold text-foreground truncate">
+                                {u.displayName}
+                              </span>
+                              {u.emailConfirmed && (
+                                <span title="Email Verified">
+                                  <CheckCircle2 className="h-3 w-3 text-emerald-400 shrink-0" />
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[11px] text-muted-foreground truncate block font-mono">
+                              {u.email}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-[11px] text-muted-foreground">
+                            {formatDate(u.createdAt)}
+                          </span>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 text-[11px] gap-1 text-palette-lime hover:text-palette-lime"
+                            onClick={() => handleViewUserLinks(u)}
+                          >
+                            <Link2 className="h-3 w-3" />
+                            <span>Links</span>
+                          </Button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </Card>
+
+              {/* Card 2: Recent Link Activity */}
+              <Card className="p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-foreground text-sm flex items-center gap-2">
+                    <Link2 className="h-4 w-4 text-palette-lime" />
+                    <span>Recent Link Surveillance</span>
+                  </h3>
+                  <button
+                    onClick={() => {
+                      setUserFilter(null);
+                      setLinkScope("all");
+                      setTab("links");
+                    }}
+                    className="text-xs text-palette-lime hover:underline font-semibold"
+                  >
+                    View all links ({stats?.totalLinks || 0}) →
+                  </button>
+                </div>
+
+                <div className="divide-y divide-border rounded-lg border border-border overflow-hidden">
+                  {!stats?.recentLinks || stats.recentLinks.length === 0 ? (
+                    <div className="p-4 text-center text-xs text-muted-foreground">
+                      No short links generated yet.
+                    </div>
+                  ) : (
+                    stats.recentLinks.map((l) => (
+                      <div
+                        key={l.id}
+                        className="p-3.5 bg-card hover:bg-muted/30 transition-colors flex items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <a
+                              href={l.shortUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-mono font-bold text-palette-lime hover:underline"
+                            >
+                              /{l.shortCode}
+                            </a>
+                            <Badge
+                              variant={l.status === "active" ? "success" : "destructive"}
+                              className="text-[9px] px-1.5 py-0"
+                            >
+                              {l.status}
+                            </Badge>
+                          </div>
+                          <p
+                            className="text-[11px] text-muted-foreground truncate mt-0.5"
+                            title={l.destinationUrl}
+                          >
+                            → {l.destinationUrl}
+                          </p>
+                          <div className="text-[10px] text-zinc-400 mt-1 flex items-center gap-1.5">
+                            <span>Owner: {l.ownerName}</span>
+                            {l.ownerEmail && <span>({l.ownerEmail})</span>}
+                          </div>
+                        </div>
+
+                        <div className="text-right shrink-0">
+                          <div className="flex items-center justify-end gap-1 font-semibold text-foreground">
+                            <MousePointerClick className="h-3 w-3 text-muted-foreground" />
+                            <span>{formatNumber(l.clickCount)}</span>
+                          </div>
+                          <span className="text-[10px] text-muted-foreground">
+                            {formatDate(l.createdAt)}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
               </Card>
             </div>
 
@@ -448,7 +722,7 @@ export default function AdminPage() {
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-foreground text-sm flex items-center gap-2">
                   <Clock className="h-4 w-4 text-primary" />
-                  <span>Recent Security & Audit Trail</span>
+                  <span>Security & Administrative Audit Trail</span>
                 </h3>
                 <button
                   onClick={() => setTab("audit")}
@@ -483,53 +757,302 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* TAB 2: LINK MODERATION */}
-        {tab === "links" && (
+        {/* TAB 2: USER MANAGEMENT */}
+        {tab === "users" && (
           <div className="space-y-4">
-            <div className="flex gap-2 max-w-md">
-              <Input
-                placeholder="Search link short code, title, or destination..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="text-xs"
-              />
-              <Button size="sm" onClick={fetchLinks}>
-                Search
-              </Button>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div className="flex gap-2 max-w-md w-full">
+                <Input
+                  placeholder="Search by email, display name, or user ID..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") fetchUsers();
+                  }}
+                  className="text-xs"
+                />
+                <Button size="sm" onClick={() => fetchUsers()} className="h-9 text-xs">
+                  <Search className="h-3.5 w-3.5 mr-1" />
+                  Search
+                </Button>
+                {searchQuery && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setSearchQuery("");
+                      fetchUsers("");
+                    }}
+                    className="h-9 text-xs"
+                  >
+                    Clear
+                  </Button>
+                )}
+              </div>
+
+              <span className="text-xs text-muted-foreground font-medium self-center">
+                Total Signups: <strong className="text-foreground">{usersList.length}</strong>
+              </span>
             </div>
 
             <div className="rounded-xl border border-border bg-card overflow-x-auto shadow-xs">
               <table className="w-full text-left text-xs">
                 <thead className="bg-muted/50 border-b border-border text-muted-foreground uppercase text-[10px] tracking-wider font-semibold">
                   <tr>
+                    <th className="px-4 py-3">User & Email</th>
+                    <th className="px-4 py-3">Role</th>
+                    <th className="px-4 py-3">Account Status</th>
+                    <th className="px-4 py-3">Links Owned</th>
+                    <th className="px-4 py-3">Total Traffic</th>
+                    <th className="px-4 py-3">Joined Date</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {usersList.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
+                        No registered users found matching the query.
+                      </td>
+                    </tr>
+                  ) : (
+                    usersList.map((u) => (
+                      <tr key={u.id} className="hover:bg-muted/20">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <div className="h-8 w-8 rounded-lg bg-palette-lime/10 text-palette-lime border border-palette-lime/20 flex items-center justify-center font-bold text-xs uppercase shrink-0">
+                              {u.displayName ? u.displayName.slice(0, 1) : "U"}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-semibold text-foreground">
+                                  {u.displayName || "Registered User"}
+                                </span>
+                                {u.emailConfirmed && (
+                                  <span title="Email Confirmed">
+                                    <CheckCircle2 className="h-3 w-3 text-emerald-400 shrink-0" />
+                                  </span>
+                                )}
+                              </div>
+                              <span className="text-[11px] text-muted-foreground font-mono block">
+                                {u.email || "No email"}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge variant={u.role === "admin" ? "warning" : "default"}>
+                            {u.role}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge variant={u.status === "active" ? "success" : "destructive"}>
+                            {u.status}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3">
+                          <button
+                            onClick={() => handleViewUserLinks(u)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-palette-lime/10 text-palette-lime border border-palette-lime/20 font-semibold text-[11px] hover:bg-palette-lime/20 transition-colors"
+                            title="Click to monitor all links created by this user"
+                          >
+                            <Link2 className="h-3 w-3" />
+                            <span>{formatNumber(u.linkCount || 0)} links</span>
+                          </button>
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-foreground">
+                          {formatNumber(u.totalClicks || 0)} clicks
+                        </td>
+                        <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
+                          {formatDate(u.createdAt)}
+                        </td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap space-x-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleViewUserLinks(u)}
+                            className="h-7 text-xs text-palette-lime hover:text-palette-lime border-palette-lime/30"
+                          >
+                            <Link2 className="h-3 w-3 mr-1" />
+                            Monitor Links
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleToggleUser(u)}
+                            className={`h-7 text-xs ${
+                              u.status === "active" ? "text-destructive" : "text-emerald-500"
+                            }`}
+                          >
+                            {u.status === "active" ? "Suspend" : "Reinstate"}
+                          </Button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: LINK SURVEILLANCE & MODERATION */}
+        {tab === "links" && (
+          <div className="space-y-4">
+            {/* Active User Filter Notification Banner */}
+            {userFilter && (
+              <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-palette-lime/30 bg-palette-lime/10 text-xs text-foreground">
+                <div className="flex items-center gap-2">
+                  <Link2 className="h-4 w-4 text-palette-lime shrink-0" />
+                  <span>
+                    Filtering surveillance to links owned by:{" "}
+                    <strong className="text-palette-lime font-mono">{userFilter.emailOrName}</strong>
+                  </span>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleClearUserFilter}
+                  className="h-7 text-xs gap-1 border-palette-lime/30 hover:bg-palette-lime/20"
+                >
+                  <XCircle className="h-3.5 w-3.5" />
+                  Show All Platform Links
+                </Button>
+              </div>
+            )}
+
+            {/* Search & Scope Filters */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div className="flex gap-2 max-w-md w-full">
+                <Input
+                  placeholder="Search short code, target destination, or title..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") fetchLinks();
+                  }}
+                  className="text-xs"
+                />
+                <Button size="sm" onClick={() => fetchLinks()} className="h-9 text-xs">
+                  <Search className="h-3.5 w-3.5 mr-1" />
+                  Search
+                </Button>
+                {searchQuery && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setSearchQuery("");
+                      fetchLinks(userFilter?.id, linkScope, "");
+                    }}
+                    className="h-9 text-xs"
+                  >
+                    Clear
+                  </Button>
+                )}
+              </div>
+
+              {/* Scope Pills */}
+              <div className="flex items-center gap-1 bg-card border border-border p-1 rounded-lg text-xs">
+                {[
+                  { id: "all", label: "All" },
+                  { id: "users", label: "Users" },
+                  { id: "guests", label: "Guests" },
+                  { id: "suspended", label: "Suspended" },
+                ].map((s) => (
+                  <button
+                    key={s.id}
+                    onClick={() => {
+                      const next = s.id as typeof linkScope;
+                      setLinkScope(next);
+                      fetchLinks(userFilter?.id, next, searchQuery);
+                    }}
+                    className={`px-3 py-1 rounded-md text-[11px] font-medium transition-colors ${
+                      linkScope === s.id
+                        ? "bg-primary text-primary-foreground font-semibold"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Links Table */}
+            <div className="rounded-xl border border-border bg-card overflow-x-auto shadow-xs">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-muted/50 border-b border-border text-muted-foreground uppercase text-[10px] tracking-wider font-semibold">
+                  <tr>
                     <th className="px-4 py-3">Short URL</th>
                     <th className="px-4 py-3">Destination Domain & Target</th>
-                    <th className="px-4 py-3">Owner</th>
-                    <th className="px-4 py-3">Clicks</th>
+                    <th className="px-4 py-3">Owner / Creator</th>
+                    <th className="px-4 py-3">Traffic (Clicks)</th>
                     <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Created</th>
                     <th className="px-4 py-3 text-right">Moderation</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {linksList.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">
-                        No links found.
+                      <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
+                        No links found matching current filter parameters.
                       </td>
                     </tr>
                   ) : (
                     linksList.map((l) => (
                       <tr key={l.id} className="hover:bg-muted/20">
-                        <td className="px-4 py-3 font-mono font-semibold text-primary">
-                          <a href={l.shortUrl} target="_blank" rel="noreferrer" className="hover:underline">
-                            /{l.shortCode}
+                        <td className="px-4 py-3 font-mono font-semibold text-palette-lime whitespace-nowrap">
+                          <div className="flex items-center gap-1.5">
+                            <a
+                              href={l.shortUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="hover:underline flex items-center gap-1"
+                            >
+                              <span>/{l.shortCode}</span>
+                              <ExternalLink className="h-3 w-3 opacity-60" />
+                            </a>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 max-w-sm truncate text-muted-foreground" title={l.destinationUrl}>
+                          <a
+                            href={l.destinationUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="hover:text-foreground hover:underline"
+                          >
+                            {l.destinationUrl}
                           </a>
                         </td>
-                        <td className="px-4 py-3 max-w-xs truncate text-muted-foreground" title={l.destinationUrl}>
-                          {l.destinationUrl}
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
-                          {l.ownerName}
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          {l.isGuest ? (
+                            <Badge variant="outline" className="text-[10px] text-zinc-400">
+                              Guest (Anonymous)
+                            </Badge>
+                          ) : (
+                            <div className="space-y-0.5">
+                              <span
+                                className="font-semibold text-foreground hover:underline cursor-pointer block"
+                                onClick={() =>
+                                  handleViewUserLinks({
+                                    id: l.ownerId,
+                                    email: l.ownerEmail,
+                                    displayName: l.ownerName,
+                                  })
+                                }
+                                title="Click to isolate this user's links"
+                              >
+                                {l.ownerName}
+                              </span>
+                              {l.ownerEmail && (
+                                <span className="text-[10px] text-muted-foreground font-mono block">
+                                  {l.ownerEmail}
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </td>
                         <td className="px-4 py-3 font-semibold text-foreground">
                           {formatNumber(l.clickCount)}
@@ -539,13 +1062,16 @@ export default function AdminPage() {
                             {l.status}
                           </Badge>
                         </td>
+                        <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
+                          {formatDate(l.createdAt)}
+                        </td>
                         <td className="px-4 py-3 text-right whitespace-nowrap">
                           {l.status === "suspended" ? (
                             <Button
                               variant="outline"
                               size="sm"
                               onClick={() => openModerateModal(l, "active")}
-                              className="text-emerald-600 dark:text-emerald-400 h-7 text-xs"
+                              className="text-emerald-400 h-7 text-xs"
                             >
                               Reactivate
                             </Button>
@@ -569,7 +1095,7 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* TAB 3: ABUSE REPORTS */}
+        {/* TAB 4: ABUSE REPORTS */}
         {tab === "reports" && (
           <div className="space-y-4">
             <div className="rounded-xl border border-border bg-card overflow-x-auto shadow-xs">
@@ -623,83 +1149,6 @@ export default function AdminPage() {
                             className="h-7 text-xs"
                           >
                             Review
-                          </Button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 4: USER MANAGEMENT */}
-        {tab === "users" && (
-          <div className="space-y-4">
-            <div className="flex gap-2 max-w-md">
-              <Input
-                placeholder="Search user display name..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="text-xs"
-              />
-              <Button size="sm" onClick={fetchUsers}>
-                Search
-              </Button>
-            </div>
-
-            <div className="rounded-xl border border-border bg-card overflow-x-auto shadow-xs">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-muted/50 border-b border-border text-muted-foreground uppercase text-[10px] tracking-wider font-semibold">
-                  <tr>
-                    <th className="px-4 py-3">User ID</th>
-                    <th className="px-4 py-3">Display Name</th>
-                    <th className="px-4 py-3">Role</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Joined Date</th>
-                    <th className="px-4 py-3 text-right">Status Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {usersList.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">
-                        No registered users found.
-                      </td>
-                    </tr>
-                  ) : (
-                    usersList.map((u) => (
-                      <tr key={u.id} className="hover:bg-muted/20">
-                        <td className="px-4 py-3 font-mono text-[11px] text-muted-foreground">
-                          {u.id.slice(0, 12)}...
-                        </td>
-                        <td className="px-4 py-3 font-semibold text-foreground">
-                          {u.display_name || "Anonymous User"}
-                        </td>
-                        <td className="px-4 py-3">
-                          <Badge variant={u.role === "admin" ? "warning" : "default"}>
-                            {u.role}
-                          </Badge>
-                        </td>
-                        <td className="px-4 py-3">
-                          <Badge variant={u.status === "active" ? "success" : "destructive"}>
-                            {u.status}
-                          </Badge>
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
-                          {formatDate(u.created_at)}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleToggleUser(u)}
-                            className={`h-7 text-xs ${
-                              u.status === "active" ? "text-destructive" : "text-emerald-500"
-                            }`}
-                          >
-                            {u.status === "active" ? "Suspend Account" : "Reinstate Account"}
                           </Button>
                         </td>
                       </tr>
@@ -871,4 +1320,3 @@ export default function AdminPage() {
     </div>
   );
 }
-

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminRequest } from "@/lib/auth/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getAppBaseUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -13,54 +14,70 @@ export async function GET(_req: NextRequest) {
     const now = new Date();
     const past24h = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
 
-    // 1. Total users
-    const { count: totalUsers } = await adminDb
-      .from("profiles")
-      .select("*", { count: "exact", head: true });
+    const [
+      authUsersRes,
+      profilesCountRes,
+      linksCountRes,
+      links24hRes,
+      suspendedLinksRes,
+      clicksCountRes,
+      pendingReportsRes,
+      auditRes,
+      recentLinksRes,
+    ] = await Promise.all([
+      adminDb.auth.admin.listUsers({ page: 1, perPage: 1000 }),
+      adminDb.from("profiles").select("*", { count: "exact", head: true }),
+      adminDb.from("links").select("*", { count: "exact", head: true }),
+      adminDb.from("links").select("*", { count: "exact", head: true }).gte("created_at", past24h),
+      adminDb.from("links").select("*", { count: "exact", head: true }).eq("status", "suspended"),
+      adminDb.from("click_events").select("*", { count: "exact", head: true }),
+      adminDb.from("abuse_reports").select("*", { count: "exact", head: true }).eq("status", "pending"),
+      adminDb.from("audit_events").select("*").order("created_at", { ascending: false }).limit(6),
+      adminDb.from("links").select("id, short_code, destination_url, click_count, status, created_at, owner_id").order("created_at", { ascending: false }).limit(6),
+    ]);
 
-    // 2. Total links
-    const { count: totalLinks } = await adminDb
-      .from("links")
-      .select("*", { count: "exact", head: true });
+    const authUsers = authUsersRes.data?.users || [];
+    const totalUsers = Math.max(authUsers.length, profilesCountRes.count || 0);
 
-    // 3. Links created in last 24h
-    const { count: linksLast24h } = await adminDb
-      .from("links")
-      .select("*", { count: "exact", head: true })
-      .gte("created_at", past24h);
+    const baseUrl = getAppBaseUrl();
+    const recentLinks = (recentLinksRes.data || []).map((l) => {
+      const ownerUser = authUsers.find((u) => u.id === l.owner_id);
+      return {
+        id: l.id,
+        shortCode: l.short_code,
+        shortUrl: `${baseUrl}/${l.short_code}`,
+        destinationUrl: l.destination_url,
+        clickCount: Number(l.click_count || 0),
+        status: l.status,
+        createdAt: l.created_at,
+        ownerId: l.owner_id,
+        ownerName: ownerUser?.user_metadata?.full_name || ownerUser?.email?.split("@")[0] || (l.owner_id ? "Registered User" : "Guest"),
+        ownerEmail: ownerUser?.email || null,
+      };
+    });
 
-    // 4. Suspended links
-    const { count: suspendedLinks } = await adminDb
-      .from("links")
-      .select("*", { count: "exact", head: true })
-      .eq("status", "suspended");
-
-    // 5. Total click events
-    const { count: totalClicks } = await adminDb
-      .from("click_events")
-      .select("*", { count: "exact", head: true });
-
-    // 6. Pending abuse reports
-    const { count: pendingReports } = await adminDb
-      .from("abuse_reports")
-      .select("*", { count: "exact", head: true })
-      .eq("status", "pending");
-
-    // 7. Recent audit / security events
-    const { data: recentAuditEvents } = await adminDb
-      .from("audit_events")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(6);
+    const recentUsers = authUsers
+      .slice()
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, 5)
+      .map((u) => ({
+        id: u.id,
+        email: u.email || "No email",
+        displayName: u.user_metadata?.full_name || u.email?.split("@")[0] || "User",
+        createdAt: u.created_at,
+        emailConfirmed: Boolean(u.email_confirmed_at),
+      }));
 
     return NextResponse.json({
-      totalUsers: totalUsers || 0,
-      totalLinks: totalLinks || 0,
-      linksLast24h: linksLast24h || 0,
-      suspendedLinks: suspendedLinks || 0,
-      totalClicks: totalClicks || 0,
-      pendingReports: pendingReports || 0,
-      recentAuditEvents: recentAuditEvents || [],
+      totalUsers,
+      totalLinks: linksCountRes.count || 0,
+      linksLast24h: links24hRes.count || 0,
+      suspendedLinks: suspendedLinksRes.count || 0,
+      totalClicks: clicksCountRes.count || 0,
+      pendingReports: pendingReportsRes.count || 0,
+      recentAuditEvents: auditRes.data || [],
+      recentLinks,
+      recentUsers,
     });
   } catch (err) {
     console.error("Admin stats error:", err);

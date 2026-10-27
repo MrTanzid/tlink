@@ -39,11 +39,11 @@ export async function PATCH(
 
     const { data: updated, error } = await adminDb
       .from("profiles")
-      .update({
+      .upsert({
+        id: params.id,
         status,
         updated_at: new Date().toISOString(),
       })
-      .eq("id", params.id)
       .select()
       .single();
 
