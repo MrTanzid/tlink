@@ -98,16 +98,16 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors selection:bg-palette-lime selection:text-[#152e40]">
+    <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors selection:bg-palette-lime selection:text-black">
       <Header />
 
       <main className="flex-1 space-y-20 sm:space-y-28 pb-20">
-        {/* HERO SECTION WITH MINIMAL FAINT GRID LINE PATTERNS & #152e40 CANVAS */}
-        <section className="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-border bg-background">
+        {/* HERO SECTION WITH MINIMAL FAINT GRID LINE PATTERNS & PURE BLACK #000000 CANVAS */}
+        <section className="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-white/10 bg-black">
           {/* FAINT ORTHOGONAL GRID LINE PATTERN */}
           <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
             {/* Ambient Soft Lime Radial Spotlight Glow */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-palette-lime/10 via-transparent to-transparent blur-3xl opacity-50 pointer-events-none" />
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-palette-lime/8 via-transparent to-transparent blur-3xl opacity-50 pointer-events-none" />
 
             {/* Precision Faint 44px Grid Lines with Soft Radial Mask */}
             <div className="absolute inset-0 bg-grid-lines mask-radial-hero" />
@@ -115,18 +115,18 @@ export default function HomePage() {
 
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-6">
             {/* Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-medium bg-surface-1 text-foreground border border-border shadow-xs backdrop-blur-xs">
-              <span className="w-2 h-2 rounded-full bg-palette-lime shadow-[0_0_8px_rgba(206,255,82,0.85)] animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-medium bg-[#111113] text-foreground border border-white/10 shadow-xs backdrop-blur-xs">
+              <span className="w-2 h-2 rounded-full bg-palette-lime shadow-[0_0_8px_rgba(167,244,50,0.85)] animate-pulse" />
               <span>Fast, Privacy-First URL Shortener & QR Studio</span>
             </div>
 
             {/* H1 Headline */}
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-foreground leading-[1.12]">
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-white leading-[1.12]">
               Double Your Click-Through Rate with Clean, Branded Links.
             </h1>
 
             {/* Subtitle */}
-            <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base md:text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed">
               Shorten long URLs, download crisp vector QR codes, and monitor visitor clicks in real time. 100% free with zero tracking cookies.
             </p>
 
@@ -136,7 +136,7 @@ export default function HomePage() {
             </div>
 
             {/* Trust Highlights */}
-            <div className="pt-6 flex flex-wrap items-center justify-center gap-5 sm:gap-8 text-xs font-medium text-muted-foreground font-mono">
+            <div className="pt-6 flex flex-wrap items-center justify-center gap-5 sm:gap-8 text-xs font-medium text-zinc-400 font-mono">
               <div className="flex items-center gap-2 hover:text-zinc-200 transition-colors">
                 <Zap className="h-3.5 w-3.5 text-palette-lime shrink-0" />
                 <span>Sub-100ms Redirects</span>

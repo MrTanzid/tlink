@@ -4,8 +4,8 @@
   "description": "Privacy-first URL shortener, custom vector QR codes, and real-time click analytics.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#152e40",
-  "theme_color": "#152e40",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "/icon-192x192.png",

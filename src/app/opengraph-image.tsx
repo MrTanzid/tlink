@@ -20,10 +20,10 @@ export default function OgImage() {
           alignItems: "flex-start",
           justifyContent: "space-between",
           padding: "80px",
-          backgroundColor: "#152e40",
+          backgroundColor: "#000000",
           backgroundImage:
-            "radial-gradient(circle at 90% 10%, rgba(206, 255, 82, 0.16), transparent 45%), radial-gradient(circle at 10% 90%, rgba(248, 249, 243, 0.06), transparent 45%)",
-          color: "#f8f9f3",
+            "radial-gradient(circle at 90% 10%, rgba(167, 244, 50, 0.12), transparent 45%), radial-gradient(circle at 10% 90%, rgba(255, 255, 255, 0.04), transparent 45%)",
+          color: "#ffffff",
           fontFamily: "sans-serif",
         }}
       >
@@ -34,7 +34,7 @@ export default function OgImage() {
               width: "56px",
               height: "56px",
               borderRadius: "16px",
-              backgroundColor: "#f8f9f3",
+              backgroundColor: "#ffffff",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -48,13 +48,13 @@ export default function OgImage() {
             >
               <path
                 d="M6 7.5C6 6.67157 6.67157 6 7.5 6H24.5C25.3284 6 26 6.67157 26 7.5V10C26 10.5523 25.5523 11 25 11H7C6.44772 11 6 10.5523 6 10V7.5Z"
-                fill="#152e40"
+                fill="#000000"
               />
               <path
                 d="M13.5 12C13.5 11.4477 13.9477 11 14.5 11H17.5C18.0523 11 18.5 11.4477 18.5 12V21C18.5 22.6569 17.1569 24 15.5 24H15C13.8954 24 13 23.1046 13 22V12Z"
-                fill="#152e40"
+                fill="#000000"
               />
-              <circle cx="22" cy="18" r="2.8" fill="#ceff52" />
+              <circle cx="22" cy="18" r="2.8" fill="#a7f432" />
             </svg>
           </div>
           <span
@@ -72,12 +72,12 @@ export default function OgImage() {
               marginLeft: "12px",
               padding: "6px 14px",
               borderRadius: "999px",
-              backgroundColor: "rgba(206, 255, 82, 0.15)",
-              color: "#ceff52",
+              backgroundColor: "rgba(167, 244, 50, 0.15)",
+              color: "#a7f432",
               fontSize: "16px",
               fontWeight: 700,
               fontFamily: "monospace",
-              border: "1px solid rgba(206, 255, 82, 0.3)",
+              border: "1px solid rgba(167, 244, 50, 0.3)",
             }}
           >
             tlink.bond
@@ -101,7 +101,7 @@ export default function OgImage() {
           <p
             style={{
               fontSize: "24px",
-              color: "#c6d4dc",
+              color: "#94a3b8",
               margin: 0,
               maxWidth: "800px",
               lineHeight: 1.4,
@@ -118,9 +118,9 @@ export default function OgImage() {
             alignItems: "center",
             gap: "36px",
             fontSize: "18px",
-            color: "#c6d4dc",
+            color: "#cbd5e1",
             fontFamily: "monospace",
-            borderTop: "1px solid rgba(248, 249, 243, 0.16)",
+            borderTop: "1px solid #1e293b",
             paddingTop: "28px",
             width: "100%",
           }}

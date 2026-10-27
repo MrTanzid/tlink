@@ -281,7 +281,7 @@ export function Header() {
                   </Button>
                 </Link>
                 <Link href="/signup" onClick={() => setMobileMenuOpen(false)}>
-                  <Button className="w-full min-h-[44px] text-xs font-semibold rounded-xl bg-palette-lime text-[#152e40] hover:brightness-105 shadow-xs">
+                  <Button className="w-full min-h-[44px] text-xs font-semibold rounded-xl bg-palette-lime text-black hover:brightness-105 shadow-xs">
                     <span>Sign Up</span>
                   </Button>
                 </Link>
