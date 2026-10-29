@@ -8,8 +8,13 @@ import { getAppBaseUrl } from "@/lib/utils";
 import { getLinkAdvancedMeta } from "@/lib/urls/link-metadata";
 import { resolveGeoFromHeaders, recordGeoClickToBuffer } from "@/lib/analytics/geo";
 
-// Common crawler user agents
-const BOT_REGEX = /(bot|spider|crawl|slurp|facebookexternalhit|whatsapp|slackbot|telegrambot|twitterbot|linkedinbot|embedly|quora link preview|pinterest)/i;
+// Dedicated social preview scrapers (strictly headless crawler bots, NOT mobile in-app browsers)
+const SCRAPER_BOT_REGEX = /(facebookexternalhit|twitterbot|discordbot|slackbot|telegrambot|linkedinbot|embedly|quora link preview|pinterest|googlebot|bingbot|yandexbot)/i;
+
+function isInteractiveUser(userAgent: string): boolean {
+  // Matches real browsers (mobile Safari, mobile Chrome, desktop browsers, in-app webviews)
+  return /Mozilla\/5\.0.*(AppleWebKit|Chrome|Safari|Firefox|Edge|Gecko)/i.test(userAgent);
+}
 
 export async function GET(
   req: NextRequest,
@@ -20,7 +25,7 @@ export async function GET(
 
   // If code is empty or matches reserved slug, return 404
   if (!code || isReservedSlug(code)) {
-    return NextResponse.redirect(`${baseUrl}/not-found`, 307);
+    return NextResponse.redirect(`${baseUrl}/not-found`, 302);
   }
 
   try {
@@ -34,39 +39,39 @@ export async function GET(
       .single();
 
     if (error || !link) {
-      return NextResponse.redirect(`${baseUrl}/not-found?code=${encodeURIComponent(code)}`, 307);
+      return NextResponse.redirect(`${baseUrl}/not-found?code=${encodeURIComponent(code)}`, 302);
     }
 
     // 1. Check suspended status
     if (link.status === "suspended") {
-      return NextResponse.redirect(`${baseUrl}/disabled?code=${encodeURIComponent(code)}&reason=suspended`, 307);
+      return NextResponse.redirect(`${baseUrl}/disabled?code=${encodeURIComponent(code)}&reason=suspended`, 302);
     }
 
     // 2. Check disabled status
     if (link.status === "disabled") {
-      return NextResponse.redirect(`${baseUrl}/disabled?code=${encodeURIComponent(code)}`, 307);
+      return NextResponse.redirect(`${baseUrl}/disabled?code=${encodeURIComponent(code)}`, 302);
     }
 
     const now = new Date();
 
     // 3. Check activation date
     if (link.starts_at && new Date(link.starts_at) > now) {
-      return NextResponse.redirect(`${baseUrl}/scheduled?code=${encodeURIComponent(code)}`, 307);
+      return NextResponse.redirect(`${baseUrl}/scheduled?code=${encodeURIComponent(code)}`, 302);
     }
 
     // 4. Check expiration date
     if (link.expires_at && new Date(link.expires_at) < now) {
-      return NextResponse.redirect(`${baseUrl}/expired?code=${encodeURIComponent(code)}`, 307);
+      return NextResponse.redirect(`${baseUrl}/expired?code=${encodeURIComponent(code)}`, 302);
     }
 
     // 5. Check maximum click limit
     if (link.max_clicks !== null && link.max_clicks !== undefined && link.click_count >= link.max_clicks) {
-      return NextResponse.redirect(`${baseUrl}/expired?code=${encodeURIComponent(code)}&reason=limit_reached`, 307);
+      return NextResponse.redirect(`${baseUrl}/expired?code=${encodeURIComponent(code)}&reason=limit_reached`, 302);
     }
 
     // 6. Check password protection
     if (link.password_hash) {
-      return NextResponse.redirect(`${baseUrl}/verify?code=${encodeURIComponent(code)}`, 307);
+      return NextResponse.redirect(`${baseUrl}/verify?code=${encodeURIComponent(code)}`, 302);
     }
 
     // 7. Load Advanced Metadata (OS routing, Geo-targets, OpenGraph, Webhook)
@@ -74,8 +79,9 @@ export async function GET(
 
     // 8. Parse request analytics information & user agent
     const userAgent = req.headers.get("user-agent") || "";
-    const isBot = BOT_REGEX.test(userAgent);
-    const isPreviewRequest = req.nextUrl.searchParams.has("preview");
+    const isInteractive = isInteractiveUser(userAgent);
+    const isHeadlessScraper = !isInteractive && SCRAPER_BOT_REGEX.test(userAgent);
+    const isBot = !isInteractive && (isHeadlessScraper || /(bot|spider|crawl|slurp)/i.test(userAgent));
 
     const ua = new UAParser(userAgent);
     const browserFamily = ua.getBrowser().name || "Unknown";
@@ -131,35 +137,34 @@ export async function GET(
       }
     }
 
-    // 10. OpenGraph Social Card Injection (For Discord, Twitter, WhatsApp, Facebook bots)
-    if ((isBot || isPreviewRequest) && (advancedMeta.ogTitle || advancedMeta.ogDescription || advancedMeta.ogImage)) {
+    // 10. OpenGraph Social Card Injection (Strictly for headless crawler bots, NEVER for interactive mobile/desktop users)
+    if (isHeadlessScraper && (advancedMeta.ogTitle || advancedMeta.ogDescription || advancedMeta.ogImage)) {
       const escapeHtml = (str: string | null | undefined) =>
         (str || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m] || m));
 
       const metaTitle = escapeHtml(advancedMeta.ogTitle || link.title || code);
-      const metaDesc = escapeHtml(advancedMeta.ogDescription || `Short link for ${link.destination_url}`);
-      const metaImg = escapeHtml(advancedMeta.ogImage || `${baseUrl}/og-preview.png`);
+      const metaDesc = escapeHtml(advancedMeta.ogDescription || "");
+      const metaImg = advancedMeta.ogImage ? escapeHtml(advancedMeta.ogImage) : "";
 
       const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <title>${metaTitle}</title>
-  <meta name="description" content="${metaDesc}" />
+  ${metaDesc ? `<meta name="description" content="${metaDesc}" />` : ""}
   <meta property="og:title" content="${metaTitle}" />
-  <meta property="og:description" content="${metaDesc}" />
-  <meta property="og:image" content="${metaImg}" />
+  ${metaDesc ? `<meta property="og:description" content="${metaDesc}" />` : ""}
+  ${metaImg ? `<meta property="og:image" content="${metaImg}" />` : ""}
   <meta property="og:url" content="${baseUrl}/${code}" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${metaTitle}" />
-  <meta name="twitter:description" content="${metaDesc}" />
-  <meta name="twitter:image" content="${metaImg}" />
+  ${metaDesc ? `<meta name="twitter:description" content="${metaDesc}" />` : ""}
+  ${metaImg ? `<meta name="twitter:image" content="${metaImg}" />` : ""}
   <meta http-equiv="refresh" content="0;url=${targetDestination}" />
+  <script>window.location.replace(${JSON.stringify(targetDestination)});</script>
 </head>
-<body style="background:#08090C;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
-  <p>Redirecting to <a href="${targetDestination}" style="color:#A7F432;">${targetDestination}</a>...</p>
-</body>
+<body style="margin:0;background:#000;"></body>
 </html>`;
 
       return new NextResponse(html, {
@@ -259,12 +264,14 @@ export async function GET(
       }
     })();
 
-    // 12. HTTP 307 Temporary Redirect
-    const response = NextResponse.redirect(targetDestination, 307);
+    // 12. Instant HTTP 302 Temporary Redirect (Zero Interstitial / Zero Banner)
+    const response = NextResponse.redirect(targetDestination, 302);
     response.headers.set("Cache-Control", "no-cache, no-store, max-age=0, must-revalidate");
+    response.headers.set("Pragma", "no-cache");
+    response.headers.set("Expires", "0");
     return response;
   } catch (err) {
     console.error("Redirect execution error:", err);
-    return NextResponse.redirect(`${baseUrl}/not-found`, 307);
+    return NextResponse.redirect(`${baseUrl}/not-found`, 302);
   }
 }
