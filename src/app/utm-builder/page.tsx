@@ -5,9 +5,18 @@ import { UtmBuilderTool } from "@/components/tools/utm-builder-tool";
 import { Compass, Sparkles, BarChart, ArrowUpRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Free UTM Campaign URL Builder & Analytics Tag Generator | TLink",
+  title: "Free UTM Campaign URL Builder & GA4 Analytics Tag Generator | TLink",
   description:
     "Assemble standardized Google Analytics UTM parameters (source, medium, campaign, term, content) with live URL preview and 1-click short link creation.",
+  keywords: [
+    "UTM builder",
+    "GA4 UTM builder",
+    "Google Analytics campaign URL builder",
+    "UTM parameter generator",
+    "marketing campaign tracking",
+    "campaign link shortener",
+    "TLink",
+  ],
   alternates: {
     canonical: "/utm-builder",
   },
@@ -18,13 +27,13 @@ export default function UtmBuilderPage() {
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
       <Header />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
-        <div className="max-w-3xl mx-auto text-center mb-10 space-y-3">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full space-y-12">
+        <div className="max-w-3xl mx-auto text-center space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
             <Compass className="h-3.5 w-3.5" />
             <span>Campaign Tracking Suite</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
             UTM Campaign URL Builder
           </h1>
           <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
@@ -32,7 +41,7 @@ export default function UtmBuilderPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-border bg-card p-6 sm:p-10 shadow-sm max-w-4xl mx-auto mb-16">
+        <div className="rounded-2xl border border-border bg-card p-6 sm:p-10 shadow-sm max-w-4xl mx-auto">
           <UtmBuilderTool />
         </div>
 
@@ -74,4 +83,3 @@ export default function UtmBuilderPage() {
     </div>
   );
 }
-

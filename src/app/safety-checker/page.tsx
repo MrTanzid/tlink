@@ -5,9 +5,19 @@ import { LinkSafetyInspector } from "@/components/tools/link-safety-inspector";
 import { ShieldCheck, Lock, Search, Sparkles, Zap, AlertTriangle } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Free Link Safety Checker & Threat Inspector | TLink",
+  title: "Free Link Safety Checker & URL Threat Inspector | TLink",
   description:
     "Inspect destination URLs for phishing patterns, high-risk TLDs, SSL certificates, server status, and response latency before clicking or sharing.",
+  keywords: [
+    "link safety checker",
+    "URL threat inspector",
+    "phishing link scanner",
+    "check if link is safe",
+    "short link expander safe",
+    "malicious URL checker",
+    "SSL certificate checker",
+    "TLink",
+  ],
   alternates: {
     canonical: "/safety-checker",
   },
@@ -20,7 +30,7 @@ export default function SafetyCheckerPage() {
 
       <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 w-full space-y-12">
         <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
             <ShieldCheck className="h-4 w-4" />
             <span>Zero-Cost Public Security Utility</span>
           </div>
@@ -50,7 +60,7 @@ export default function SafetyCheckerPage() {
           </div>
 
           <div className="p-6 rounded-2xl border border-border bg-card space-y-2.5">
-            <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
+            <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold">
               <Lock className="h-5 w-5" />
             </div>
             <h3 className="font-bold text-foreground text-sm">TLS & Header Auditing</h3>
@@ -60,7 +70,7 @@ export default function SafetyCheckerPage() {
           </div>
 
           <div className="p-6 rounded-2xl border border-border bg-card space-y-2.5">
-            <div className="h-10 w-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold">
+            <div className="h-10 w-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold">
               <Zap className="h-5 w-5" />
             </div>
             <h3 className="font-bold text-foreground text-sm">Live Response Latency</h3>

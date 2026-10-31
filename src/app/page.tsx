@@ -56,11 +56,25 @@ export default function HomePage() {
         "Replace clunky tracking parameters with short, branded links people actually trust to click. Custom aliases help your audience recognize your brand instantly.",
     },
     {
+      icon: Globe2,
+      badge: "Precision Geo",
+      title: "Detect Visitor Country & City",
+      description:
+        "Measure clicks down to metropolitan cities and countries in real time without tracking cookies. Send visitors in different regions to localized stores automatically.",
+    },
+    {
       icon: QrCode,
       badge: "Print-Ready Vector",
       title: "Lossless QR Code Studio",
       description:
         "Export sharp vector SVG and high-resolution PNG codes with error correction. Perfect for restaurant menus, packaging, banners, and business cards without watermarks.",
+    },
+    {
+      icon: Zap,
+      badge: "Sub-45ms Edge",
+      title: "Instant Edge Redirection",
+      description:
+        "Stateless Anycast edge delivery providing instant HTTP 302 redirects with zero intermediate delay, zero splash screens, and immediate mobile app execution.",
     },
     {
       icon: BarChart3,
@@ -259,7 +273,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
             {features.map((feature) => {
               const Icon = feature.icon;
               return (

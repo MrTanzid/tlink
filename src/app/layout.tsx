@@ -31,13 +31,21 @@ export const metadata: Metadata = {
   keywords: [
     "TLink",
     "URL shortener",
+    "detect visitor country",
     "free link shortener",
     "custom short link",
+    "ai url shortener",
+    "smart link generator",
     "free QR code generator",
-    "vector QR code",
-    "link in bio",
+    "vector QR code SVG",
+    "link in bio builder",
     "click analytics",
     "privacy friendly shortener",
+    "geo targeted links",
+    "bulk url shortener csv",
+    "utm campaign builder GA4",
+    "bitly alternative free",
+    "link safety checker",
     "TTech",
   ],
   authors: [{ name: "TLink by TTech", url: "https://ttech.bond" }],
@@ -114,6 +122,13 @@ export default function RootLayout({
       <head>
         <JsonLd url={baseUrl} />
         <meta name="yandex-verification" content="76b3bfe36cccf0fe" />
+        {/* Favicons explicitly declared for Googlebot-Favicons & Search Engines */}
+        <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+        <link rel="icon" type="image/png" sizes="48x48" href="/icon-48x48.png" />
+        <link rel="icon" type="image/png" sizes="96x96" href="/icon-96x96.png" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="shortcut icon" href="/favicon.ico" />
       </head>
       <body className={inter.className}>
         <ThemeProvider

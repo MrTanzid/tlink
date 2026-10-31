@@ -58,7 +58,8 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
         name: "TLink Platform",
         url: url,
         applicationCategory: "BusinessApplication",
-        operatingSystem: "All modern web browsers",
+        applicationSubCategory: "URL Shortener & QR Code Studio",
+        operatingSystem: "All modern web browsers, iOS, Android, macOS, Windows, Linux",
         browserRequirements: "Requires JavaScript. Requires HTML5.",
         offers: {
           "@type": "Offer",
@@ -66,6 +67,18 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
           priceCurrency: "USD",
           availability: "https://schema.org/InStock",
         },
+        featureList: [
+          "Instant 302 Edge Redirection Engine",
+          "Detect Visitor Country and City Analytics",
+          "AI-Powered Smart Slug Generator",
+          "Lossless Vector SVG & High-DPI PNG QR Code Studio",
+          "Bulk CSV Batch Link Shortener (up to 50 links per batch)",
+          "Google Analytics 4 (GA4) UTM Campaign URL Builder",
+          "50/50 A/B Traffic Splitting Without Paid Subscriptions",
+          "Autopilot Broken Link Health Monitor and Version History Snapshots",
+          "Custom Link in Bio Mobile Profile Creator",
+          "Zero-Cookie GDPR Compliant Stateless Telemetry",
+        ],
         aggregateRating: {
           "@type": "AggregateRating",
           ratingValue: "4.94",
@@ -126,9 +139,63 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
         ],
       },
       {
+        "@type": "HowTo",
+        "@id": `${url}/#howto`,
+        name: "How to Shorten a URL and Track Clicks with TLink",
+        description: "Step-by-step guide to shortening a link, generating a vector QR code, and monitoring clicks by country and city.",
+        totalTime: "PT1M",
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Paste your destination URL",
+            text: "Enter your long web address into the TLink URL input box. Any valid HTTP or HTTPS address is accepted.",
+            url: `${url}/url-shortener`,
+          },
+          {
+            "@type": "HowToStep",
+            position: 2,
+            name: "Customize your alias or QR code",
+            text: "Optionally assign a custom memorable slug (e.g. tlink.bond/launch) or customize your vector QR code foreground and background colors.",
+            url: `${url}/qr-code-generator`,
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Share your short link and monitor clicks",
+            text: "Copy your instant short URL or download the print-ready vector SVG QR code. Watch real-time click counts, visitor countries, and cities update live in your dashboard.",
+            url: `${url}/dashboard`,
+          },
+        ],
+      },
+      {
         "@type": "FAQPage",
         "@id": `${url}/#faq`,
         mainEntity: [
+          {
+            "@type": "Question",
+            name: "How do I detect visitor country and city from my link clicks?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "TLink automatically detects visitor country and city using stateless CDN edge headers upon every click. You can view geographic distribution maps in real time or configure dynamic geo-targeting rules to send visitors to localized landing pages.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "Is TLink an AI-powered URL shortener?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Yes. TLink provides smart link automation including automated semantic slug generation, intelligent device and OS dynamic routing (iOS vs Android), and Link Autopilot outage healing to prevent broken redirects.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "How does TLink compare to Bitly and TinyURL?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Unlike Bitly, which restricts free users to 10 links per month and paywalls city analytics, TLink provides unlimited short links, real-time city-level tracking, lossless vector SVG QR codes, and zero tracking cookies completely free forever.",
+            },
+          },
           {
             "@type": "Question",
             name: "Can I shorten URLs without registering an account?",
@@ -163,7 +230,7 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
           },
           {
             "@type": "Question",
-            name: "Can I generate free QR codes?",
+            name: "Can I generate free vector SVG QR codes?",
             acceptedAnswer: {
               "@type": "Answer",
               text: "Yes. Every shortened link can be converted into a vector SVG or high-resolution PNG QR code ready for download, printing, flyers, and merchandise without watermarks.",

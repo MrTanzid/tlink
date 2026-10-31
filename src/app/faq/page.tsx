@@ -37,8 +37,20 @@ const FAQS: FaqItem[] = [
   {
     id: "faq-2",
     category: "Routing",
-    q: "Why does TLink use HTTP 307 Temporary Redirects instead of 301 or 302?",
-    a: "HTTP 301 responses are permanently cached by web browsers, which causes stale redirects if you ever update your destination URL. HTTP 302 responses cause browsers to mutate POST requests into GET requests. HTTP 307 Temporary Redirects preserve the exact request method and body while passing canonical SEO equity cleanly through to your target destination.",
+    q: "Why does TLink use instant HTTP 302 temporary redirects?",
+    a: "HTTP 301 responses are permanently cached by web browsers, which causes stale redirects if you ever update your destination URL. TLink pairs instant HTTP 302 temporary redirects with explicit no-cache headers to ensure immediate, zero-latency redirection on all mobile and desktop devices without interstitial popups or stale permanent browser caches.",
+  },
+  {
+    id: "faq-2b",
+    category: "Routing",
+    q: "How do I detect visitor country and city from my shortened links?",
+    a: "TLink automatically extracts ISO country codes and city names from incoming network headers at the edge. In your analytics dashboard, you can view live click distribution maps by country and metropolitan area. You can also configure geo-targeting rules to send visitors in different countries to dedicated landing pages.",
+  },
+  {
+    id: "faq-2c",
+    category: "Growth",
+    q: "What makes TLink an AI-powered smart link shortener?",
+    a: "TLink combines edge computing with automated link intelligence: smart semantic slug generation, context-aware device routing for iOS App Store and Google Play, and Link Autopilot outage healing that monitors destination health and alerts you to broken links.",
   },
   {
     id: "faq-3",
@@ -157,7 +169,7 @@ export default function FaqPage() {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Search frequently asked questions (e.g. 307 redirect, SSRF, vector QR, API)..."
+              placeholder="Search frequently asked questions (e.g. redirect, detect country, vector QR, API)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full h-12 pl-11 pr-4 rounded-2xl border border-border bg-card text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-palette-lime/40 focus-visible:border-palette-lime/70 transition-all font-mono shadow-subtle"

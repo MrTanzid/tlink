@@ -62,6 +62,62 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
   const post = BLOG_POSTS.find((p) => p.slug === params.slug);
   if (!post) notFound();
 
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": `https://tlink.bond/blog/${post.slug}#article`,
+        headline: post.title,
+        description: post.excerpt,
+        datePublished: post.publishedAt,
+        author: {
+          "@type": "Person",
+          name: post.author.name,
+          jobTitle: post.author.role,
+        },
+        publisher: {
+          "@type": "Organization",
+          name: "TLink",
+          url: "https://tlink.bond",
+          logo: {
+            "@type": "ImageObject",
+            url: "https://tlink.bond/logo.png",
+          },
+        },
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": `https://tlink.bond/blog/${post.slug}`,
+        },
+        keywords: post.tags.join(", "),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `https://tlink.bond/blog/${post.slug}#breadcrumb`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: "https://tlink.bond",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Engineering & Growth Blog",
+            item: "https://tlink.bond/blog",
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: post.title,
+            item: `https://tlink.bond/blog/${post.slug}`,
+          },
+        ],
+      },
+    ],
+  };
+
   // Markdown renderer for headers, bold, code blocks, lists, and tables
   const renderContent = (content: string) => {
     const lines = content.trim().split("\n");
@@ -185,29 +241,11 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
     return elements;
   };
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.title,
-    description: post.excerpt,
-    datePublished: post.publishedAt,
-    author: {
-      "@type": "Person",
-      name: post.author.name,
-      jobTitle: post.author.role,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "TLink",
-      url: "https://tlink.bond",
-    },
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
       <Header />
 

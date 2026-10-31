@@ -9,7 +9,7 @@ Ecosystem: Part of TTech (https://ttech.bond)
 TLink is a high-performance URL shortening and link management platform running on Next.js 14, Supabase PostgreSQL, and Upstash Redis. It is designed to replace expensive legacy shorteners with permanent links, free vector QR codes, and zero-cookie click analytics.
 
 ## 2. Redirection Architecture
-- Status Code: HTTP 307 Temporary Redirect.
+- Status Code: Instant HTTP 302 Temporary Redirect with no-cache headers for immediate mobile browser execution.
 - Response Latency: Sub-100ms global edge delivery.
 - Query Parameters: Automatically passed through to the destination target.
 - Search Engine Equity: Googlebot and other web crawlers pass PageRank authority directly to the destination URL without indexing the short slug as the canonical source.

@@ -40,7 +40,7 @@ export default function FeaturesPage() {
       badge: "Core Architecture",
       title: "Sub-100ms Edge Redirection Engine",
       description:
-        "Stateless global edge routing delivering instant HTTP 307 temporary redirects with zero query mutation, sub-45ms average TTFB, and seamless canonical search engine equity transfer.",
+        "Stateless global edge routing delivering instant HTTP 302 temporary redirects with zero query mutation, sub-45ms average TTFB, and seamless canonical search engine equity transfer.",
     },
     {
       icon: GitFork,
