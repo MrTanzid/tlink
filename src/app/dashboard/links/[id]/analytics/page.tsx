@@ -78,9 +78,9 @@ interface AnalyticsData {
     last30DaysClicks: number;
     avgDailyClicks: number;
     clicksOverTime: { date: string; clicks: number }[];
-    byLocation?: { location: string; city: string; country: string; countryCode: string; count: number; percentage: number }[];
-    byCity?: { name: string; country: string; countryCode: string; count: number; percentage: number }[];
-    byCountry: { name: string; count: number; percentage: number }[];
+    byLocation?: { location: string; city: string; country: string; countryCode: string; flagEmoji?: string; count: number; percentage: number }[];
+    byCity?: { name: string; country: string; countryCode: string; flagEmoji?: string; count: number; percentage: number }[];
+    byCountry: { name: string; code?: string; flagEmoji?: string; count: number; percentage: number }[];
     byReferrer: { name: string; count: number; percentage: number }[];
     byDevice: { name: string; count: number; percentage: number }[];
     byBrowser: { name: string; count: number; percentage: number }[];
@@ -590,6 +590,9 @@ export default function LinkAnalyticsPage() {
                     <div key={item.location} className="space-y-1">
                       <div className="flex items-center justify-between text-xs font-medium">
                         <div className="flex items-center gap-1.5 truncate max-w-[70%]">
+                          <span className="text-sm shrink-0" aria-hidden="true">
+                            {item.flagEmoji || "🌐"}
+                          </span>
                           {item.countryCode && item.countryCode !== "XX" && (
                             <span className="shrink-0 px-1.5 py-0.5 text-[10px] font-bold rounded bg-muted text-muted-foreground border border-border">
                               {item.countryCode}
@@ -620,6 +623,9 @@ export default function LinkAnalyticsPage() {
                     <div key={`${item.name}-${item.countryCode}`} className="space-y-1">
                       <div className="flex items-center justify-between text-xs font-medium">
                         <div className="flex items-center gap-1.5 truncate max-w-[70%]">
+                          <span className="text-sm shrink-0" aria-hidden="true">
+                            {item.flagEmoji || "🌐"}
+                          </span>
                           {item.countryCode && item.countryCode !== "XX" && (
                             <span className="shrink-0 px-1.5 py-0.5 text-[10px] font-bold rounded bg-muted text-muted-foreground border border-border">
                               {item.countryCode}
@@ -650,7 +656,17 @@ export default function LinkAnalyticsPage() {
                   data.summary.byCountry.map((item) => (
                     <div key={item.name} className="space-y-1">
                       <div className="flex items-center justify-between text-xs font-medium">
-                        <span className="text-foreground">{item.name}</span>
+                        <div className="flex items-center gap-1.5 truncate max-w-[70%]">
+                          <span className="text-sm shrink-0" aria-hidden="true">
+                            {item.flagEmoji || "🌐"}
+                          </span>
+                          {item.code && item.code !== "XX" && (
+                            <span className="shrink-0 px-1.5 py-0.5 text-[10px] font-bold rounded bg-muted text-muted-foreground border border-border">
+                              {item.code}
+                            </span>
+                          )}
+                          <span className="text-foreground truncate">{item.name}</span>
+                        </div>
                         <span className="text-muted-foreground shrink-0">
                           {item.count} clicks ({item.percentage}%)
                         </span>

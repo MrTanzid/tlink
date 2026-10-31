@@ -2,7 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth/auth-utils";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateSmartInsights } from "@/lib/analytics/insights";
-import { getCountryName, formatLocation, getBufferedGeoClicks } from "@/lib/analytics/geo";
+import {
+  getCountryName,
+  formatLocation,
+  getBufferedGeoClicks,
+  getCountryFlagEmoji,
+  cleanCityName,
+  cleanCountryCode,
+} from "@/lib/analytics/geo";
 
 export const dynamic = "force-dynamic";
 
@@ -91,9 +98,9 @@ export async function GET(
     let last30DaysClicks = 0;
 
     // Precision Location Maps
-    const locationMap = new Map<string, { location: string; city: string; country: string; countryCode: string; count: number }>();
-    const cityMap = new Map<string, { name: string; country: string; countryCode: string; count: number }>();
-    const countryMap = new Map<string, { name: string; code: string; count: number }>();
+    const locationMap = new Map<string, { location: string; city: string; country: string; countryCode: string; flagEmoji: string; count: number }>();
+    const cityMap = new Map<string, { name: string; country: string; countryCode: string; flagEmoji: string; count: number }>();
+    const countryMap = new Map<string, { name: string; code: string; flagEmoji: string; count: number }>();
 
     // Technology and referral maps
     const dateMap = new Map<string, number>();
@@ -123,10 +130,11 @@ export async function GET(
       dateMap.set(dateKey, (dateMap.get(dateKey) || 0) + 1);
 
       // Geographic Precision Extraction (City + Country)
-      const rawCity = evt.city_name ? String(evt.city_name).trim() : null;
-      const rawCountry = evt.country_code ? String(evt.country_code).trim().toUpperCase() : null;
+      const rawCity = cleanCityName(evt.city_name);
+      const rawCountry = cleanCountryCode(evt.country_code);
       const countryTitle = rawCountry ? getCountryName(rawCountry) : "Unknown";
       const fullLocation = formatLocation(rawCity, rawCountry);
+      const flagEmoji = getCountryFlagEmoji(rawCountry);
 
       // 1. By Location (City, Country combined)
       const locKey = fullLocation;
@@ -139,6 +147,7 @@ export async function GET(
           city: rawCity || (countryTitle !== "Unknown" ? `Undisclosed (${countryTitle})` : "Undisclosed"),
           country: countryTitle,
           countryCode: rawCountry || "XX",
+          flagEmoji,
           count: 1,
         });
       }
@@ -154,6 +163,7 @@ export async function GET(
             name: rawCity,
             country: countryTitle,
             countryCode: rawCountry || "XX",
+            flagEmoji,
             count: 1,
           });
         }
@@ -168,6 +178,7 @@ export async function GET(
         countryMap.set(countryKey, {
           name: countryTitle,
           code: rawCountry || "XX",
+          flagEmoji,
           count: 1,
         });
       }
@@ -193,10 +204,11 @@ export async function GET(
     const bufferedGeo = await getBufferedGeoClicks(params.id);
     for (const [mapKey, bufCount] of bufferedGeo.entries()) {
       const [bufCity, bufCode] = mapKey.split("::");
-      const cleanCity = bufCity === "Undisclosed City" || !bufCity ? null : bufCity;
-      const cleanCode = bufCode === "XX" || !bufCode ? null : bufCode;
+      const cleanCity = cleanCityName(bufCity);
+      const cleanCode = cleanCountryCode(bufCode);
       const locLabel = formatLocation(cleanCity, cleanCode);
       const cTitle = cleanCode ? getCountryName(cleanCode) : "Unknown";
+      const fEmoji = getCountryFlagEmoji(cleanCode);
 
       if (!locationMap.has(locLabel)) {
         locationMap.set(locLabel, {
@@ -204,6 +216,7 @@ export async function GET(
           city: cleanCity || (cTitle !== "Unknown" ? `Undisclosed (${cTitle})` : "Undisclosed"),
           country: cTitle,
           countryCode: cleanCode || "XX",
+          flagEmoji: fEmoji,
           count: bufCount,
         });
       }
@@ -214,6 +227,7 @@ export async function GET(
             name: cleanCity,
             country: cTitle,
             countryCode: cleanCode || "XX",
+            flagEmoji: fEmoji,
             count: bufCount,
           });
         }
@@ -246,6 +260,7 @@ export async function GET(
         city: item.city,
         country: item.country,
         countryCode: item.countryCode,
+        flagEmoji: item.flagEmoji,
         count: item.count,
         percentage: Math.round((item.count / totalForGeo) * 100),
       }))
@@ -257,6 +272,7 @@ export async function GET(
         name: item.name,
         country: item.country,
         countryCode: item.countryCode,
+        flagEmoji: item.flagEmoji,
         count: item.count,
         percentage: Math.round((item.count / totalForGeo) * 100),
       }))
@@ -267,6 +283,7 @@ export async function GET(
       .map((item) => ({
         name: item.name,
         code: item.code,
+        flagEmoji: item.flagEmoji,
         count: item.count,
         percentage: Math.round((item.count / totalForGeo) * 100),
       }))

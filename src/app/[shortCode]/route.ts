@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isReservedSlug } from "@/lib/urls/code-generator";
 import { getAppBaseUrl } from "@/lib/utils";
 import { getLinkAdvancedMeta } from "@/lib/urls/link-metadata";
-import { resolveGeoFromHeaders, recordGeoClickToBuffer } from "@/lib/analytics/geo";
+import { resolveGeo, recordGeoClickToBuffer } from "@/lib/analytics/geo";
 
 // Dedicated social preview scrapers (strictly headless crawler bots, NOT mobile in-app browsers)
 const SCRAPER_BOT_REGEX = /(facebookexternalhit|twitterbot|discordbot|slackbot|telegrambot|linkedinbot|embedly|quora link preview|pinterest|googlebot|bingbot|yandexbot)/i;
@@ -91,8 +91,8 @@ export async function GET(
       ? rawDevice.charAt(0).toUpperCase() + rawDevice.slice(1)
       : "Desktop";
 
-    // Extract precise geographic telemetry from Cloudflare, Vercel, or dev headers
-    const geo = resolveGeoFromHeaders(req.headers, req.nextUrl.searchParams);
+    // Extract precise geographic telemetry from Cloudflare, Vercel, or resilient IP lookup
+    const geo = await resolveGeo(req.headers, req.nextUrl.searchParams);
     const countryCode = geo.countryCode;
     const cityName = geo.cityName;
 
@@ -100,7 +100,7 @@ export async function GET(
     let targetDestination = link.destination_url;
     let selectedVariantId: string | null = null;
 
-    // 9a. Geo-Targeted Routing (Header-Based)
+    // 9a. Geo-Targeted Routing (Header-Based or IP-Resolved)
     if (countryCode && advancedMeta.geoTargets && advancedMeta.geoTargets[countryCode]) {
       targetDestination = advancedMeta.geoTargets[countryCode];
     }
@@ -176,7 +176,7 @@ export async function GET(
       });
     }
 
-    // Referrer
+    // Referrer extraction
     const rawReferer = req.headers.get("referer");
     let referrerHost: string | null = null;
     if (rawReferer) {
@@ -187,8 +187,8 @@ export async function GET(
       }
     }
 
-    // 11. Record click event & Webhook alert asynchronously with precision city telemetry
-    (async () => {
+    // 11. Record click event and webhook alert safely before serverless runtime halts
+    const recordPromise = (async () => {
       try {
         // Asynchronously buffer geo click for real-time sub-millisecond precision
         recordGeoClickToBuffer(link.id, cityName, countryCode).catch(() => {});
@@ -234,7 +234,7 @@ export async function GET(
             .eq("id", link.id);
         }
 
-        // Webhook Trigger (Smart Spike Alert / Click Notification) with City & Country precision
+        // Webhook Trigger (Smart Spike Alert / Click Notification) with City and Country precision
         if (advancedMeta.webhookUrl && !isBot) {
           const webhookPayload = {
             event: "link.clicked",
@@ -250,6 +250,7 @@ export async function GET(
             countryName: geo.countryName,
             city: cityName || "Unknown",
             location: geo.locationLabel,
+            flag: geo.flagEmoji,
             timestamp: new Date().toISOString(),
           };
 
@@ -263,6 +264,16 @@ export async function GET(
         console.error("Error recording click event:", clickErr);
       }
     })();
+
+    // Ensure click event and precision geo telemetry are committed before serverless runtime halts
+    try {
+      await Promise.race([
+        recordPromise,
+        new Promise((resolve) => setTimeout(resolve, 350)),
+      ]);
+    } catch {
+      // Non-blocking fallback
+    }
 
     // 12. Instant HTTP 302 Temporary Redirect (Zero Interstitial / Zero Banner)
     const response = NextResponse.redirect(targetDestination, 302);

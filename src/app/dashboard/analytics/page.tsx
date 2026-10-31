@@ -12,6 +12,7 @@ interface LocationItem {
   city: string;
   country: string;
   countryCode: string;
+  flagEmoji?: string;
   count: number;
   percentage: number;
 }
@@ -20,6 +21,15 @@ interface CityItem {
   name: string;
   country: string;
   countryCode: string;
+  flagEmoji?: string;
+  count: number;
+  percentage: number;
+}
+
+interface CountryItem {
+  name: string;
+  code: string;
+  flagEmoji?: string;
   count: number;
   percentage: number;
 }
@@ -34,6 +44,7 @@ interface OverviewData {
   clicksOverTime: { date: string; clicks: number }[];
   topLocations?: LocationItem[];
   topCities?: CityItem[];
+  topCountries?: CountryItem[];
 }
 
 let cachedOverview: OverviewData | null = null;
@@ -41,7 +52,7 @@ let cachedOverview: OverviewData | null = null;
 export default function OverallAnalyticsPage() {
   const [data, setData] = React.useState<OverviewData | null>(() => cachedOverview);
   const [loading, setLoading] = React.useState(!cachedOverview);
-  const [geoTab, setGeoTab] = React.useState<"locations" | "cities">("locations");
+  const [geoTab, setGeoTab] = React.useState<"locations" | "cities" | "countries">("locations");
 
   React.useEffect(() => {
     fetch("/api/v1/me/analytics/overview")
@@ -203,6 +214,17 @@ export default function OverallAnalyticsPage() {
               >
                 Cities Only
               </button>
+              <button
+                type="button"
+                onClick={() => setGeoTab("countries")}
+                className={`px-2.5 py-1 rounded-md font-medium transition-all ${
+                  geoTab === "countries"
+                    ? "bg-card text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Countries Only
+              </button>
             </div>
           </div>
 
@@ -218,6 +240,9 @@ export default function OverallAnalyticsPage() {
                   <div key={item.location} className="p-3 rounded-lg border border-border/60 bg-muted/20 space-y-2">
                     <div className="flex items-center justify-between text-xs font-medium">
                       <div className="flex items-center gap-2 truncate max-w-[70%]">
+                        <span className="text-sm shrink-0" aria-hidden="true">
+                          {item.flagEmoji || "🌐"}
+                        </span>
                         {item.countryCode && item.countryCode !== "XX" && (
                           <span className="shrink-0 px-1.5 py-0.5 text-[10px] font-bold rounded bg-muted text-foreground border border-border">
                             {item.countryCode}
@@ -251,6 +276,9 @@ export default function OverallAnalyticsPage() {
                   <div key={`${item.name}-${item.countryCode}`} className="p-3 rounded-lg border border-border/60 bg-muted/20 space-y-2">
                     <div className="flex items-center justify-between text-xs font-medium">
                       <div className="flex items-center gap-2 truncate max-w-[70%]">
+                        <span className="text-sm shrink-0" aria-hidden="true">
+                          {item.flagEmoji || "🌐"}
+                        </span>
                         {item.countryCode && item.countryCode !== "XX" && (
                           <span className="shrink-0 px-1.5 py-0.5 text-[10px] font-bold rounded bg-muted text-foreground border border-border">
                             {item.countryCode}
@@ -264,6 +292,42 @@ export default function OverallAnalyticsPage() {
                       </span>
                     </div>
                     <div className="w-full h-1.5 rounded-full bg-primary/20 overflow-hidden">
+                      <div
+                        className="h-full bg-primary rounded-full transition-all"
+                        style={{ width: `${item.percentage}%` }}
+                      />
+                    </div>
+                  </div>
+                ))
+              )
+            )}
+
+            {geoTab === "countries" && (
+              (!data?.topCountries || data.topCountries.length === 0) ? (
+                <div className="col-span-2 text-center py-6 text-xs text-muted-foreground">
+                  <MapPin className="h-6 w-6 mx-auto mb-2 text-muted-foreground/50" />
+                  No country telemetry recorded yet.
+                </div>
+              ) : (
+                data.topCountries.map((item) => (
+                  <div key={item.code || item.name} className="p-3 rounded-lg border border-border/60 bg-muted/20 space-y-2">
+                    <div className="flex items-center justify-between text-xs font-medium">
+                      <div className="flex items-center gap-2 truncate max-w-[70%]">
+                        <span className="text-sm shrink-0" aria-hidden="true">
+                          {item.flagEmoji || "🌐"}
+                        </span>
+                        {item.code && item.code !== "XX" && (
+                          <span className="shrink-0 px-1.5 py-0.5 text-[10px] font-bold rounded bg-muted text-foreground border border-border">
+                            {item.code}
+                          </span>
+                        )}
+                        <span className="text-foreground truncate font-semibold">{item.name}</span>
+                      </div>
+                      <span className="text-muted-foreground shrink-0 text-xs">
+                        {item.count} clicks ({item.percentage}%)
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
                       <div
                         className="h-full bg-primary rounded-full transition-all"
                         style={{ width: `${item.percentage}%` }}

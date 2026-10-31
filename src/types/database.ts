@@ -148,9 +148,9 @@ export interface AnalyticsSummary {
   last30DaysClicks: number;
   avgDailyClicks: number;
   clicksOverTime: { date: string; clicks: number }[];
-  byLocation?: { location: string; city: string; country: string; countryCode: string; count: number; percentage: number }[];
-  byCity?: { name: string; country: string; countryCode: string; count: number; percentage: number }[];
-  byCountry: { name: string; count: number; percentage: number }[];
+  byLocation?: { location: string; city: string; country: string; countryCode: string; flagEmoji?: string; count: number; percentage: number }[];
+  byCity?: { name: string; country: string; countryCode: string; flagEmoji?: string; count: number; percentage: number }[];
+  byCountry: { name: string; code?: string; flagEmoji?: string; count: number; percentage: number }[];
   byReferrer: { name: string; count: number; percentage: number }[];
   byDevice: { name: string; count: number; percentage: number }[];
   byBrowser: { name: string; count: number; percentage: number }[];

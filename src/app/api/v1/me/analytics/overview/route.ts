@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth/auth-utils";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getCountryName, formatLocation } from "@/lib/analytics/geo";
+import {
+  getCountryName,
+  formatLocation,
+  getCountryFlagEmoji,
+  cleanCityName,
+  cleanCountryCode,
+} from "@/lib/analytics/geo";
 
 export const dynamic = "force-dynamic";
 
@@ -48,8 +54,9 @@ export async function GET(_req: NextRequest) {
     let last7DaysClicks = 0;
     let last30DaysClicks = 0;
     const clicksOverTimeMap = new Map<string, number>();
-    const locationMap = new Map<string, { location: string; city: string; country: string; countryCode: string; count: number }>();
-    const cityMap = new Map<string, { name: string; country: string; countryCode: string; count: number }>();
+    const locationMap = new Map<string, { location: string; city: string; country: string; countryCode: string; flagEmoji: string; count: number }>();
+    const cityMap = new Map<string, { name: string; country: string; countryCode: string; flagEmoji: string; count: number }>();
+    const countryMap = new Map<string, { name: string; code: string; flagEmoji: string; count: number }>();
 
     // Generate past 7 days keys
     for (let i = 6; i >= 0; i--) {
@@ -79,11 +86,13 @@ export async function GET(_req: NextRequest) {
         }
 
         // Precision location aggregation
-        const rawCity = e.city_name ? String(e.city_name).trim() : null;
-        const rawCountry = e.country_code ? String(e.country_code).trim().toUpperCase() : null;
+        const rawCity = cleanCityName(e.city_name);
+        const rawCountry = cleanCountryCode(e.country_code);
         const countryTitle = rawCountry ? getCountryName(rawCountry) : "Unknown";
         const locLabel = formatLocation(rawCity, rawCountry);
+        const flagEmoji = getCountryFlagEmoji(rawCountry);
 
+        // 1. By combined location (City, Country)
         const existingLoc = locationMap.get(locLabel);
         if (existingLoc) {
           existingLoc.count++;
@@ -93,10 +102,12 @@ export async function GET(_req: NextRequest) {
             city: rawCity || (countryTitle !== "Unknown" ? `Undisclosed (${countryTitle})` : "Undisclosed"),
             country: countryTitle,
             countryCode: rawCountry || "XX",
+            flagEmoji,
             count: 1,
           });
         }
 
+        // 2. By city
         if (rawCity) {
           const cKey = `${rawCity}::${rawCountry || "XX"}`;
           const existingCity = cityMap.get(cKey);
@@ -107,9 +118,24 @@ export async function GET(_req: NextRequest) {
               name: rawCity,
               country: countryTitle,
               countryCode: rawCountry || "XX",
+              flagEmoji,
               count: 1,
             });
           }
+        }
+
+        // 3. By country
+        const countryKey = rawCountry || "Unknown";
+        const existingCountry = countryMap.get(countryKey);
+        if (existingCountry) {
+          existingCountry.count++;
+        } else {
+          countryMap.set(countryKey, {
+            name: countryTitle,
+            code: rawCountry || "XX",
+            flagEmoji,
+            count: 1,
+          });
         }
       });
     }
@@ -127,22 +153,35 @@ export async function GET(_req: NextRequest) {
         city: item.city,
         country: item.country,
         countryCode: item.countryCode,
+        flagEmoji: item.flagEmoji,
         count: item.count,
         percentage: Math.round((item.count / totalForGeo) * 100),
       }))
       .sort((a, b) => b.count - a.count)
-      .slice(0, 8);
+      .slice(0, 10);
 
     const topCities = Array.from(cityMap.values())
       .map((item) => ({
         name: item.name,
         country: item.country,
         countryCode: item.countryCode,
+        flagEmoji: item.flagEmoji,
         count: item.count,
         percentage: Math.round((item.count / totalForGeo) * 100),
       }))
       .sort((a, b) => b.count - a.count)
-      .slice(0, 8);
+      .slice(0, 10);
+
+    const topCountries = Array.from(countryMap.values())
+      .map((item) => ({
+        name: item.name,
+        code: item.code,
+        flagEmoji: item.flagEmoji,
+        count: item.count,
+        percentage: Math.round((item.count / totalForGeo) * 100),
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
 
     return NextResponse.json({
       totalLinks,
@@ -154,6 +193,7 @@ export async function GET(_req: NextRequest) {
       clicksOverTime,
       topLocations,
       topCities,
+      topCountries,
     });
   } catch (err) {
     console.error("Error in overview analytics:", err);
