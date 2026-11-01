@@ -8,6 +8,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticRoutes = [
     "",
+    // Localized landing pages for international SEO ranking
+    "/es",
+    "/ja",
+    "/fr",
+    "/de",
+    "/pt",
+    "/ko",
+    "/it",
     "/docs",
     "/blog",
     "/faq",
@@ -34,11 +42,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${baseUrl}${route}`,
     lastModified: currentDate,
     changeFrequency:
-      route === "" || route === "/blog" || route === "/docs"
+      route === "" ||
+      route === "/blog" ||
+      route === "/docs" ||
+      ["/es", "/ja", "/fr", "/de", "/pt", "/ko", "/it"].includes(route)
         ? "daily"
         : "weekly",
     priority:
-      route === ""
+      route === "" ||
+      ["/es", "/ja", "/fr", "/de", "/pt", "/ko", "/it"].includes(route)
         ? 1.0
         : route === "/docs" || route === "/blog"
         ? 0.9

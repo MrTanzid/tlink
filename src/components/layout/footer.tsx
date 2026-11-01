@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ShieldAlert, ExternalLink, Mail } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -164,9 +165,11 @@ export function Footer() {
         {/* Bottom Sub-footer */}
         <div className="pt-8 mt-12 border-t border-border flex flex-col sm:flex-row items-center justify-between text-xs text-muted-foreground gap-4">
           <p>© {currentYear} TLink. All rights reserved. A free utility by <a href="https://ttech.bond" target="_blank" rel="noreferrer" className="text-foreground hover:underline font-medium">TTech</a>.</p>
-          <div className="flex items-center gap-4">
-            <span className="font-mono">https://tlink.bond</span>
-            <span className="text-border">•</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <LanguageSwitcher variant="footer" />
+            <span className="text-border hidden sm:inline">•</span>
+            <span className="font-mono hidden sm:inline">https://tlink.bond</span>
+            <span className="text-border hidden sm:inline">•</span>
             <a href="mailto:support@tlink.bond" className="hover:text-foreground transition-colors">
               support@tlink.bond
             </a>

@@ -18,6 +18,7 @@ import { Modal } from "@/components/ui/modal";
 import { QrGenerator } from "@/components/qr/qr-generator";
 import { useToast } from "@/components/ui/toast";
 import { validateDestinationUrl } from "@/lib/urls/validation";
+import { getTranslations, type SupportedLanguage, defaultLang } from "@/i18n/utils";
 
 interface CreatedLinkResult {
   id: string;
@@ -28,7 +29,12 @@ interface CreatedLinkResult {
   createdAt: string;
 }
 
-export function HeroShortener() {
+interface HeroShortenerProps {
+  lang?: SupportedLanguage;
+}
+
+export function HeroShortener({ lang = defaultLang }: HeroShortenerProps) {
+  const t = getTranslations(lang).hero;
   const [url, setUrl] = React.useState("");
   const [customSlug, setCustomSlug] = React.useState("");
   const [showAdvanced, setShowAdvanced] = React.useState(false);
@@ -45,13 +51,13 @@ export function HeroShortener() {
     setError(null);
 
     if (!url.trim()) {
-      setError("Please enter a valid destination link.");
+      setError(t.errorDest || "Please enter a valid destination link.");
       return;
     }
 
     const clientVal = validateDestinationUrl(url);
     if (!clientVal.isValid) {
-      setError(clientVal.error || "Enter a valid HTTP or HTTPS web address.");
+      setError(clientVal.error || t.errorInvalid || "Enter a valid HTTP or HTTPS web address.");
       return;
     }
 
@@ -88,9 +94,9 @@ export function HeroShortener() {
         createdAt: data.createdAt,
       });
 
-      toast("Short link created successfully.", "success");
+      toast(t.linkReady || "Short link created successfully.", "success");
     } catch {
-      setError("Network connection issue. Please check your network and retry.");
+      setError(t.errorNetwork || "Network connection issue. Please check your network and retry.");
     } finally {
       setLoading(false);
     }
@@ -101,7 +107,7 @@ export function HeroShortener() {
     try {
       await navigator.clipboard.writeText(result.shortUrl);
       setCopied(true);
-      toast("Link copied to clipboard.", "success");
+      toast(t.copied || "Link copied to clipboard.", "success");
       setTimeout(() => setCopied(false), 2200);
     } catch {
       toast("Could not copy automatically. Please copy manually.", "error");
@@ -123,7 +129,7 @@ export function HeroShortener() {
             <input
               type="url"
               inputMode="url"
-              placeholder="Paste any long link (e.g. https://yourwebsite.com/article)..."
+              placeholder={t.inputPlaceholder}
               value={url}
               onChange={(e) => {
                 setUrl(e.target.value);
@@ -142,7 +148,7 @@ export function HeroShortener() {
             isLoading={loading}
             className="h-12 px-6 shrink-0 font-semibold gap-2 rounded-xl text-xs active:scale-[0.98] transition-all bg-palette-lime text-black hover:brightness-105"
           >
-            <span>Shorten Link</span>
+            <span>{loading ? t.shortening : t.shortenButton}</span>
             <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
@@ -155,29 +161,29 @@ export function HeroShortener() {
             className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 transition-colors focus:outline-none"
           >
             <SlidersHorizontal className="w-3 h-3" />
-            <span>{showAdvanced ? "Hide custom alias" : "Add custom alias (optional)"}</span>
+            <span>{showAdvanced ? t.hideCustomAlias : t.customAlias}</span>
           </button>
-          <span className="text-muted-foreground text-[11px] font-mono">Free permanent link</span>
+          <span className="text-muted-foreground text-[11px] font-mono">{t.freePermanentBadge}</span>
         </div>
 
         {showAdvanced && (
           <div className="pt-2 space-y-2 border-t border-border/60">
             <label className="block text-xs font-semibold text-foreground">
-              Custom Alias
+              {t.customAlias.split("(")[0].trim()}
             </label>
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground font-mono bg-surface-2 px-3 py-2 rounded-lg border border-border shrink-0">
                 tlink.bond/
               </span>
               <Input
-                placeholder="my-custom-name"
+                placeholder={t.aliasPlaceholder}
                 value={customSlug}
                 onChange={(e) => setCustomSlug(e.target.value)}
                 className="font-mono text-xs h-10 min-w-0 flex-1"
               />
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Make your link memorable with a short name like tlink.bond/launch.
+              {t.aliasDescription}
             </p>
           </div>
         )}
@@ -197,10 +203,10 @@ export function HeroShortener() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-bold text-palette-lime">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Link Ready to Share</span>
+              <span>{t.linkReady}</span>
             </div>
             <span className="text-[11px] text-muted-foreground font-mono">
-              Redirecting at edge
+              {t.redirectingAtEdge}
             </span>
           </div>
 
@@ -215,7 +221,7 @@ export function HeroShortener() {
                 {result.shortUrl}
               </a>
               <p className="text-xs text-muted-foreground truncate max-w-md mt-0.5 font-mono text-[11px]">
-                Target: {result.destinationUrl}
+                {t.targetLabel}: {result.destinationUrl}
               </p>
             </div>
 
@@ -231,18 +237,18 @@ export function HeroShortener() {
                 ) : (
                   <Copy className="h-3.5 w-3.5" />
                 )}
-                <span>{copied ? "Copied" : "Copy"}</span>
+                <span>{copied ? t.copied : t.copy}</span>
               </Button>
 
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setQrModalOpen(true)}
-                title="Download QR code"
+                title={t.qrCode}
                 className="gap-1.5 rounded-lg text-xs font-medium"
               >
                 <QrCode className="h-3.5 w-3.5" />
-                <span>QR Code</span>
+                <span>{t.qrCode}</span>
               </Button>
 
               <a
@@ -263,8 +269,8 @@ export function HeroShortener() {
       <Modal
         isOpen={qrModalOpen}
         onClose={() => setQrModalOpen(false)}
-        title="Vector QR Code for Short Link"
-        description="Scan with any smartphone or export in lossless vector SVG and high-resolution PNG."
+        title={t.qrModalTitle}
+        description={t.qrModalDesc}
         className="max-w-2xl"
       >
         {result?.shortUrl && <QrGenerator initialUrl={result.shortUrl} />}
