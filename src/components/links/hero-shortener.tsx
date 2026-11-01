@@ -136,7 +136,7 @@ export function HeroShortener({ lang = defaultLang }: HeroShortenerProps) {
                 if (error) setError(null);
               }}
               disabled={loading}
-              className="w-full h-12 pl-10 pr-4 rounded-xl border border-border bg-surface-2/60 hover:bg-surface-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-palette-lime/40 focus:border-palette-lime/60 transition-all font-mono text-xs sm:text-sm"
+              className="w-full h-12 pl-10 pr-4 rounded-xl border border-border bg-surface-2/60 hover:bg-surface-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-palette-lime/40 focus:border-palette-lime/60 transition-all font-mono text-xs sm:text-sm"
               aria-label="Destination URL"
               required
             />
