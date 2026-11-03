@@ -6,6 +6,13 @@ export default function robots(): MetadataRoute.Robots {
 
   const standardAllow = [
     "/",
+    "/es",
+    "/ja",
+    "/fr",
+    "/de",
+    "/pt",
+    "/ko",
+    "/it",
     "/docs",
     "/blog",
     "/blog/*",
