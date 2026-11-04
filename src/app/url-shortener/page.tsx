@@ -256,9 +256,9 @@ export default function UrlShortenerPage() {
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
-            <Link href="/dashboard" rel="nofollow">
+            <Link href="/login">
               <Button variant="outline" size="lg" className="w-full sm:w-auto rounded-xl text-xs font-medium">
-                <span>Go to Dashboard</span>
+                <span>Sign In</span>
               </Button>
             </Link>
           </div>
