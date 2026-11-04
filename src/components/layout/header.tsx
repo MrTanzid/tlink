@@ -148,7 +148,7 @@ export function Header() {
             {user ? (
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 {isAdmin && (
-                  <Link href="/admin" className="hidden sm:inline-flex">
+                  <Link href="/admin" rel="nofollow" className="hidden sm:inline-flex">
                     <Button
                       variant="outline"
                       size="sm"
@@ -160,7 +160,7 @@ export function Header() {
                   </Link>
                 )}
 
-                <Link href="/dashboard" className="hidden min-[400px]:inline-flex">
+                <Link href="/dashboard" rel="nofollow" className="hidden min-[400px]:inline-flex">
                   <Button size="sm" className="h-9 px-3.5 rounded-xl font-semibold text-xs gap-1.5 shadow-xs">
                     <LayoutDashboard className="h-3.5 w-3.5" />
                     <span>{t.nav.dashboard}</span>
@@ -255,14 +255,14 @@ export function Header() {
 
             {user ? (
               <>
-                <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
+                <Link href="/dashboard" rel="nofollow" onClick={() => setMobileMenuOpen(false)}>
                   <Button className="w-full gap-2 min-h-[44px] text-sm font-semibold rounded-xl">
                     <LayoutDashboard className="h-4 w-4" />
                     <span>{t.nav.dashboard}</span>
                   </Button>
                 </Link>
                 {isAdmin && (
-                  <Link href="/admin" onClick={() => setMobileMenuOpen(false)}>
+                  <Link href="/admin" rel="nofollow" onClick={() => setMobileMenuOpen(false)}>
                     <Button
                       variant="outline"
                       className="w-full gap-2 min-h-[44px] text-sm text-amber-500 border-amber-500/30 rounded-xl"

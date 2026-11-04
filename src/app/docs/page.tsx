@@ -91,7 +91,7 @@ export default function DocsPage() {
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Ready to automate? Generate SHA-256 protected API tokens in your dashboard.
                 </p>
-                <Link href="/dashboard/settings">
+                <Link href="/dashboard/settings" rel="nofollow">
                   <Button variant="outline" size="sm" className="w-full text-xs font-medium rounded-lg mt-1">
                     Get API Keys
                   </Button>
@@ -217,7 +217,7 @@ export default function DocsPage() {
                 Developer REST API Reference
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                All API requests require a Bearer token in the Authorization header. Generate your token in <Link href="/dashboard/settings" className="text-foreground hover:underline font-semibold">Dashboard Settings</Link>.
+                All API requests require a Bearer token in the Authorization header. Generate your token in <Link href="/dashboard/settings" rel="nofollow" className="text-foreground hover:underline font-semibold">Dashboard Settings</Link>.
               </p>
 
               {/* Endpoint: Create Link */}

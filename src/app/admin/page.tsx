@@ -390,7 +390,7 @@ export default function AdminPage() {
               This administrative portal requires verified Platform Administrator privileges. Your signed-in account is not permitted.
             </p>
             <div className="pt-2">
-              <Link href="/dashboard">
+              <Link href="/dashboard" rel="nofollow">
                 <Button variant="outline" size="sm">
                   Return to Dashboard
                 </Button>
@@ -436,7 +436,7 @@ export default function AdminPage() {
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
               <span>Refresh Telemetry</span>
             </Button>
-            <Link href="/dashboard">
+            <Link href="/dashboard" rel="nofollow">
               <Button variant="outline" size="sm" className="gap-1.5 text-xs h-8">
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>User Dashboard</span>

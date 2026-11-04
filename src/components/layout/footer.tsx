@@ -66,12 +66,12 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard/bio" className="hover:text-foreground transition-colors">
+                <Link href="/features" className="hover:text-foreground transition-colors">
                   Link in Bio Pages
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard" className="hover:text-foreground transition-colors">
+                <Link href="/features" className="hover:text-foreground transition-colors">
                   Click Analytics
                 </Link>
               </li>
