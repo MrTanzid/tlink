@@ -88,6 +88,15 @@ export const metadata: Metadata = {
     siteName: "TLink",
     locale: "en_US",
     type: "website",
+    images: [
+      {
+        url: `${baseUrl}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: "TLink - Modern URL Shortener & QR Studio",
+        type: "image/png",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -95,6 +104,7 @@ export const metadata: Metadata = {
     description:
       "Simple, fast, and privacy-first URL shortener with free vector QR codes and real-time click stats. By TTech.",
     creator: "@tlinkbond",
+    images: [`${baseUrl}/opengraph-image`],
   },
   robots: {
     index: true,

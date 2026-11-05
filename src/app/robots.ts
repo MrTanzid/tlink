@@ -96,6 +96,37 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "AdsBot-Google",
         allow: "/",
       },
+      // AI Search Engines & Conversational Answer Bots (GEO Optimization)
+      {
+        userAgent: "GPTBot",
+        allow: standardAllow,
+        disallow: standardDisallow,
+      },
+      {
+        userAgent: "ChatGPT-User",
+        allow: standardAllow,
+        disallow: standardDisallow,
+      },
+      {
+        userAgent: "PerplexityBot",
+        allow: standardAllow,
+        disallow: standardDisallow,
+      },
+      {
+        userAgent: "ClaudeBot",
+        allow: standardAllow,
+        disallow: standardDisallow,
+      },
+      {
+        userAgent: "Google-Extended",
+        allow: standardAllow,
+        disallow: standardDisallow,
+      },
+      {
+        userAgent: "Applebot-Extended",
+        allow: standardAllow,
+        disallow: standardDisallow,
+      },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
   };

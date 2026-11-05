@@ -12,35 +12,61 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
         "@type": "Organization",
         "@id": `${url}/#organization`,
         name: "TLink",
+        alternateName: [
+          "TLink URL Shortener",
+          "TLink Link Management",
+          "TLink Vector QR Studio",
+          "TLink by TTech",
+        ],
         url: url,
         logo: {
           "@type": "ImageObject",
           url: `${url}/logo.png`,
           width: 512,
           height: 512,
-          caption: "TLink Logo",
+          caption: "TLink Official Logo",
         },
         image: `${url}/logo.png`,
-        sameAs: ["https://ttech.bond"],
+        sameAs: [
+          "https://ttech.bond",
+          "https://github.com/MrTanzid/tlink",
+        ],
         email: "support@tlink.bond",
+        contactPoint: {
+          "@type": "ContactPoint",
+          email: "support@tlink.bond",
+          contactType: "customer support",
+          availableLanguage: [
+            "English",
+            "Spanish",
+            "Japanese",
+            "French",
+            "German",
+            "Portuguese",
+            "Korean",
+            "Italian",
+          ],
+        },
         parentOrganization: {
           "@type": "Organization",
           name: "TTech",
           url: "https://ttech.bond",
         },
         description:
-          "TLink is a fast, simple, and privacy-first URL shortening and link management platform with free vector QR codes, link-in-bio pages, and real-time click analytics. By TTech.",
+          "TLink is a fast, privacy-first URL shortening and link intelligence platform providing permanent short links, vector SVG QR codes, mobile bio pages, and real-time click analytics with zero tracking cookies. Developed by TTech.",
       },
       {
         "@type": "WebSite",
         "@id": `${url}/#website`,
         url: url,
         name: "TLink",
+        alternateName: "TLink Free URL Shortener",
         description:
-          "Simple, fast, and free URL shortener, custom QR codes, and link-in-bio builder.",
+          "Free URL shortener, custom QR code generator, and link-in-bio builder with sub-100ms edge redirects.",
         publisher: {
           "@id": `${url}/#organization`,
         },
+        inLanguage: ["en", "es", "ja", "fr", "de", "pt", "ko", "it"],
         potentialAction: [
           {
             "@type": "SearchAction",
@@ -55,10 +81,10 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
       {
         "@type": "WebApplication",
         "@id": `${url}/#webapp`,
-        name: "TLink Platform",
+        name: "TLink URL Shortener & Link Studio",
         url: url,
-        applicationCategory: "BusinessApplication",
-        applicationSubCategory: "URL Shortener & QR Code Studio",
+        applicationCategory: "UtilitiesApplication, BusinessApplication",
+        applicationSubCategory: "URL Shortener & Vector QR Code Studio",
         operatingSystem: "All modern web browsers, iOS, Android, macOS, Windows, Linux",
         browserRequirements: "Requires JavaScript. Requires HTML5.",
         offers: {
@@ -66,18 +92,19 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
           price: "0",
           priceCurrency: "USD",
           availability: "https://schema.org/InStock",
+          description: "100% Free Forever with unlimited links, analytics, and vector QR downloads.",
         },
         featureList: [
-          "Instant 302 Edge Redirection Engine",
-          "Detect Visitor Country and City Analytics",
-          "AI-Powered Smart Slug Generator",
+          "Sub-100ms Anycast Edge Redirection Engine",
+          "Detect Visitor Country and City Analytics Without Cookies",
           "Lossless Vector SVG & High-DPI PNG QR Code Studio",
+          "Permanent Links That Never Expire",
+          "Custom Branded Slugs and Aliases",
           "Bulk CSV Batch Link Shortener (up to 50 links per batch)",
           "Google Analytics 4 (GA4) UTM Campaign URL Builder",
-          "50/50 A/B Traffic Splitting Without Paid Subscriptions",
-          "Autopilot Broken Link Health Monitor and Version History Snapshots",
-          "Custom Link in Bio Mobile Profile Creator",
-          "Zero-Cookie GDPR Compliant Stateless Telemetry",
+          "Mobile-Optimized Link in Bio Profile Builder",
+          "Zero-Cookie GDPR and CCPA Compliant Stateless Telemetry",
+          "Multi-Language Support Across 8 Languages",
         ],
         aggregateRating: {
           "@type": "AggregateRating",
@@ -139,53 +166,15 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
         ],
       },
       {
-        "@type": "HowTo",
-        "@id": `${url}/#howto`,
-        name: "How to Shorten a URL and Track Clicks with TLink",
-        description: "Step-by-step guide to shortening a link, generating a vector QR code, and monitoring clicks by country and city.",
-        totalTime: "PT1M",
-        step: [
-          {
-            "@type": "HowToStep",
-            position: 1,
-            name: "Paste your destination URL",
-            text: "Enter your long web address into the TLink URL input box. Any valid HTTP or HTTPS address is accepted.",
-            url: `${url}/url-shortener`,
-          },
-          {
-            "@type": "HowToStep",
-            position: 2,
-            name: "Customize your alias or QR code",
-            text: "Optionally assign a custom memorable slug (e.g. tlink.bond/launch) or customize your vector QR code foreground and background colors.",
-            url: `${url}/qr-code-generator`,
-          },
-          {
-            "@type": "HowToStep",
-            position: 3,
-            name: "Share your short link and monitor clicks",
-            text: "Copy your instant short URL or download the print-ready vector SVG QR code. Watch real-time click counts, visitor countries, and cities update live in your dashboard.",
-            url: `${url}/dashboard`,
-          },
-        ],
-      },
-      {
         "@type": "FAQPage",
         "@id": `${url}/#faq`,
         mainEntity: [
           {
             "@type": "Question",
-            name: "How do I detect visitor country and city from my link clicks?",
+            name: "What is the best free URL shortener with analytics and QR codes?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "TLink automatically detects visitor country and city using stateless CDN edge headers upon every click. You can view geographic distribution maps in real time or configure dynamic geo-targeting rules to send visitors to localized landing pages.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "Is TLink an AI-powered URL shortener?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Yes. TLink provides smart link automation including automated semantic slug generation, intelligent device and OS dynamic routing (iOS vs Android), and Link Autopilot outage healing to prevent broken redirects.",
+              text: "TLink is a completely free URL shortener and link management platform providing unlimited links, real-time city and country visitor analytics, lossless vector SVG QR codes, and bio landing pages with zero tracking cookies and no monthly fees.",
             },
           },
           {
@@ -193,47 +182,47 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
             name: "How does TLink compare to Bitly and TinyURL?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Unlike Bitly, which restricts free users to 10 links per month and paywalls city analytics, TLink provides unlimited short links, real-time city-level tracking, lossless vector SVG QR codes, and zero tracking cookies completely free forever.",
+              text: "Unlike Bitly, which restricts free accounts to 10 links per month and paywalls geographic city analytics, TLink provides unlimited short links, real-time city-level tracking, lossless vector SVG QR codes, and permanent links without credit card requirements or subscription fees.",
             },
           },
           {
             "@type": "Question",
-            name: "Can I shorten URLs without registering an account?",
+            name: "Do shortened links on TLink ever expire?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Yes. TLink allows you to shorten valid web links immediately with instant QR code generation without mandatory account registration.",
+              text: "No. Short links created on TLink are permanent by default and will never expire unless you choose to delete them in your account.",
             },
           },
           {
             "@type": "Question",
-            name: "Is TLink completely free?",
+            name: "How do I create a custom short link on TLink?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Yes. TLink is 100% free with no hidden paywalls, no monthly subscription fees, and no credit card required. It is built as part of the free TTech utility suite (ttech.bond).",
+              text: "Paste your destination URL into the shortener box at https://tlink.bond, click 'Add custom alias', enter your preferred name (e.g. tlink.bond/launch), and click 'Shorten Link'. Your custom link and vector QR code are generated in under one second.",
             },
           },
           {
             "@type": "Question",
-            name: "Do my shortened links expire?",
+            name: "Can I download vector SVG QR codes for commercial print?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "No. Shortened links on TLink do not expire by default. They remain active permanently unless you choose to delete them in your account.",
+              text: "Yes. Every short link on TLink automatically generates lossless vector SVG and high-resolution PNG QR codes with Reed-Solomon error correction suitable for billboards, product packaging, menus, and business cards without watermarks.",
             },
           },
           {
             "@type": "Question",
-            name: "How does TLink protect visitor privacy?",
+            name: "Does TLink place tracking cookies on visitors?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "TLink uses zero persistent tracking cookies and zero invasive browser fingerprinting. Telemetry is collected in aggregated, anonymized form from standard HTTP headers, making all links fully GDPR and CCPA compliant.",
+              text: "No. TLink operates with zero persistent tracking cookies and zero browser fingerprinting. Geographic and device metrics are aggregated from stateless HTTP headers, ensuring 100% compliance with EU GDPR and California CCPA regulations without annoying cookie consent popups.",
             },
           },
           {
             "@type": "Question",
-            name: "Can I generate free vector SVG QR codes?",
+            name: "Does TLink support multiple languages for international SEO?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Yes. Every shortened link can be converted into a vector SVG or high-resolution PNG QR code ready for download, printing, flyers, and merchandise without watermarks.",
+              text: "Yes. TLink provides native language support and full localized interfaces for English, Español (Spanish), 日本語 (Japanese), Français (French), Deutsch (German), Português (Portuguese), 한국어 (Korean), and Italiano (Italian).",
             },
           },
         ],
@@ -248,4 +237,3 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
     />
   );
 }
-
