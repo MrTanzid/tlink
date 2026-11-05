@@ -36,8 +36,6 @@ export const BLOG_POSTS: BlogPost[] = [
       "Privacy Friendly",
     ],
     content: `
-![Urban night city skyline showing illuminated traffic flow](https://images.unsplash.com/photo-1477959858617-67f30bc75b82?q=80&w=1200&auto=format&fit=crop)
-
 **TL;DR:** Country-level click tracking leaves marketers guessing, which causes wasted ad spend and poorly timed campaigns. City-level link analytics reveal the exact metropolitan areas driving your traffic. This data helps you focus paid budgets on high-performing markets, schedule posts during local peak hours, and verify regional influencer reach. By using privacy-first, cookie-free short links, you can optimize your marketing spend, increase conversions, and discover untapped local demand without breaking your budget.
 
 ---
@@ -103,8 +101,6 @@ By pairing tracked short links with a [GA4 UTM campaign builder](https://tlink.b
 Metropolitan click data improves campaign timing by showing you the exact local time zones where your audience is actively clicking your content. This allows you to schedule email blasts, social drops, and paid ad boosts to match peak attention windows in your primary target cities.
 
 Timing is one of the most overlooked variables in digital marketing. When you blast an email or publish a social post at a single global hour, you accidentally deliver it while large segments of your audience are asleep or commuting.
-
-![Marketing analytics dashboard displaying performance charts on screen](https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1200&auto=format&fit=crop)
 
 ### Way 3: Synchronizing Broadcasts with Local Work Schedules
 
