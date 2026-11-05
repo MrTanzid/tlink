@@ -7,18 +7,19 @@ import { BLOG_POSTS, BlogPost } from "@/lib/blog/posts";
 import {
   ArrowLeft,
   Clock,
-  User,
-  Share2,
-  Tag,
   ShieldCheck,
-  CheckCircle2,
   ArrowRight,
   ExternalLink,
   Sparkles,
-  Bookmark,
   ChevronRight,
+  BookOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ReadingProgressBar } from "@/components/blog/reading-progress";
+import { InteractiveTable } from "@/components/blog/interactive-table";
+import { ShareButtons } from "@/components/blog/share-buttons";
+import { TableOfContents } from "@/components/blog/table-of-contents";
+import { calculateReadingTime } from "@/lib/blog/reading-time";
 
 interface BlogPostPageProps {
   params: {
@@ -157,6 +158,7 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
   if (!post) notFound();
 
   const relatedPosts = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 2);
+  const readingStats = calculateReadingTime(post.content);
 
   // Extract H2 headings for Table of Contents
   const tocHeadings = post.content
@@ -239,43 +241,28 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
         const bodyRows = tableRows
           .slice(1)
           .filter((r) => !r.every((c) => /^[:\s-]+$/.test(c)));
+
+        const rawHeaders = headerRow.map((c) =>
+          c.trim().replace(/\*\*(.*?)\*\*/g, "$1")
+        );
+        const headerNodes = headerRow.map((c, cIdx) =>
+          parseInlineMarkdown(c.trim(), `th-${keyIdx}-${cIdx}`)
+        );
+
+        const processedRows = bodyRows.map((r, rIdx) => ({
+          raw: r.map((c) => c.trim().replace(/\*\*(.*?)\*\*/g, "$1")),
+          nodes: r.map((c, cIdx) =>
+            parseInlineMarkdown(c.trim(), `td-${keyIdx}-${rIdx}-${cIdx}`)
+          ),
+        }));
+
         elements.push(
-          <div
-            key={`table-wrapper-${keyIdx}`}
-            className="my-8 overflow-x-auto rounded-xl border border-border bg-card/60 shadow-sm"
-          >
-            <table className="w-full text-left text-sm border-collapse min-w-[500px]">
-              <thead className="bg-muted/40 border-b border-border">
-                <tr>
-                  {headerRow.map((col, cIdx) => (
-                    <th
-                      key={`th-${cIdx}`}
-                      className="p-3.5 sm:p-4 font-semibold text-foreground text-xs sm:text-sm tracking-tight"
-                    >
-                      {parseInlineMarkdown(col.trim(), `th-${keyIdx}-${cIdx}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
-                {bodyRows.map((row, rIdx) => (
-                  <tr
-                    key={`tr-${rIdx}`}
-                    className="hover:bg-muted/15 transition-colors"
-                  >
-                    {row.map((cell, cIdx) => (
-                      <td
-                        key={`td-${cIdx}`}
-                        className="p-3.5 sm:p-4 text-foreground/85 text-xs sm:text-sm"
-                      >
-                        {parseInlineMarkdown(cell.trim(), `td-${keyIdx}-${rIdx}-${cIdx}`)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <InteractiveTable
+            key={`interactive-table-${keyIdx}`}
+            headers={headerNodes}
+            rawHeaders={rawHeaders}
+            rows={processedRows}
+          />
         );
         tableRows = [];
       }
@@ -511,11 +498,21 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
+
+      {/* Reading Progress Bar (Feature 2) */}
+      <ReadingProgressBar />
+
       <Header />
+
+      {/* Floating Desktop Share Sidebar (Feature 4) */}
+      <ShareButtons title={post.title} slug={post.slug} variant="floating" />
+
+      {/* Desktop Sticky Table of Contents Sidebar (Feature 6) */}
+      <TableOfContents headings={tocHeadings} estimatedMinutes={readingStats.minutes} />
 
       <main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16 w-full space-y-10">
         {/* Back navigation */}
-        <div>
+        <div className="flex items-center justify-between">
           <Link
             href="/blog"
             className="inline-flex items-center gap-2 text-xs font-mono text-muted-foreground hover:text-foreground transition-colors group"
@@ -523,6 +520,11 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
             <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
             <span>Back to Engineering & Growth Blog</span>
           </Link>
+
+          <span className="text-[11px] font-mono text-muted-foreground hidden sm:inline-flex items-center gap-1.5">
+            <BookOpen className="w-3.5 h-3.5 text-palette-lime" />
+            <span>{readingStats.words.toLocaleString()} words</span>
+          </span>
         </div>
 
         {/* Article Header */}
@@ -531,9 +533,9 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
             <span className="text-[11px] font-mono uppercase font-semibold text-palette-lime bg-palette-lime/10 border border-palette-lime/25 px-2.5 py-0.5 rounded-full">
               {post.category}
             </span>
-            <span className="text-xs font-mono text-muted-foreground flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" />
-              {post.readTime}
+            <span className="text-xs font-mono text-foreground/90 flex items-center gap-1 font-medium">
+              <Clock className="w-3.5 h-3.5 text-palette-lime" />
+              {readingStats.text}
             </span>
             <span className="text-border">•</span>
             <time className="text-xs font-mono text-muted-foreground">{post.publishedAt}</time>
@@ -547,7 +549,7 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
             {post.excerpt}
           </p>
 
-          <div className="pt-3 flex items-center justify-between gap-4 border-t border-border/40">
+          <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-border/40">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-palette-lime/10 text-palette-lime font-mono font-bold flex items-center justify-center border border-palette-lime/30 text-sm">
                 {post.author.name.charAt(0)}
@@ -558,59 +560,41 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
-              <ShieldCheck className="w-4 h-4 text-palette-lime" />
-              <span className="hidden sm:inline">Zero Tracking Cookies</span>
+            <div className="flex items-center gap-4">
+              {/* Share Header Buttons */}
+              <ShareButtons title={post.title} slug={post.slug} variant="horizontal" />
+
+              <div className="hidden md:flex items-center gap-2 text-xs font-mono text-muted-foreground pl-3 border-l border-border/60">
+                <ShieldCheck className="w-4 h-4 text-palette-lime" />
+                <span>Zero Cookies</span>
+              </div>
             </div>
           </div>
         </header>
-
-        {/* Table of Contents for deep navigation */}
-        {tocHeadings.length >= 3 && (
-          <nav
-            aria-label="Table of contents"
-            className="my-6 p-5 sm:p-6 rounded-2xl border border-border/70 bg-card/40 backdrop-blur-sm"
-          >
-            <div className="flex items-center gap-2 mb-3.5 text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground">
-              <Bookmark className="w-3.5 h-3.5 text-palette-lime" />
-              <span>In this guide</span>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm">
-              {tocHeadings.map((h, i) => (
-                <li key={h.id}>
-                  <a
-                    href={`#${h.id}`}
-                    className="text-muted-foreground hover:text-palette-lime transition-colors flex items-start gap-2.5 py-0.5 group"
-                  >
-                    <span className="font-mono text-[11px] text-palette-lime/70 mt-0.5">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="group-hover:underline underline-offset-4 leading-relaxed">
-                      {h.text}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
 
         {/* Article Body */}
         <article className="space-y-2">
           {renderContent(post.content)}
         </article>
 
-        {/* Tags */}
-        <div className="pt-8 border-t border-border/60 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-mono text-muted-foreground mr-1">Related Topics:</span>
-          {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="text-[11px] font-mono px-2.5 py-1 rounded-md bg-surface-2 text-muted-foreground border border-border"
-            >
-              #{tag}
-            </span>
-          ))}
+        {/* Article Footer Share & Tags */}
+        <div className="pt-8 border-t border-border/60 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-mono text-muted-foreground mr-1">Tags:</span>
+              {post.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="text-[11px] font-mono px-2.5 py-1 rounded-md bg-surface-2 text-muted-foreground border border-border"
+                >
+                  #{tag}
+                </span>
+              ))}
+            </div>
+
+            {/* Bottom Share Buttons */}
+            <ShareButtons title={post.title} slug={post.slug} variant="horizontal" />
+          </div>
         </div>
 
         {/* Bottom CTA Box */}

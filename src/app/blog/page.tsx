@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { BLOG_POSTS, BlogPost } from "@/lib/blog/posts";
+import { calculateReadingTime } from "@/lib/blog/reading-time";
 import {
   Newspaper,
   Clock,
@@ -98,8 +99,8 @@ export default function BlogIndexPage() {
               </span>
               <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground">
                 <span className="flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  {featuredPost.readTime}
+                  <Clock className="w-3.5 h-3.5 text-palette-lime" />
+                  {calculateReadingTime(featuredPost.content).text}
                 </span>
                 <span>•</span>
                 <time>{featuredPost.publishedAt}</time>
@@ -161,8 +162,8 @@ export default function BlogIndexPage() {
                     {post.category}
                   </span>
                   <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {post.readTime}
+                    <Clock className="w-3 h-3 text-palette-lime" />
+                    {calculateReadingTime(post.content).text}
                   </span>
                 </div>
 

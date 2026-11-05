@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ToastProvider } from "@/components/ui/toast";
+import { ScrollToTopButton } from "@/components/ui/scroll-to-top";
 import { JsonLd } from "@/components/seo/json-ld";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
@@ -148,7 +149,10 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            {children}
+            <ScrollToTopButton />
+          </ToastProvider>
         </ThemeProvider>
         {/* Google AdSense */}
         <Script
