@@ -19,6 +19,7 @@ import {
   Check,
   X as XIcon,
   Globe2,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -215,12 +216,12 @@ export default function HomePage() {
       <Header />
 
       <main className="flex-1 space-y-20 sm:space-y-28 pb-20">
-        {/* HERO SECTION WITH MINIMAL FAINT GRID LINE PATTERNS & PURE BLACK #000000 CANVAS */}
-        <section className="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-white/10 bg-black">
+        {/* HERO SECTION - FULL SCREEN VIEWPORT (HEADER 4rem + HERO 100dvh - 4rem = 100dvh) */}
+        <section className="relative overflow-hidden min-h-[calc(100vh-4rem)] min-h-[calc(100dvh-4rem)] flex flex-col justify-center items-center py-8 sm:py-12 md:py-16 border-b border-white/10 bg-black">
           {/* FAINT ORTHOGONAL GRID LINE PATTERN */}
           <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
             {/* Ambient Soft Lime Radial Spotlight Glow */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-palette-lime/8 via-transparent to-transparent blur-3xl opacity-50 pointer-events-none" />
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-palette-lime/10 via-transparent to-transparent blur-3xl opacity-60 pointer-events-none" />
 
             {/* Precision Faint 44px Grid Lines with Soft Radial Mask */}
             <div
@@ -233,9 +234,9 @@ export default function HomePage() {
             />
           </div>
 
-          <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-7">
+          <div className="relative w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6 sm:space-y-8 my-auto">
             {/* Value proposition badges */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-surface-1/60 backdrop-blur-md text-xs font-medium text-foreground">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-surface-1/60 backdrop-blur-md text-xs font-medium text-foreground shadow-xs">
               <span className="flex h-2 w-2 rounded-full bg-palette-lime animate-pulse" />
               <span>Free Forever</span>
               <span className="text-white/20">•</span>
@@ -243,40 +244,46 @@ export default function HomePage() {
             </div>
 
             {/* Primary headline */}
-            <div className="space-y-4 max-w-3xl mx-auto">
-              <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white leading-[1.1]">
+            <div className="space-y-3 sm:space-y-4 max-w-3xl mx-auto">
+              <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.1] text-balance">
                 Shorten, Share, and Track{" "}
                 <span className="text-palette-lime">Without Limits</span>
               </h1>
-              <p className="text-base sm:text-lg text-white/70 max-w-2xl mx-auto leading-relaxed">
+              <p className="text-sm sm:text-base md:text-lg text-white/70 max-w-2xl mx-auto leading-relaxed text-pretty">
                 Create clean branded links, download vector SVG QR codes, and measure real-time city-level clicks. No credit card required.
               </p>
             </div>
 
             {/* In-place interactive shortener */}
-            <div className="pt-2">
+            <div className="pt-1 sm:pt-2">
               <HeroShortener />
             </div>
 
             {/* Micro value props under hero shortener */}
-            <div className="pt-4 flex flex-wrap items-center justify-center gap-y-2 gap-x-6 text-xs text-white/60 font-medium">
+            <div className="pt-2 sm:pt-3 flex flex-wrap items-center justify-center gap-y-2 gap-x-6 text-xs text-white/60 font-medium">
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-palette-lime" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-palette-lime shrink-0" />
                 <span>No link expiration</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-palette-lime" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-palette-lime shrink-0" />
                 <span>Vector SVG QR codes</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-palette-lime" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-palette-lime shrink-0" />
                 <span>GDPR compliant (no cookies)</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-palette-lime" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-palette-lime shrink-0" />
                 <span>Fast Anycast edge routing</span>
               </div>
             </div>
+          </div>
+
+          {/* Subtle scroll indicator */}
+          <div className="relative pt-4 pb-1 hidden sm:flex flex-col items-center gap-1 text-white/40 select-none pointer-events-none" aria-hidden="true">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-white/40">Explore Features</span>
+            <ChevronDown className="h-3.5 w-3.5 text-white/40 animate-bounce" />
           </div>
         </section>
 
