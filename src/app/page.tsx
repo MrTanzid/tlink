@@ -167,7 +167,7 @@ export default function HomePage() {
 
       <main className="flex-1 space-y-24 sm:space-y-32 pb-24">
         {/* HERO SECTION - FULL SCREEN VIEWPORT (HEADER 4rem + HERO 100dvh - 4rem = 100dvh) */}
-        <section className="relative overflow-hidden min-h-[calc(100vh-4rem)] min-h-[calc(100dvh-4rem)] flex flex-col justify-center items-center py-10 sm:py-16 md:py-20 border-b border-white/10 bg-black">
+        <section className="relative overflow-hidden min-h-[calc(100dvh-4rem)] flex flex-col justify-center items-center py-10 sm:py-16 md:py-20 border-b border-white/10 bg-black">
           {/* Subtle Orthogonal 48px Grid Lines with Soft Radial Mask */}
           <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
             {/* Ambient Soft Lime Radial Spotlight Glow */}
