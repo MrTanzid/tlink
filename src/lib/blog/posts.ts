@@ -19,7 +19,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "10-ways-city-level-link-analytics-boost-marketing-campaigns",
     title: "10 Ways City-Level Link Analytics Boost Your Marketing Campaigns",
     excerpt:
-      "Country-level click tracking leaves marketers guessing. Learn 10 proven ways city-level link analytics eliminate wasted ad spend, sharpen campaign timing, and increase conversion rates without tracking cookies.",
+      "Stop guessing where clicks come from. Learn 10 ways city-level link analytics eliminate wasted ad spend, sharpen campaign timing, and boost conversions.",
     publishedAt: "November 5, 2026",
     author: {
       name: "Maya Lin",
