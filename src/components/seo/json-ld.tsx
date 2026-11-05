@@ -210,10 +210,10 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
           },
           {
             "@type": "Question",
-            name: "Does TLink support multiple languages for international SEO?",
+            name: "Does TLink offer a developer API for automated link shortening?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Yes. TLink provides native language support and full localized interfaces for English, Español (Spanish), 日本語 (Japanese), Français (French), Deutsch (German), Português (Portuguese), 한국어 (Korean), and Italiano (Italian).",
+              text: "Yes. TLink provides a high-performance REST API secured by SHA-256 Bearer tokens. Developers can programmatically generate short links, batch process up to 50 URLs, configure custom aliases, and retrieve real-time click and geographic analytics directly from their applications and workflows.",
             },
           },
         ],
