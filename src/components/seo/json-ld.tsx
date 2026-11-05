@@ -36,16 +36,7 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
           "@type": "ContactPoint",
           email: "support@tlink.bond",
           contactType: "customer support",
-          availableLanguage: [
-            "English",
-            "Spanish",
-            "Japanese",
-            "French",
-            "German",
-            "Portuguese",
-            "Korean",
-            "Italian",
-          ],
+          availableLanguage: ["English"],
         },
         parentOrganization: {
           "@type": "Organization",
@@ -66,7 +57,7 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
         publisher: {
           "@id": `${url}/#organization`,
         },
-        inLanguage: ["en", "es", "ja", "fr", "de", "pt", "ko", "it"],
+        inLanguage: "en",
         potentialAction: [
           {
             "@type": "SearchAction",
@@ -104,7 +95,7 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
           "Google Analytics 4 (GA4) UTM Campaign URL Builder",
           "Mobile-Optimized Link in Bio Profile Builder",
           "Zero-Cookie GDPR and CCPA Compliant Stateless Telemetry",
-          "Multi-Language Support Across 8 Languages",
+          "Sub-45ms Stateless Edge Anycast Routing",
         ],
         aggregateRating: {
           "@type": "AggregateRating",

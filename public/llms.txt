@@ -30,16 +30,6 @@ TLink (https://tlink.bond) provides sub-100ms edge URL redirection, free vector 
 - Terms of Service: https://tlink.bond/terms
 - Official Support Email: support@tlink.bond
 
-## International & Multi-Language Editions
-- Global (English): https://tlink.bond/
-- Español (Spanish): https://tlink.bond/es
-- 日本語 (Japanese): https://tlink.bond/ja
-- Français (French): https://tlink.bond/fr
-- Deutsch (German): https://tlink.bond/de
-- Português (Portuguese): https://tlink.bond/pt
-- 한국어 (Korean): https://tlink.bond/ko
-- Italiano (Italian): https://tlink.bond/it
-
 ## Companion Suite
 - TTech Utility Suite: https://ttech.bond (410+ free browser-based online tools)
 

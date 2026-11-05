@@ -54,17 +54,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   alternates: {
     canonical: "/",
-    languages: {
-      "en": "/",
-      "es": "/es",
-      "ja": "/ja",
-      "fr": "/fr",
-      "de": "/de",
-      "pt": "/pt",
-      "ko": "/ko",
-      "it": "/it",
-      "x-default": "/",
-    },
   },
   icons: {
     icon: [

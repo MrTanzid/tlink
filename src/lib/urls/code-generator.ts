@@ -52,15 +52,6 @@ export const RESERVED_SLUGS = new Set([
   "webhook",
   "verify",
   "preview",
-  // Internationalization / localized language prefixes
-  "en",
-  "es",
-  "ja",
-  "fr",
-  "de",
-  "pt",
-  "ko",
-  "it",
 ]);
 
 /**

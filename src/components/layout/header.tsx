@@ -19,8 +19,6 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { createClient } from "@/lib/supabase/client";
 import { isAuthorizedSuperAdmin } from "@/lib/auth/admin-constants";
-import { LanguageSwitcher } from "@/components/layout/language-switcher";
-import { getLangFromPathname, getTranslations } from "@/i18n/utils";
 
 export function Header() {
   const pathname = usePathname();
@@ -94,14 +92,11 @@ export function Header() {
     };
   }, [supabase]);
 
-  const currentLang = getLangFromPathname(pathname);
-  const t = getTranslations(currentLang);
-
   const navLinks = [
-    { label: t.nav.docs, href: "/docs", icon: BookOpen },
-    { label: t.nav.blog, href: "/blog", icon: Newspaper },
-    { label: t.nav.faq, href: "/faq", icon: HelpCircle },
-    { label: t.nav.about, href: "/about", icon: Info },
+    { label: "Docs", href: "/docs", icon: BookOpen },
+    { label: "Blog", href: "/blog", icon: Newspaper },
+    { label: "FAQ", href: "/faq", icon: HelpCircle },
+    { label: "About", href: "/about", icon: Info },
   ];
 
   const handleLogout = async () => {
@@ -140,11 +135,8 @@ export function Header() {
             })}
           </nav>
 
-          {/* Action Controls & Theme Toggle */}
+          {/* Action Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Language Switcher */}
-            <LanguageSwitcher variant="header" />
-
             {user ? (
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 {isAdmin && (
@@ -155,7 +147,7 @@ export function Header() {
                       className="h-9 px-3 text-xs gap-1.5 text-amber-600 dark:text-amber-400 border-amber-500/30"
                     >
                       <ShieldCheck className="h-3.5 w-3.5" />
-                      <span>{t.nav.admin}</span>
+                      <span>Admin</span>
                     </Button>
                   </Link>
                 )}
@@ -163,7 +155,7 @@ export function Header() {
                 <Link href="/dashboard" rel="nofollow" className="hidden min-[400px]:inline-flex">
                   <Button size="sm" className="h-9 px-3.5 rounded-xl font-semibold text-xs gap-1.5 shadow-xs">
                     <LayoutDashboard className="h-3.5 w-3.5" />
-                    <span>{t.nav.dashboard}</span>
+                    <span>Dashboard</span>
                   </Button>
                 </Link>
 
@@ -171,7 +163,7 @@ export function Header() {
                   type="button"
                   onClick={handleLogout}
                   className="hidden min-[400px]:flex w-9 h-9 sm:w-10 sm:h-10 rounded-xl items-center justify-center text-muted-foreground hover:text-rose-500 bg-surface-2/60 border border-border/60 dark:border-white/10 hover:bg-surface-2 transition-colors active:scale-95 touch-manipulation"
-                  title={t.nav.logout}
+                  title="Log out"
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
@@ -180,13 +172,13 @@ export function Header() {
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <Link href="/login" className="hidden sm:inline-flex">
                   <Button variant="ghost" size="sm" className="h-9 px-3 text-xs font-medium">
-                    {t.nav.login}
+                    Log in
                   </Button>
                 </Link>
 
                 <Link href="/signup" className="hidden min-[420px]:inline-flex">
                   <Button size="sm" className="h-9 px-3.5 rounded-xl font-semibold text-xs gap-1.5 shadow-xs">
-                    <span>{t.nav.signup}</span>
+                    <span>Get Started</span>
                     <ArrowRight className="h-3 w-3" />
                   </Button>
                 </Link>
@@ -250,15 +242,12 @@ export function Header() {
 
           {/* Action / Auth Buttons */}
           <div className="pt-3 border-t border-border/80 dark:border-white/10 flex flex-col gap-2.5">
-            {/* Mobile Language Switcher */}
-            <LanguageSwitcher variant="mobile" className="pb-1" />
-
             {user ? (
               <>
                 <Link href="/dashboard" rel="nofollow" onClick={() => setMobileMenuOpen(false)}>
                   <Button className="w-full gap-2 min-h-[44px] text-sm font-semibold rounded-xl">
                     <LayoutDashboard className="h-4 w-4" />
-                    <span>{t.nav.dashboard}</span>
+                    <span>Dashboard</span>
                   </Button>
                 </Link>
                 {isAdmin && (
@@ -268,7 +257,7 @@ export function Header() {
                       className="w-full gap-2 min-h-[44px] text-sm text-amber-500 border-amber-500/30 rounded-xl"
                     >
                       <ShieldCheck className="h-4 w-4" />
-                      <span>{t.nav.admin}</span>
+                      <span>Admin Panel</span>
                     </Button>
                   </Link>
                 )}
@@ -278,7 +267,7 @@ export function Header() {
                   className="w-full min-h-[44px] text-sm text-rose-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl"
                 >
                   <LogOut className="h-4 w-4 mr-2" />
-                  <span>{t.nav.logout}</span>
+                  <span>Log out</span>
                 </Button>
               </>
             ) : (
@@ -288,12 +277,12 @@ export function Header() {
                     variant="outline"
                     className="w-full min-h-[44px] text-xs font-medium rounded-xl border-border/80 dark:border-white/15"
                   >
-                    <span>{t.nav.login}</span>
+                    <span>Log in</span>
                   </Button>
                 </Link>
                 <Link href="/signup" onClick={() => setMobileMenuOpen(false)}>
                   <Button className="w-full min-h-[44px] text-xs font-semibold rounded-xl bg-palette-lime text-black hover:brightness-105 shadow-xs">
-                    <span>{t.nav.signup}</span>
+                    <span>Get Started</span>
                   </Button>
                 </Link>
               </div>
