@@ -31,3 +31,4 @@ export function calculateReadingTime(content: string, wordsPerMinute: number = 2
     text: `${minutes} min read`,
   };
 }
+

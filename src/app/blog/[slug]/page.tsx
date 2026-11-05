@@ -507,10 +507,7 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
       {/* Floating Desktop Share Sidebar (Feature 4) */}
       <ShareButtons title={post.title} slug={post.slug} variant="floating" />
 
-      {/* Desktop Sticky Table of Contents Sidebar (Feature 6) */}
-      <TableOfContents headings={tocHeadings} estimatedMinutes={readingStats.minutes} />
-
-      <main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16 w-full space-y-10">
+      <main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16 w-full space-y-8 sm:space-y-10">
         {/* Back navigation */}
         <div className="flex items-center justify-between">
           <Link
@@ -541,17 +538,17 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
             <time className="text-xs font-mono text-muted-foreground">{post.publishedAt}</time>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-[42px] font-extrabold tracking-tight text-foreground leading-[1.18]">
+          <h1 className="text-2xl sm:text-4xl md:text-[42px] font-extrabold tracking-tight text-foreground leading-[1.2] sm:leading-[1.18] text-balance">
             {post.title}
           </h1>
 
-          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed font-normal pt-1">
+          <p className="text-sm sm:text-lg text-muted-foreground leading-relaxed font-normal pt-1">
             {post.excerpt}
           </p>
 
           <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-border/40">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-palette-lime/10 text-palette-lime font-mono font-bold flex items-center justify-center border border-palette-lime/30 text-sm">
+              <div className="w-10 h-10 rounded-full bg-palette-lime/10 text-palette-lime font-mono font-bold flex items-center justify-center border border-palette-lime/30 text-sm shrink-0">
                 {post.author.name.charAt(0)}
               </div>
               <div>
@@ -571,6 +568,9 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
           </div>
         </header>
+
+        {/* Table of Contents (Inline Accordion on Mobile & Sticky Sidebar on Desktop) */}
+        <TableOfContents headings={tocHeadings} estimatedMinutes={readingStats.minutes} />
 
         {/* Article Body */}
         <article className="space-y-2">
