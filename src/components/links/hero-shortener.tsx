@@ -121,8 +121,13 @@ export function HeroShortener() {
               <Link2 className="h-4 w-4" />
             </div>
             <input
+              id="hero-destination-url"
+              name="url"
               type="url"
               inputMode="url"
+              autoComplete="url"
+              spellCheck={false}
+              autoCapitalize="none"
               placeholder="Paste any long link (e.g. https://yourwebsite.com/article)..."
               value={url}
               onChange={(e) => {

@@ -71,22 +71,26 @@ function LoginForm() {
 
       <form onSubmit={handleLogin} className="space-y-4">
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1.5">
+          <label htmlFor="login-email" className="block text-xs font-medium text-foreground mb-1.5">
             Email Address
           </label>
           <Input
+            id="login-email"
+            name="email"
             type="email"
             placeholder="you@company.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
             autoFocus
+            autoComplete="username"
+            spellCheck={false}
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-xs font-medium text-foreground">
+            <label htmlFor="login-password" className="block text-xs font-medium text-foreground">
               Password
             </label>
             <Link
@@ -97,11 +101,14 @@ function LoginForm() {
             </Link>
           </div>
           <Input
+            id="login-password"
+            name="password"
             type="password"
             placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
+            autoComplete="current-password"
           />
         </div>
 

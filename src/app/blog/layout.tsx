@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Engineering Blog, Guides & Link Architecture | TLink",
   description:
-    "Explore in-depth engineering guides, benchmark comparisons, and privacy-first link tracking architectures on the official TLink Blog. A free service by TTech.",
+    "Explore in-depth engineering guides, benchmark comparisons, and privacy-first link tracking architectures on the official TLink Blog by TTech.",
   alternates: {
     canonical: "/blog",
   },

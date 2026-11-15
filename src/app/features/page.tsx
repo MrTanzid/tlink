@@ -27,7 +27,7 @@ import {
 export const metadata: Metadata = {
   title: "Platform Features & Capabilities | TLink",
   description:
-    "Explore the complete TLink toolset: sub-100ms edge redirections, 50/50 A/B traffic splitting, Autopilot link health monitoring, 1-click version history, vector SVG QR codes, and developer REST APIs. By TTech.",
+    "Explore TLink features: sub-100ms edge redirects, A/B testing, link health monitoring, version history, vector QR codes, and developer REST APIs.",
   alternates: {
     canonical: "/features",
   },

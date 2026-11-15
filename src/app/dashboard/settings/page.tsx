@@ -212,27 +212,33 @@ export default function DashboardSettingsPage() {
           <CardContent>
             <form onSubmit={handleUpdatePassword} className="space-y-4 max-w-md">
               <div>
-                <label className="block text-xs font-semibold text-foreground mb-1.5">
+                <label htmlFor="settings-new-password" className="block text-xs font-semibold text-foreground mb-1.5">
                   New Password
                 </label>
                 <Input
+                  id="settings-new-password"
+                  name="newPassword"
                   type="password"
                   placeholder="Min 6 characters"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
+                  autoComplete="new-password"
                   className="text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-foreground mb-1.5">
+                <label htmlFor="settings-confirm-password" className="block text-xs font-semibold text-foreground mb-1.5">
                   Confirm New Password
                 </label>
                 <Input
+                  id="settings-confirm-password"
+                  name="confirmPassword"
                   type="password"
                   placeholder="Repeat new password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
                   className="text-xs"
                 />
               </div>

@@ -68,16 +68,20 @@ function VerifyPasswordForm() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1.5">
+          <label htmlFor="verify-password" className="block text-xs font-medium text-foreground mb-1.5">
             Link Password
           </label>
           <Input
+            id="verify-password"
+            name="password"
             type="password"
             placeholder="Enter password..."
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoFocus
             disabled={loading}
+            required
+            autoComplete="current-password"
           />
         </div>
 

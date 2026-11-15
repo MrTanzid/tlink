@@ -216,6 +216,30 @@ export function JsonLd({ url = "https://tlink.bond" }: JsonLdProps) {
               text: "Yes. TLink provides a high-performance REST API secured by SHA-256 Bearer tokens. Developers can programmatically generate short links, batch process up to 50 URLs, configure custom aliases, and retrieve real-time click and geographic analytics directly from their applications and workflows.",
             },
           },
+          {
+            "@type": "Question",
+            name: "How does TLink track visitor city and country without cookies?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "TLink resolves visitor geolocation at the network edge from Cloudflare and Anycast CDN headers in real time. We record aggregated city and country metrics without writing cookies, storing IP addresses, or running canvas fingerprinting, providing full GDPR and CCPA compliance.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "Is TLink safe from phishing and malicious loops?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Yes. TLink incorporates proactive pre-flight SSRF and threat screening that blocks loopbacks (127.0.0.1), RFC 1918 private subnets, cloud metadata endpoints (169.254.169.254), and reported malicious domains before short links can be activated.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "Can I bulk shorten multiple URLs using CSV spreadsheets?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Yes. TLink includes a built-in Bulk URL Shortener tool that allows you to upload CSV spreadsheets or paste lists of up to 50 links per batch. Output is automatically sanitized against RFC 4180 formula injection vulnerabilities and downloadable as a clean CSV with generated short links.",
+            },
+          },
         ],
       },
     ],

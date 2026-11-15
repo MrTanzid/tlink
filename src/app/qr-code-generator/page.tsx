@@ -7,7 +7,7 @@ import { QrCode, Sparkles, ShieldCheck, Zap } from "lucide-react";
 export const metadata: Metadata = {
   title: "Free Vector SVG & High-DPI PNG QR Code Generator | TLink",
   description:
-    "Create, customize, and download lossless vector SVG and high-resolution PNG QR codes with smartphone viewfinder simulator. 100% free with zero watermarks or subscriptions.",
+    "Create, customize, and download vector SVG and high-res PNG QR codes with smartphone viewfinder simulator. Free with no watermarks or subscriptions.",
   keywords: [
     "free QR code generator",
     "vector QR code SVG",

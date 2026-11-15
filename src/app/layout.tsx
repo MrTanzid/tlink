@@ -13,6 +13,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  colorScheme: "dark",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#000000" },
     { media: "(prefers-color-scheme: dark)", color: "#000000" },
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
     template: "%s | TLink",
   },
   description:
-    "Fast, simple, and privacy-first link management. Shorten long URLs, create free custom vector QR codes, build mobile bio pages, and track real-time click insights. A free tool by TTech.",
+    "Fast, privacy-first URL shortener with free vector QR codes, bio pages, and real-time city click analytics with zero tracking cookies. By TTech.",
   keywords: [
     "TLink",
     "URL shortener",
@@ -131,8 +132,13 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" style={{ colorScheme: "dark" }} suppressHydrationWarning>
       <head>
+        <meta name="color-scheme" content="dark" />
         <JsonLd url={baseUrl} />
         <meta name="yandex-verification" content="76b3bfe36cccf0fe" />
+        {/* Resource Hints for High-Performance Critical Path */}
+        <link rel="preconnect" href="https://www.googletagmanager.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://www.google-analytics.com" />
         {/* Favicons explicitly declared for Googlebot-Favicons & Search Engines */}
         <link rel="icon" type="image/svg+xml" href="/icon.svg" />
         <link rel="icon" type="image/png" sizes="48x48" href="/icon-48x48.png" />

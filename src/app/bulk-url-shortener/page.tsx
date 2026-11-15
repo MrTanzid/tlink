@@ -7,7 +7,7 @@ import { Layers, Sparkles, FileSpreadsheet, ShieldAlert } from "lucide-react";
 export const metadata: Metadata = {
   title: "Bulk URL Shortener & CSV Batch Spreadsheet Processing | TLink",
   description:
-    "Shorten up to 50 URLs in one batch operation. Upload spreadsheets or paste catalogs with RFC 4180 formula injection defense and download canonical CSV output.",
+    "Shorten up to 50 URLs in one batch. Upload spreadsheets or paste catalogs with RFC 4180 formula injection defense and download canonical CSV output.",
   keywords: [
     "bulk URL shortener",
     "batch link shortener",

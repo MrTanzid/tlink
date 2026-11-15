@@ -767,7 +767,9 @@ export default function AdminPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter") fetchUsers();
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing && (e as any).keyCode !== 229) {
+                      fetchUsers();
+                    }
                   }}
                   className="text-xs"
                 />
@@ -929,7 +931,9 @@ export default function AdminPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter") fetchLinks();
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing && (e as any).keyCode !== 229) {
+                      fetchLinks();
+                    }
                   }}
                   className="text-xs"
                 />

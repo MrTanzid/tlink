@@ -5,6 +5,9 @@
 @layer base {
   :root,
   .dark {
+    /* Modern color-scheme declaration for browser UI elements (scrollbars, form controls) */
+    color-scheme: dark;
+
     /* Premium Luxury Obsidian Palette (Permanent Dark Theme)
        Deep Infinite Black canvas (#000000)
        Frosted Titanium Glass Surfaces (#0A0A0C, #121215)
@@ -38,6 +41,15 @@
     --palette-obsidian: #000000;
     --palette-cream: #e2e8f0;
     --palette-teal: #3b8f7b;
+
+    /* Standard Scrollbar Tokens (WCAG 1.4.11 contrast compliant) */
+    --scrollbar-thumb: rgba(255, 255, 255, 0.16);
+    --scrollbar-track: transparent;
+  }
+
+  :root {
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-width: thin;
   }
 }
 
@@ -136,29 +148,23 @@
   will-change: transform, opacity;
 }
 
-/* Custom Minimalist Scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
+/* Standard & Legacy Fallback Minimalist Scrollbars */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 9999px;
-}
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.22);
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
+  }
 }

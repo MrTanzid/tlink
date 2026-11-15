@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "Free URL Shortener & Custom Link Generator | TLink",
   description:
-    "Shorten long URLs with custom aliases, detect visitor country and city analytics, generate vector SVG QR codes, and experience instant redirects. 100% free with no monthly limits.",
+    "Shorten URLs with custom aliases, track visitor country and city analytics, generate vector SVG QR codes, and enjoy instant redirects. 100% free.",
   keywords: [
     "URL shortener",
     "free link shortener",

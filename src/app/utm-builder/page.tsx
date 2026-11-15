@@ -7,7 +7,7 @@ import { Compass, Sparkles, BarChart, ArrowUpRight } from "lucide-react";
 export const metadata: Metadata = {
   title: "Free UTM Campaign URL Builder & GA4 Analytics Tag Generator | TLink",
   description:
-    "Assemble standardized Google Analytics UTM parameters (source, medium, campaign, term, content) with live URL preview and 1-click short link creation.",
+    "Assemble Google Analytics UTM parameters (source, medium, campaign, term, content) with live URL preview and 1-click short link creation.",
   keywords: [
     "UTM builder",
     "GA4 UTM builder",

@@ -22,7 +22,7 @@ import {
 export const metadata: Metadata = {
   title: "About TLink | Simple, Privacy-First Link Management",
   description:
-    "Learn about TLink (https://tlink.bond), our mission to simplify URL management without paywalls or tracking cookies, and our relationship with the TTech tools network.",
+    "Learn about TLink, our mission to simplify URL management without paywalls or tracking cookies, and our privacy-first link infrastructure by TTech.",
   alternates: {
     canonical: "/about",
   },

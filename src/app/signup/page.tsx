@@ -105,39 +105,49 @@ export default function SignUpPage() {
           ) : (
             <form onSubmit={handleSignUp} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">
+                <label htmlFor="signup-name" className="block text-xs font-medium text-foreground mb-1.5">
                   Display Name or Organization (Optional)
                 </label>
                 <Input
+                  id="signup-name"
+                  name="name"
                   placeholder="Alex Morgan"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
+                  autoComplete="name"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">
+                <label htmlFor="signup-email" className="block text-xs font-medium text-foreground mb-1.5">
                   Email Address
                 </label>
                 <Input
+                  id="signup-email"
+                  name="email"
                   type="email"
                   placeholder="alex@company.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
+                  autoComplete="username"
+                  spellCheck={false}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">
+                <label htmlFor="signup-password" className="block text-xs font-medium text-foreground mb-1.5">
                   Password (Min 6 characters)
                 </label>
                 <Input
+                  id="signup-password"
+                  name="password"
                   type="password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  autoComplete="new-password"
                 />
               </div>
 

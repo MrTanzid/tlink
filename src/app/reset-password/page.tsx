@@ -83,16 +83,20 @@ export default function ResetPasswordPage() {
           ) : (
             <form onSubmit={handleReset} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">
+                <label htmlFor="reset-email" className="block text-xs font-medium text-foreground mb-1.5">
                   Registered Email Address
                 </label>
                 <Input
+                  id="reset-email"
+                  name="email"
                   type="email"
                   placeholder="you@company.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoFocus
+                  autoComplete="username"
+                  spellCheck={false}
                 />
               </div>
 

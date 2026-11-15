@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Frequently Asked Questions (FAQ) | TLink",
   description:
-    "Find answers to frequently asked questions about TLink: free permanent link shortening, vector QR codes, 50/50 A/B split testing, zero-cookie analytics, and privacy guarantees.",
+    "Frequently asked questions about TLink: free URL shortening, vector QR codes, A/B split testing, zero-cookie analytics, and privacy guarantees.",
   alternates: {
     canonical: "/faq",
   },

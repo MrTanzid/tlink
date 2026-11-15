@@ -1,34 +1,119 @@
-# TLink Full System Documentation
+# TLink Full System Documentation & Technical Specification
 
 Platform: TLink
-Domain: https://tlink.bond
+Official Website: https://tlink.bond
+Organization: TTech (https://ttech.bond)
 Support Contact: support@tlink.bond
-Ecosystem: Part of TTech (https://ttech.bond)
+Documentation: https://tlink.bond/docs
+Repository: https://github.com/MrTanzid/tlink
+
+---
 
 ## 1. Overview
-TLink is a high-performance URL shortening and link management platform running on Next.js 14, Supabase PostgreSQL, and Upstash Redis. It is designed to replace expensive legacy shorteners with permanent links, free vector QR codes, and zero-cookie click analytics.
+TLink is a high-performance URL shortening and link intelligence platform built on Next.js 14 App Router, Supabase PostgreSQL, and Anycast edge networks. It provides permanent short links, vector SVG QR codes, mobile bio pages, and zero-cookie click analytics without subscription fees, advertising interstitials, or tracking cookies.
 
-## 2. Redirection Architecture
-- Status Code: Instant HTTP 302 Temporary Redirect with no-cache headers for immediate mobile browser execution.
-- Response Latency: Sub-100ms global edge delivery.
-- Query Parameters: Automatically passed through to the destination target.
-- Search Engine Equity: Googlebot and other web crawlers pass PageRank authority directly to the destination URL without indexing the short slug as the canonical source.
+---
 
-## 3. Developer API
-- Endpoint: POST https://tlink.bond/api/v1/links
-- Authentication: Header Authorization: Bearer YOUR_API_KEY
-- Payload: JSON with `url` (required) and optional `customSlug`.
+## 2. Redirection Architecture & Edge Mechanics
+- **Status Code:** HTTP 302 Temporary Redirect with strict no-cache directives (`Cache-Control: private, no-cache, no-store, must-revalidate`).
+- **Response Latency:** Sub-45ms average TTFB across worldwide Anycast nodes.
+- **Search Equity & Canonical Handling:** Search engine crawlers (Googlebot, Bingbot, YandexBot) pass canonical ranking equity directly to destination targets without indexing short aliases as the canonical source.
+- **Query Parameter Passthrough:** All original query parameters, UTM tags, and hash fragments are preserved and passed to the destination URL.
+- **Routing Priority Hierarchy:**
+  1. Suspension / Abuse check (redirects to `/disabled` if flagged).
+  2. Scheduled link check (`starts_at` constraint; redirects to `/scheduled` if pending).
+  3. Expiration / Click limit check (`expires_at` and `max_clicks`; redirects to `/expired` if exceeded).
+  4. Password challenge check (redirects to `/verify` if password hash is present).
+  5. Geotargeting dispatch (country-specific destination matching).
+  6. Device / Operating System dispatch (iOS App Store, Android Google Play, Desktop URL).
+  7. 50/50 A/B split testing (deterministic random traffic distribution).
+  8. Canonical destination fallback.
 
-## 4. Privacy & Compliance
-- Zero tracking cookies.
-- Zero canvas fingerprinting.
-- GDPR, CCPA, and PECR compliant.
-- Full account and link deletion with cascading purge.
+---
 
-## 5. Security & Threat Prevention
-- Pre-flight DNS resolution before pinging.
-- Loopback isolation: Blocks 127.0.0.1, ::1.
-- Cloud metadata isolation: Blocks 169.254.169.254.
-- Private RFC 1918 subnet isolation: Blocks 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.
-- Spreadsheet protection: RFC 4180 formula injection sanitization on CSV exports.
+## 3. Developer REST API Specification
 
+### Authentication
+Include your Bearer token in the `Authorization` HTTP header:
+`Authorization: Bearer YOUR_API_KEY`
+
+### Endpoints
+
+#### POST `/api/v1/links`
+Create a new shortened link or custom alias.
+```json
+{
+  "url": "https://example.com/deep/product/landing-page",
+  "customSlug": "my-promo-2026",
+  "title": "Summer Campaign",
+  "password": "optional-secret-pass",
+  "maxClicks": 1000,
+  "startsAt": "2026-06-01T00:00:00Z",
+  "expiresAt": "2026-09-01T00:00:00Z"
+}
+```
+
+Response:
+```json
+{
+  "id": "link_abc123",
+  "shortCode": "my-promo-2026",
+  "shortUrl": "https://tlink.bond/my-promo-2026",
+  "destinationUrl": "https://example.com/deep/product/landing-page",
+  "title": "Summer Campaign",
+  "createdAt": "2026-05-15T12:00:00.000Z"
+}
+```
+
+#### POST `/api/v1/links/bulk`
+Shorten up to 50 URLs in one batch request.
+```json
+{
+  "urls": [
+    { "url": "https://example.com/page-1" },
+    { "url": "https://example.com/page-2", "customSlug": "page-two" }
+  ]
+}
+```
+
+#### GET `/api/v1/me/links/[id]/analytics`
+Retrieve real-time telemetry: total clicks, unique visitors, country breakdowns, city breakdowns, referrers, device types, and operating systems.
+
+---
+
+## 4. Privacy & Regulatory Compliance
+- **Zero Tracking Cookies:** TLink does not set or read persistent cookies for click tracking.
+- **No Browser Fingerprinting:** Canvas, audio, WebGL, or battery API fingerprinting is never employed.
+- **Stateless Telemetry:** Geolocation is resolved statelessly from edge CDN headers (Cloudflare, Vercel edge headers).
+- **GDPR & CCPA Compliant:** Requires zero cookie consent popups or tracking opt-in banners.
+- **Account & Data Rights:** Users can purge links and accounts permanently with cascading deletion.
+
+---
+
+## 5. Security & Threat Mitigation
+- **SSRF Defense:** Pre-flight DNS validation prevents redirecting to:
+  - Loopbacks: `127.0.0.1`, `::1`
+  - Cloud metadata services: `169.254.169.254`
+  - Private RFC 1918 subnets: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`
+  - Carrier-grade NAT: `100.64.0.0/10`
+- **Spreadsheet Security:** CSV exports implement RFC 4180 formula injection defenses (prefixes `=` , `+` , `-` , `@` with single quotes).
+- **Cryptographic Storage:** Link passwords hashed using salted cryptographic functions.
+- **API Security:** API keys hashed with SHA-256 before database storage.
+
+---
+
+## 6. Official Canonical Tools & Routes
+- Homepage: https://tlink.bond/
+- URL Shortener: https://tlink.bond/url-shortener
+- Vector QR Studio: https://tlink.bond/qr-code-generator
+- Bulk CSV Shortener: https://tlink.bond/bulk-url-shortener
+- GA4 UTM Builder: https://tlink.bond/utm-builder
+- Link Safety Inspector: https://tlink.bond/safety-checker
+- Features: https://tlink.bond/features
+- Documentation: https://tlink.bond/docs
+- Engineering Blog: https://tlink.bond/blog
+- FAQ: https://tlink.bond/faq
+- Privacy Policy: https://tlink.bond/privacy
+- Terms of Service: https://tlink.bond/terms
+- Contact: https://tlink.bond/contact
+- Support Email: support@tlink.bond

@@ -1545,14 +1545,17 @@ export default function DashboardPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-foreground mb-1">
+                  <label htmlFor="create-link-password" className="block text-xs font-semibold text-foreground mb-1">
                     Password Protection (Optional)
                   </label>
                   <Input
+                    id="create-link-password"
+                    name="password"
                     type="password"
                     placeholder="Lock with password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
+                    autoComplete="new-password"
                     className="text-xs"
                   />
                 </div>

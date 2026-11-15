@@ -29,7 +29,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "TLink | Free URL Shortener, Vector QR Codes & Link-in-Bio Pages",
   description:
-    "Fast, privacy-first URL shortener with free vector QR codes, mobile bio pages, and real-time city-level analytics with zero tracking cookies. 100% free forever by TTech.",
+    "Fast, privacy-first URL shortener with free vector QR codes, bio pages, and real-time city click analytics with zero tracking cookies. By TTech.",
   keywords: [
     "free URL shortener",
     "URL shortener without ads",
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "TLink | Free URL Shortener, Vector QR Codes & Link-in-Bio Pages",
     description:
-      "Fast, privacy-first URL shortener with free vector QR codes, mobile bio pages, and real-time city-level analytics with zero tracking cookies. 100% free forever by TTech.",
+      "Fast, privacy-first URL shortener with free vector QR codes, bio pages, and real-time city click analytics with zero tracking cookies. By TTech.",
     url: "https://tlink.bond",
     siteName: "TLink",
     locale: "en_US",
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "TLink | Free URL Shortener, Vector QR Codes & Link-in-Bio Pages",
     description:
-      "Fast, privacy-first URL shortener with free vector QR codes, mobile bio pages, and real-time city-level analytics with zero tracking cookies. 100% free forever by TTech.",
+      "Fast, privacy-first URL shortener with free vector QR codes, bio pages, and real-time city click analytics with zero tracking cookies. By TTech.",
   },
 };
 
