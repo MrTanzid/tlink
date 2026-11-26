@@ -15,7 +15,7 @@ TLink is a high-performance URL shortening and link intelligence platform built 
 ---
 
 ## 2. Redirection Architecture & Edge Mechanics
-- **Status Code:** HTTP 302 Temporary Redirect with strict no-cache directives (`Cache-Control: private, no-cache, no-store, must-revalidate`).
+- **Status Code:** HTTP 307 Temporary Redirect with strict no-cache directives (`Cache-Control: no-cache, no-store, max-age=0, must-revalidate`) and `X-Robots-Tag: noindex, nofollow`.
 - **Response Latency:** Sub-45ms average TTFB across worldwide Anycast nodes.
 - **Search Equity & Canonical Handling:** Search engine crawlers (Googlebot, Bingbot, YandexBot) pass canonical ranking equity directly to destination targets without indexing short aliases as the canonical source.
 - **Query Parameter Passthrough:** All original query parameters, UTM tags, and hash fragments are preserved and passed to the destination URL.

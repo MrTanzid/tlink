@@ -24,6 +24,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    alternates: {
+      canonical: `${baseUrl}/bio/${bio.handle}`,
+    },
+    // User-generated link-in-bio pages are marked noindex by default per Google's UGC spam guidance
+    robots: {
+      index: false,
+      follow: true,
+    },
     openGraph: {
       title,
       description,

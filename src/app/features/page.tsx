@@ -125,7 +125,7 @@ export default function FeaturesPage() {
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
       <Header />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 w-full space-y-16">
+      <main id="main-content" className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 w-full space-y-16">
         {/* Page Hero */}
         <div className="max-w-3xl mx-auto text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-surface-2 text-foreground border border-border shadow-xs">
@@ -147,14 +147,14 @@ export default function FeaturesPage() {
             return (
               <article
                 key={i}
-                className="flex flex-col justify-between p-6 rounded-2xl border border-border bg-card space-y-4 shadow-subtle hover:border-zinc-400 dark:hover:border-zinc-700 transition-all group"
+                className="flex flex-col justify-between p-6 rounded-2xl border border-border bg-card space-y-4 hover:border-zinc-700 transition-colors group"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-xl bg-surface-2 text-palette-lime flex items-center justify-center border border-border group-hover:scale-105 transition-transform">
-                      <Icon className="w-5 h-5" />
+                    <div className="w-10 h-10 rounded-xl bg-surface-2 text-palette-lime flex items-center justify-center border border-border">
+                      <Icon className="w-5 h-5" aria-hidden="true" />
                     </div>
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground px-2 py-0.5 rounded bg-surface-2 border border-border">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground px-2 py-0.5 rounded bg-surface-2 border border-border">
                       {f.badge}
                     </span>
                   </div>
@@ -168,9 +168,9 @@ export default function FeaturesPage() {
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-border/60 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+                <div className="pt-3 border-t border-border/60 flex items-center justify-between text-xs font-mono text-muted-foreground">
                   <span className="text-palette-lime flex items-center gap-1 font-semibold">
-                    <CheckCircle2 className="w-3 h-3" />
+                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                     Included Free
                   </span>
                   <Link
@@ -178,7 +178,7 @@ export default function FeaturesPage() {
                     className="hover:text-foreground transition-colors flex items-center gap-1 font-sans font-medium"
                   >
                     <span>Try Feature</span>
-                    <ArrowRight className="w-3 h-3" />
+                    <ArrowRight className="w-3 h-3" aria-hidden="true" />
                   </Link>
                 </div>
               </article>
@@ -187,7 +187,7 @@ export default function FeaturesPage() {
         </div>
 
         {/* Bottom CTA */}
-        <div className="rounded-2xl border border-border bg-card p-8 sm:p-12 text-center max-w-3xl mx-auto space-y-6 shadow-subtle">
+        <div className="rounded-2xl border border-border bg-card p-8 sm:p-12 text-center max-w-3xl mx-auto space-y-6">
           <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
             Experience High-Performance Link Intelligence
           </h2>
@@ -196,13 +196,13 @@ export default function FeaturesPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link href="/signup">
-              <Button size="lg" className="gap-2 rounded-xl text-xs font-semibold shadow-sm bg-palette-lime text-black hover:brightness-105 glow-lime-sm">
+              <Button size="lg" className="gap-2 font-semibold">
                 <span>Create Free Account</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </Link>
             <Link href="/url-shortener">
-              <Button variant="outline" size="lg" className="rounded-xl text-xs font-medium">
+              <Button variant="outline" size="lg" className="font-medium">
                 <span>Shorten as Guest</span>
               </Button>
             </Link>

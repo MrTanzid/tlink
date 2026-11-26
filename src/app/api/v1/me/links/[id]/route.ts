@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionUser, logAuditEvent } from "@/lib/auth/auth-utils";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { validateDestinationUrl } from "@/lib/urls/validation";
+import { assertSafeDestinationUrl } from "@/lib/urls/ssrf-server";
 import { getAppBaseUrl } from "@/lib/utils";
 import { getLinkAdvancedMeta, saveLinkAdvancedMeta } from "@/lib/urls/link-metadata";
 
@@ -140,8 +140,8 @@ export async function PATCH(
     if (maxClicks !== undefined) updateData.max_clicks = maxClicks;
 
     if (destinationUrl !== undefined) {
-      const validation = validateDestinationUrl(destinationUrl);
-      if (!validation.isValid || !validation.normalizedUrl) {
+      const validation = await assertSafeDestinationUrl(destinationUrl);
+      if (!validation.safe || !validation.normalizedUrl) {
         return NextResponse.json(
           { error: validation.error || "Enter a valid HTTP or HTTPS destination URL." },
           { status: 400 }

@@ -18,7 +18,7 @@ export default function TermsPage() {
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
       <Header />
 
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full space-y-10">
+      <main id="main-content" className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full space-y-10">
         <div className="space-y-4 border-b border-border pb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-surface-2 text-foreground border border-border">
             <FileText className="w-3.5 h-3.5 text-palette-lime" />

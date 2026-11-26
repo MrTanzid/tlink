@@ -1,21 +1,23 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { LinkSafetyInspector } from "@/components/tools/link-safety-inspector";
-import { ShieldCheck, Lock, Search, Sparkles, Zap, AlertTriangle } from "lucide-react";
+import { ToolPageJsonLd } from "@/components/seo/json-ld";
+import { ShieldCheck, Lock, Search, Zap } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Free Link Safety Checker & URL Threat Inspector | TLink",
+  title: "Free Link Safety Checker & Short URL Expander | TLink",
   description:
-    "Inspect destination URLs for phishing patterns, high-risk TLDs, SSL certificates, server status, and response latency before clicking or sharing.",
+    "Expand short links to reveal their true destination, trace full HTTP redirect chains, check SSL/HSTS headers, and scan for phishing threats before clicking.",
   keywords: [
     "link safety checker",
+    "expand short url",
+    "unshorten link free",
     "URL threat inspector",
     "phishing link scanner",
     "check if link is safe",
-    "short link expander safe",
-    "malicious URL checker",
-    "SSL certificate checker",
+    "redirect chain checker",
     "TLink",
   ],
   alternates: {
@@ -26,9 +28,24 @@ export const metadata: Metadata = {
 export default function SafetyCheckerPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
+      <ToolPageJsonLd
+        name="TLink Link Safety Checker & Redirect Expander"
+        description="Expand shortened URLs, trace multi-hop redirect chains safely, inspect TLS/HSTS headers, and score phishing risk heuristics."
+        path="/safety-checker"
+        featureList={[
+          "Short URL Expander & Multi-Hop Redirect Tracer",
+          "SSRF-Protected DNS Resolution at Every Hop",
+          "Phishing Heuristics & High-Risk TLD Detection",
+          "HTTPS, HSTS, CSP & Server Latency Inspection",
+        ]}
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Link Safety & Expander", path: "/safety-checker" },
+        ]}
+      />
       <Header />
 
-      <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 w-full space-y-12">
+      <main id="main-content" className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 w-full space-y-12">
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
             <ShieldCheck className="h-4 w-4" />
@@ -79,6 +96,21 @@ export default function SafetyCheckerPage() {
             </p>
           </div>
         </div>
+
+        {/* Short URL Expander AEO Quick Answers */}
+        <section className="p-6 rounded-2xl border border-border bg-card space-y-4">
+          <h2 className="text-lg font-bold text-foreground">How to Check Where a Shortened Link Goes Safely</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-muted-foreground leading-relaxed">
+            <div className="space-y-1">
+              <p className="font-semibold text-foreground">Does expanding a link here expose my IP or browser?</p>
+              <p>No. TLink fetches redirect headers from an isolated server worker without executing page JavaScript, tracking pixels, or downloads on your device.</p>
+            </div>
+            <div className="space-y-1">
+              <p className="font-semibold text-foreground">Can it reveal multi-hop short links?</p>
+              <p>Yes—it traces up to 6 HTTP redirect hops and checks DNS/TLS headers at every step. Read our <Link href="/blog/how-to-expand-short-url-safely-and-check-redirect-chains" className="text-palette-lime underline">Short URL Security Guide</Link>.</p>
+            </div>
+          </div>
+        </section>
       </main>
 
       <Footer />

@@ -38,7 +38,7 @@ export function ReadingProgressBar() {
     >
       <div
         ref={barRef}
-        className="h-full bg-palette-lime glow-lime-sm transition-opacity duration-150 will-change-transform"
+        className="h-full bg-palette-lime transition-opacity duration-150 will-change-transform"
         style={{
           transform: "scaleX(0)",
           transformOrigin: "left",

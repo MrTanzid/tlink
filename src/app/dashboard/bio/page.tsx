@@ -192,7 +192,7 @@ export default function DashboardBioPage() {
             <Button
               onClick={handleSaveBio}
               disabled={saving}
-              className="gap-1.5 text-xs font-semibold rounded-xl bg-palette-lime text-black hover:brightness-105 active:scale-95 glow-lime-sm shadow-sm"
+              className="gap-1.5 text-xs font-semibold"
             >
               <Save className="h-4 w-4" />
               <span>{saving ? "Saving..." : "Publish Bio Page"}</span>

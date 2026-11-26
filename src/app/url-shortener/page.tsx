@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { HeroShortener } from "@/components/links/hero-shortener";
+import { ToolPageJsonLd } from "@/components/seo/json-ld";
 import {
   Link2,
   ShieldCheck,
@@ -18,17 +19,17 @@ import {
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Free URL Shortener & Custom Link Generator | TLink",
+  title: "Free URL Shortener with Real-Time City Analytics | TLink",
   description:
-    "Shorten URLs with custom aliases, track visitor country and city analytics, generate vector SVG QR codes, and enjoy instant redirects. 100% free.",
+    "Shorten URLs with custom aliases, detect visitor country and city in real time without redirect cookies, and export lossless vector SVG QR codes. 100% free.",
   keywords: [
+    "free URL shortener with analytics",
     "URL shortener",
     "free link shortener",
     "custom url shortener",
     "detect visitor country",
-    "ai url shortener",
+    "detect visitor city analytics",
     "free bitly alternative",
-    "vector qr code generator",
     "short link analytics",
     "TLink",
   ],
@@ -59,17 +60,33 @@ export default function UrlShortenerPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
+      <ToolPageJsonLd
+        name="TLink Free URL Shortener with City Analytics"
+        description="Shorten URLs with custom aliases, detect visitor country and city in real time via stateless edge headers, and download vector SVG QR codes."
+        path="/url-shortener"
+        featureList={[
+          "Unlimited Permanent Short Links",
+          "Real-Time City & Country Click Analytics",
+          "Custom Branded Aliases",
+          "HTTP 307 Method-Preserving Redirects",
+          "Included Vector SVG QR Code",
+        ]}
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Free URL Shortener", path: "/url-shortener" },
+        ]}
+      />
       <Header />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full space-y-16">
+      <main id="main-content" className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full space-y-16">
         {/* Hero Section */}
         <div className="max-w-3xl mx-auto text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Fast, Secure & 100% Free</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-2 border border-border text-palette-lime text-xs font-mono font-semibold">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Fast, Secure &amp; 100% Free</span>
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
-            Free URL Shortener & Smart Link Generator
+            Free URL Shortener &amp; Smart Link Generator
           </h1>
           <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
             Transform long, cluttered URLs into clean, high-speed short links with custom aliases, instant vector QR codes, and precise city-level click telemetry.
@@ -83,31 +100,31 @@ export default function UrlShortenerPage() {
 
         {/* Feature Highlights Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          <div className="p-6 rounded-2xl border border-border bg-card text-center space-y-2.5">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-palette-lime/10 text-palette-lime mx-auto">
-              <Zap className="h-6 w-6" />
+          <div className="p-6 rounded-2xl border border-border bg-card space-y-2.5">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-surface-2 border border-border text-palette-lime">
+              <Zap className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h3 className="font-bold text-foreground text-base">Instant Edge Redirection</h3>
+            <h2 className="font-bold text-foreground text-base">Instant Edge Redirection</h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Stateless global edge routing executing sub-45ms redirects with zero intermediate banners and zero mobile delay.
             </p>
           </div>
 
-          <div className="p-6 rounded-2xl border border-border bg-card text-center space-y-2.5">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 mx-auto">
-              <Globe2 className="h-6 w-6" />
+          <div className="p-6 rounded-2xl border border-border bg-card space-y-2.5">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-surface-2 border border-border text-palette-lime">
+              <Globe2 className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h3 className="font-bold text-foreground text-base">Detect Visitor Country & City</h3>
+            <h2 className="font-bold text-foreground text-base">Detect Visitor Country &amp; City</h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Measure click distribution by country and city in real time without dropping intrusive tracking cookies.
             </p>
           </div>
 
-          <div className="p-6 rounded-2xl border border-border bg-card text-center space-y-2.5">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400 mx-auto">
-              <QrCode className="h-6 w-6" />
+          <div className="p-6 rounded-2xl border border-border bg-card space-y-2.5">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-surface-2 border border-border text-palette-lime">
+              <QrCode className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h3 className="font-bold text-foreground text-base">Free Vector SVG QR Codes</h3>
+            <h2 className="font-bold text-foreground text-base">Free Vector SVG QR Codes</h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Download lossless vector SVG and high-resolution PNG QR codes ready for packaging, flyers, and merchandise.
             </p>
@@ -242,7 +259,7 @@ export default function UrlShortenerPage() {
         </div>
 
         {/* Call to Action */}
-        <div className="max-w-4xl mx-auto p-8 sm:p-12 rounded-3xl border border-border bg-card text-center space-y-5 shadow-sm">
+        <div className="max-w-4xl mx-auto p-8 sm:p-12 rounded-2xl border border-border bg-card text-center space-y-5">
           <h3 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
             Ready to Shorten and Track Your Links?
           </h3>
@@ -251,7 +268,7 @@ export default function UrlShortenerPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link href="/signup">
-              <Button size="lg" className="w-full sm:w-auto gap-2 rounded-xl text-xs font-semibold bg-palette-lime text-black hover:brightness-105">
+              <Button size="lg" className="w-full sm:w-auto gap-2 font-semibold">
                 <span>Create Free Account</span>
                 <ArrowRight className="h-4 w-4" />
               </Button>

@@ -2,25 +2,27 @@
   "name": "tlink",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.48.1",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
-    "framer-motion": "^14.6.0",
     "lucide-react": "^0.475.0",
     "next": "14.2.23",
     "next-themes": "^0.4.4",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-hook-form": "^7.54.2",
     "recharts": "^2.15.1",
     "tailwind-merge": "^3.0.1",
     "ua-parser-js": "^2.0.10",

@@ -50,42 +50,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
 import { QrGenerator } from "@/components/qr/qr-generator";
 import { useToast } from "@/components/ui/toast";
-import { formatNumber, formatDate, truncateUrl } from "@/lib/utils";
-
-interface LinkItem {
-  id: string;
-  shortCode: string;
-  shortUrl: string;
-  destinationUrl: string;
-  title: string | null;
-  status: "active" | "disabled" | "expired" | "suspended";
-  expiresAt: string | null;
-  startsAt: string | null;
-  maxClicks: number | null;
-  hasPassword: boolean;
-  clickCount: number;
-  isAbTest?: boolean;
-  lastHealthStatus?: "healthy" | "broken" | "degraded" | "untested";
-  lastHealthCheckAt?: string | null;
-  createdAt: string;
-  tags?: { id: string; name: string; color: string }[];
-}
-
-interface LinkHistoryItem {
-  id: string;
-  destination_url: string;
-  title: string | null;
-  changed_at: string;
-}
-
-interface OverviewStats {
-  totalLinks: number;
-  totalClicks: number;
-  last7DaysClicks: number;
-  last30DaysClicks: number;
-  activeLinks: number;
-  inactiveOrExpiredLinks: number;
-}
+import { formatNumber, truncateUrl } from "@/lib/utils";
+import { LinksStatsBar } from "@/components/dashboard/links-stats-bar";
+import { LinksTable } from "@/components/dashboard/links-table";
+import { LinkHistoryModal } from "@/components/dashboard/link-history-modal";
+import type {
+  LinkItem,
+  LinkHistoryItem,
+  OverviewStats,
+} from "@/components/dashboard/types";
 
 // Persistent in-memory cache for instant zero-latency loading
 interface DashboardMemoryCache {
@@ -651,202 +624,132 @@ export default function DashboardPage() {
               <h1 className="text-2xl font-bold tracking-tight text-foreground">
                 Link Management
               </h1>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-surface-2 text-muted-foreground border border-border">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums font-medium bg-surface-2 text-muted-foreground border border-border">
                 {stats ? stats.totalLinks : links.length} total
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              Create, split-test, monitor autopilot health, and rollback versions with zero API limits.
+              Create, split-test, monitor autopilot health, and restore versions with zero API limits.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <Button
+              type="button"
               variant="outline"
               size="sm"
               onClick={handleManualRefresh}
               disabled={isRefreshing}
               title="Sync metrics and statuses"
-              className="gap-1.5 text-xs h-9 px-3 rounded-xl hover:border-zinc-500 active:scale-95 transition-all touch-manipulation"
+              className="gap-1.5 text-xs h-9 px-3"
             >
-              <RotateCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin text-palette-lime" : ""}`} />
+              <RotateCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin text-palette-lime" : ""}`} aria-hidden="true" />
               <span className="hidden sm:inline">Refresh</span>
             </Button>
 
             <Button
+              type="button"
               variant="outline"
               size="sm"
               onClick={handleBatchHealthScan}
               disabled={batchPinging || links.length === 0}
               title="Ping all destinations with Autopilot Lite"
-              className="gap-1.5 text-xs h-9 px-3 rounded-xl hover:border-zinc-500 active:scale-95 transition-all touch-manipulation"
+              className="gap-1.5 text-xs h-9 px-3"
             >
-              <Activity className={`h-3.5 w-3.5 ${batchPinging ? "animate-spin text-emerald-400" : "text-emerald-500"}`} />
+              <Activity className={`h-3.5 w-3.5 ${batchPinging ? "animate-spin text-emerald-400" : "text-emerald-400"}`} aria-hidden="true" />
               <span className="hidden sm:inline">Autopilot Scan</span>
             </Button>
 
             <Button
+              type="button"
               variant="outline"
               size="sm"
               onClick={handleExportCsv}
-              className="gap-1.5 text-xs h-9 px-3 rounded-xl hover:border-zinc-500 active:scale-95 transition-all touch-manipulation"
+              className="gap-1.5 text-xs h-9 px-3"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Export CSV</span>
             </Button>
 
             <Button
+              type="button"
               size="sm"
               onClick={() => setCreateModalOpen(true)}
-              className="gap-1.5 text-xs h-9 px-4 font-semibold rounded-xl bg-palette-lime text-black hover:brightness-105 active:scale-95 shadow-sm transition-all touch-manipulation flex-1 sm:flex-initial justify-center"
+              className="gap-1.5 text-xs h-9 px-4 font-semibold flex-1 sm:flex-initial justify-center"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Create Link</span>
             </Button>
           </div>
         </div>
 
-        {/* Overview Metric Cards (Elevated Precision Tiles) */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-          <div className="rounded-2xl border border-border/80 bg-surface-1/70 p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-zinc-600/80 hover:bg-surface-1 shadow-xs group">
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider">Total Links</span>
-              <div className="w-6 h-6 rounded-lg bg-sky-500/10 text-sky-500 flex items-center justify-center">
-                <Link2 className="h-3.5 w-3.5" />
-              </div>
-            </div>
-            <p className="text-2xl font-bold font-mono tracking-tight text-foreground">
-              {stats ? formatNumber(stats.totalLinks) : "-"}
-            </p>
-            <p className="text-[10px] text-muted-foreground mt-1">Platform lifetime</p>
-          </div>
-
-          <div className="rounded-2xl border border-border/80 bg-surface-1/70 p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-zinc-600/80 hover:bg-surface-1 shadow-xs group">
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider">Total Clicks</span>
-              <div className="w-6 h-6 rounded-lg bg-palette-lime/10 text-palette-lime flex items-center justify-center">
-                <MousePointerClick className="h-3.5 w-3.5" />
-              </div>
-            </div>
-            <p className="text-2xl font-bold font-mono tracking-tight text-primary">
-              {stats ? formatNumber(stats.totalClicks) : "-"}
-            </p>
-            <p className="text-[10px] text-muted-foreground mt-1">All-time redirects</p>
-          </div>
-
-          <div className="rounded-2xl border border-border/80 bg-surface-1/70 p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-zinc-600/80 hover:bg-surface-1 shadow-xs group">
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider">7-Day Clicks</span>
-              <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
-                <TrendingUp className="h-3.5 w-3.5" />
-              </div>
-            </div>
-            <p className="text-2xl font-bold font-mono tracking-tight text-emerald-500">
-              {stats ? formatNumber(stats.last7DaysClicks) : "-"}
-            </p>
-            <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium mt-1">Rolling velocity</p>
-          </div>
-
-          <div className="rounded-2xl border border-border/80 bg-surface-1/70 p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-zinc-600/80 hover:bg-surface-1 shadow-xs group">
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider">30-Day Clicks</span>
-              <div className="w-6 h-6 rounded-lg bg-violet-500/10 text-violet-500 flex items-center justify-center">
-                <CalendarDays className="h-3.5 w-3.5" />
-              </div>
-            </div>
-            <p className="text-2xl font-bold font-mono tracking-tight text-foreground">
-              {stats ? formatNumber(stats.last30DaysClicks) : "-"}
-            </p>
-            <p className="text-[10px] text-muted-foreground mt-1">Monthly volume</p>
-          </div>
-
-          <div className="rounded-2xl border border-border/80 bg-surface-1/70 p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-zinc-600/80 hover:bg-surface-1 shadow-xs group">
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider">Active Links</span>
-              <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
-                <ShieldCheck className="h-3.5 w-3.5" />
-              </div>
-            </div>
-            <p className="text-2xl font-bold font-mono tracking-tight text-emerald-500">
-              {stats ? formatNumber(stats.activeLinks) : "-"}
-            </p>
-            <p className="text-[10px] text-muted-foreground mt-1">Routing normally</p>
-          </div>
-
-          <div className="rounded-2xl border border-border/80 bg-surface-1/70 p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-zinc-600/80 hover:bg-surface-1 shadow-xs group">
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider">Paused / Expired</span>
-              <div className="w-6 h-6 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center">
-                <AlertCircle className="h-3.5 w-3.5" />
-              </div>
-            </div>
-            <p className="text-2xl font-bold font-mono tracking-tight text-muted-foreground">
-              {stats ? formatNumber(stats.inactiveOrExpiredLinks) : "-"}
-            </p>
-            <p className="text-[10px] text-muted-foreground mt-1">Offline or limit reached</p>
-          </div>
-        </div>
+        <LinksStatsBar stats={stats} />
 
         {/* Quick Filter Tabs & Search Bar */}
         <div className="space-y-3">
           {/* Quick Filter Chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label="Quick link filters">
             <button
               type="button"
+              aria-pressed={quickFilter === "all"}
               onClick={() => setQuickFilter("all")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-150 ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors tabular-nums ${
                 quickFilter === "all"
-                  ? "bg-surface-3 text-foreground font-semibold border border-border dark:border-white/20 shadow-xs"
-                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/40 dark:border-white/10"
+                  ? "bg-surface-3 text-foreground font-semibold border border-border"
+                  : "bg-surface-1 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/60"
               }`}
             >
               All Links ({links.length})
             </button>
             <button
               type="button"
+              aria-pressed={quickFilter === "active"}
               onClick={() => setQuickFilter("active")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-150 ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
                 quickFilter === "active"
-                  ? "bg-surface-3 text-emerald-400 font-semibold border border-emerald-500/30 shadow-xs"
-                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/40 dark:border-white/10"
+                  ? "bg-surface-3 text-emerald-400 font-semibold border border-emerald-500/30"
+                  : "bg-surface-1 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/60"
               }`}
             >
               Active Only
             </button>
             <button
               type="button"
+              aria-pressed={quickFilter === "ab"}
               onClick={() => setQuickFilter("ab")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-150 ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
                 quickFilter === "ab"
-                  ? "bg-surface-3 text-indigo-400 font-semibold border border-indigo-500/30 shadow-xs"
-                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/40 dark:border-white/10"
+                  ? "bg-surface-3 text-palette-lime font-semibold border border-palette-lime/30"
+                  : "bg-surface-1 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/60"
               }`}
             >
-              <GitFork className="h-3 w-3" />
+              <GitFork className="h-3 w-3" aria-hidden="true" />
               <span>A/B Splits</span>
             </button>
             <button
               type="button"
+              aria-pressed={quickFilter === "locked"}
               onClick={() => setQuickFilter("locked")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-150 ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
                 quickFilter === "locked"
-                  ? "bg-surface-3 text-amber-400 font-semibold border border-amber-500/30 shadow-xs"
-                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/40 dark:border-white/10"
+                  ? "bg-surface-3 text-amber-400 font-semibold border border-amber-500/30"
+                  : "bg-surface-1 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/60"
               }`}
             >
-              <Lock className="h-3 w-3" />
+              <Lock className="h-3 w-3" aria-hidden="true" />
               <span>Password Protected</span>
             </button>
             <button
               type="button"
+              aria-pressed={quickFilter === "issues"}
               onClick={() => setQuickFilter("issues")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-150 ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
                 quickFilter === "issues"
-                  ? "bg-surface-3 text-rose-400 font-semibold border border-rose-500/40 shadow-xs"
-                  : "bg-surface-2/60 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/40 dark:border-white/10"
+                  ? "bg-surface-3 text-rose-400 font-semibold border border-rose-500/35"
+                  : "bg-surface-1 text-muted-foreground hover:bg-surface-2 hover:text-foreground border border-border/60"
               }`}
             >
-              <AlertTriangle className="h-3 w-3 text-rose-500" />
+              <AlertTriangle className="h-3 w-3 text-rose-400" aria-hidden="true" />
               <span>Autopilot Alerts</span>
             </button>
           </div>
@@ -854,570 +757,92 @@ export default function DashboardPage() {
           {/* Search & Select Controls */}
           <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+              <label htmlFor="dashboard-link-search" className="sr-only">
+                Search links by title, code, or URL
+              </label>
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" aria-hidden="true" />
               <Input
-                type="text"
+                id="dashboard-link-search"
+                type="search"
                 placeholder="Search by title, code, or URL..."
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="pl-9 text-xs h-10 rounded-xl bg-surface-1/70 border-border/80 focus:border-zinc-500"
+                className="pl-9 text-base sm:text-xs h-10 bg-surface-1 border-border"
               />
             </div>
 
             <div className="flex items-center gap-2">
-              {/* Status Filter */}
               <div className="relative">
                 <select
+                  aria-label="Filter links by status"
                   value={statusFilter}
                   onChange={(e) => {
                     setStatusFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="h-10 pl-3.5 pr-8 appearance-none rounded-xl border border-border/80 dark:border-white/15 bg-surface-1/70 text-xs text-foreground cursor-pointer hover:bg-surface-2 dark:hover:border-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-palette-lime transition-colors"
+                  className="h-10 pl-3.5 pr-8 appearance-none rounded-xl border border-border bg-surface-1 text-xs text-foreground cursor-pointer hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
                 >
                   <option value="all">All Statuses</option>
                   <option value="active">Active</option>
                   <option value="disabled">Disabled</option>
                   <option value="expired">Expired</option>
                 </select>
-                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" aria-hidden="true" />
               </div>
 
-              {/* Sort Order */}
               <div className="relative">
                 <select
+                  aria-label="Sort links"
                   value={sortBy}
                   onChange={(e) => {
                     setSortBy(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="h-10 pl-3.5 pr-8 appearance-none rounded-xl border border-border/80 dark:border-white/15 bg-surface-1/70 text-xs text-foreground cursor-pointer hover:bg-surface-2 dark:hover:border-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-palette-lime transition-colors"
+                  className="h-10 pl-3.5 pr-8 appearance-none rounded-xl border border-border bg-surface-1 text-xs text-foreground cursor-pointer hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
                 >
                   <option value="created_desc">Newest First</option>
                   <option value="created_asc">Oldest First</option>
                   <option value="clicks_desc">Most Clicks</option>
                   <option value="clicks_asc">Least Clicks</option>
                 </select>
-                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" aria-hidden="true" />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Links Table */}
-        <div className="rounded-2xl border border-border/80 bg-surface-1/70 overflow-hidden shadow-subtle backdrop-blur-xs">
-          {/* DESKTOP TABLE VIEW (md and up) */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-surface-2/60 border-b border-border/70 text-muted-foreground uppercase text-[10px] font-mono tracking-wider font-semibold">
-                <tr>
-                  <th className="px-4 py-3.5">Link Details</th>
-                  <th className="px-4 py-3.5">Short URL</th>
-                  <th className="px-4 py-3.5">Clicks</th>
-                  <th className="px-4 py-3.5">Status & Health</th>
-                  <th className="px-4 py-3.5">Created</th>
-                  <th className="px-4 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
-                {loading ? (
-                  Array.from({ length: 5 }).map((_, i) => (
-                    <tr key={i} className="animate-pulse">
-                      <td className="px-4 py-4 space-y-2">
-                        <div className="h-4 bg-muted/60 rounded w-48" />
-                        <div className="h-3 bg-muted/40 rounded w-64" />
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="h-4 bg-muted/60 rounded w-28" />
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="h-4 bg-muted/60 rounded w-12" />
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="h-5 bg-muted/60 rounded w-16" />
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="h-4 bg-muted/60 rounded w-20" />
-                      </td>
-                      <td className="px-4 py-4 text-right">
-                        <div className="h-7 bg-muted/60 rounded w-28 ml-auto" />
-                      </td>
-                    </tr>
-                  ))
-                ) : displayedLinks.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-4 py-16 text-center space-y-3">
-                      <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-2 text-muted-foreground mx-auto border border-border">
-                        <Link2 className="h-6 w-6" />
-                      </div>
-                      <h3 className="text-base font-bold text-foreground">No links found</h3>
-                      <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                        {searchQuery || statusFilter !== "all" || quickFilter !== "all"
-                          ? "No links match the selected filter or search term. Try resetting your filters."
-                          : "You haven't shortened any links yet. Click Create Link above to get started!"}
-                      </p>
-                      {quickFilter !== "all" && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setQuickFilter("all")}
-                          className="text-xs rounded-xl"
-                        >
-                          Show All Links
-                        </Button>
-                      )}
-                      {!searchQuery && statusFilter === "all" && quickFilter === "all" && (
-                        <div className="pt-2">
-                          <Button size="sm" onClick={() => setCreateModalOpen(true)} className="rounded-xl font-semibold">
-                            Create Your First Link
-                          </Button>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ) : (
-                  displayedLinks.map((link) => (
-                    <tr key={link.id} className="hover:bg-surface-2/40 transition-colors duration-150">
-                      {/* Title & Target */}
-                      <td className="px-4 py-3.5 max-w-xs sm:max-w-sm">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-foreground text-sm truncate">
-                            {link.title || link.shortCode}
-                          </span>
-                          {link.isAbTest && (
-                            <span
-                              className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 inline-flex items-center gap-1 shrink-0"
-                              title="50/50 A/B Traffic Splitting active"
-                            >
-                              <GitFork className="h-3 w-3" />
-                              <span>A/B</span>
-                            </span>
-                          )}
-                          {link.hasPassword && (
-                            <span title="Password protected">
-                              <Lock className="h-3 w-3 text-amber-500 shrink-0" />
-                            </span>
-                          )}
-                          {link.expiresAt && (
-                            <span title={`Expires: ${formatDate(link.expiresAt)}`}>
-                              <Clock className="h-3 w-3 text-muted-foreground shrink-0" />
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-muted-foreground truncate mt-0.5" title={link.destinationUrl}>
-                          {truncateUrl(link.destinationUrl, 44)}
-                        </p>
-                        {/* Tags */}
-                        {link.tags && link.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-1.5">
-                            {link.tags.map((t) => (
-                              <span
-                                key={t.id}
-                                className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary border border-primary/20"
-                              >
-                                {t.name}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Short URL with instant copy & test button */}
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5">
-                          <a
-                            href={link.shortUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="font-mono text-xs font-semibold text-primary hover:underline"
-                          >
-                            /{link.shortCode}
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyLink(link)}
-                            className="p-1 rounded-md hover:bg-surface-2 text-muted-foreground hover:text-foreground active:scale-95 transition-all"
-                            title="Copy short link"
-                          >
-                            {copiedId === link.id ? (
-                              <Check className="h-3.5 w-3.5 text-emerald-500" />
-                            ) : (
-                              <Copy className="h-3.5 w-3.5" />
-                            )}
-                          </button>
-                          <a
-                            href={link.shortUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="p-1 rounded-md hover:bg-surface-2 text-muted-foreground hover:text-foreground active:scale-95 transition-all"
-                            title="Test short link in new tab"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                          </a>
-                        </div>
-                      </td>
-
-                      {/* Total Clicks */}
-                      <td className="px-4 py-3.5 whitespace-nowrap font-mono font-bold text-foreground">
-                        {formatNumber(link.clickCount)}
-                      </td>
-
-                      {/* Status & Autopilot Health (Unified Luxury SaaS Badge) */}
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <div className="inline-flex items-center gap-2">
-                          <div
-                            className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono font-medium border transition-colors ${
-                              link.status !== "active"
-                                ? "bg-surface-2 text-muted-foreground border-border/80"
-                                : link.lastHealthStatus === "broken"
-                                ? "bg-rose-500/10 text-rose-500 border-rose-500/20"
-                                : link.lastHealthStatus === "degraded"
-                                ? "bg-amber-500/10 text-amber-500 border-amber-500/20"
-                                : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
-                            }`}
-                            title={
-                              link.status !== "active"
-                                ? `Status: ${link.status}`
-                                : `Destination: ${link.lastHealthStatus || "healthy"}${
-                                    link.lastHealthCheckAt ? ` (checked ${formatDate(link.lastHealthCheckAt)})` : ""
-                                  }`
-                            }
-                          >
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                link.status !== "active"
-                                  ? "bg-zinc-500"
-                                  : link.lastHealthStatus === "broken"
-                                  ? "bg-rose-500 animate-ping"
-                                  : link.lastHealthStatus === "degraded"
-                                  ? "bg-amber-400"
-                                  : "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]"
-                              }`}
-                            />
-                            <span className="capitalize text-[11px] font-semibold tracking-tight">
-                              {link.status !== "active"
-                                ? link.status
-                                : link.lastHealthStatus && link.lastHealthStatus !== "healthy"
-                                ? link.lastHealthStatus
-                                : "Healthy"}
-                            </span>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => handlePingHealth(link)}
-                            disabled={pingingCode === link.shortCode}
-                            title="Ping destination server in real time"
-                            className="p-1 rounded-lg text-muted-foreground hover:text-palette-lime hover:bg-surface-2 active:scale-95 transition-all touch-manipulation disabled:opacity-50"
-                          >
-                            <Activity
-                              className={`h-3.5 w-3.5 ${
-                                pingingCode === link.shortCode ? "animate-spin text-palette-lime" : ""
-                              }`}
-                            />
-                          </button>
-                        </div>
-                      </td>
-
-                      {/* Created date */}
-                      <td className="px-4 py-3.5 whitespace-nowrap text-muted-foreground font-mono text-[11px]">
-                        {formatDate(link.createdAt)}
-                      </td>
-
-                      {/* Organized Actions Toolbar */}
-                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1">
-                          {/* Analytics */}
-                          <Link href={`/dashboard/links/${link.id}/analytics`}>
-                            <button
-                              type="button"
-                              title="Smart Analytics & Insights"
-                              className="h-8 w-8 rounded-lg flex items-center justify-center text-palette-lime hover:bg-palette-lime/10 active:scale-95 transition-all"
-                            >
-                              <BarChart3 className="h-4 w-4" />
-                            </button>
-                          </Link>
-
-                          {/* QR Code Studio */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActiveLink(link);
-                              setQrModalOpen(true);
-                            }}
-                            title="View Vector QR Code"
-                            className="h-8 w-8 rounded-lg flex items-center justify-center text-indigo-400 hover:bg-indigo-500/10 active:scale-95 transition-all"
-                          >
-                            <QrCode className="h-4 w-4" />
-                          </button>
-
-                          {/* 1-Click Clone / Duplicate */}
-                          <button
-                            type="button"
-                            onClick={() => handleDuplicateLink(link)}
-                            title="Duplicate Link Settings (1-Click Clone)"
-                            className="h-8 w-8 rounded-lg flex items-center justify-center text-sky-400 hover:bg-sky-500/10 active:scale-95 transition-all"
-                          >
-                            <CopyPlus className="h-3.5 w-3.5" />
-                          </button>
-
-                          {/* Version Rollback & Undo */}
-                          <button
-                            type="button"
-                            onClick={() => openHistoryModal(link)}
-                            title="Undo & Version History"
-                            className="h-8 w-8 rounded-lg flex items-center justify-center text-amber-400 hover:bg-amber-500/10 active:scale-95 transition-all"
-                          >
-                            <RotateCcw className="h-3.5 w-3.5" />
-                          </button>
-
-                          {/* Edit Details */}
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(link)}
-                            title="Edit Link"
-                            className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-2 active:scale-95 transition-all"
-                          >
-                            <Edit2 className="h-3.5 w-3.5" />
-                          </button>
-
-                          {/* Pause / Resume */}
-                          <button
-                            type="button"
-                            onClick={() => handleToggleStatus(link)}
-                            title={link.status === "active" ? "Pause Link" : "Reactivate Link"}
-                            className={`h-8 w-8 rounded-lg flex items-center justify-center active:scale-95 transition-all ${
-                              link.status === "active"
-                                ? "text-muted-foreground hover:text-amber-400 hover:bg-amber-500/10"
-                                : "text-amber-400 hover:bg-amber-500/10"
-                            }`}
-                          >
-                            <Power className="h-3.5 w-3.5" />
-                          </button>
-
-                          {/* Delete Link */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActiveLink(link);
-                              setDeleteModalOpen(true);
-                            }}
-                            title="Delete Link"
-                            className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 active:scale-95 transition-all"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {/* MOBILE CARDS VIEW (Visible only on small screens for comfortable touch navigation) */}
-          <div className="md:hidden divide-y divide-border/60">
-            {loading ? (
-              Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="p-4 space-y-3 animate-pulse">
-                  <div className="flex items-center justify-between">
-                    <div className="h-4 bg-muted/60 rounded w-36" />
-                    <div className="h-5 bg-muted/60 rounded w-14" />
-                  </div>
-                  <div className="h-3 bg-muted/40 rounded w-48" />
-                  <div className="h-8 bg-muted/30 rounded-xl w-full" />
-                </div>
-              ))
-            ) : displayedLinks.length === 0 ? (
-              <div className="p-8 text-center space-y-3">
-                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-2 text-muted-foreground mx-auto border border-border">
-                  <Link2 className="h-6 w-6" />
-                </div>
-                <h3 className="text-sm font-bold text-foreground">No links found</h3>
-                <p className="text-xs text-muted-foreground max-w-xs mx-auto">
-                  {searchQuery || statusFilter !== "all" || quickFilter !== "all"
-                    ? "No links match the selected filter or search term."
-                    : "You have not shortened any links yet."}
-                </p>
-                {!searchQuery && statusFilter === "all" && quickFilter === "all" && (
-                  <Button size="sm" onClick={() => setCreateModalOpen(true)} className="rounded-xl font-semibold">
-                    Create Your First Link
-                  </Button>
-                )}
-              </div>
-            ) : (
-              displayedLinks.map((link) => (
-                <div key={link.id} className="p-4 space-y-3 bg-surface-1/40 hover:bg-surface-1 transition-colors">
-                  {/* Title & Status */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-semibold text-foreground text-sm truncate">
-                          {link.title || link.shortCode}
-                        </span>
-                        {link.isAbTest && (
-                          <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                            A/B
-                          </span>
-                        )}
-                        {link.hasPassword && (
-                          <Lock className="h-3 w-3 text-amber-500 shrink-0" />
-                        )}
-                      </div>
-                      <p className="text-[11px] text-muted-foreground truncate mt-0.5" title={link.destinationUrl}>
-                        {link.destinationUrl}
-                      </p>
-                    </div>
-
-                    <div
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium border shrink-0 ${
-                        link.status !== "active"
-                          ? "bg-surface-2 text-muted-foreground border-border/80"
-                          : link.lastHealthStatus === "broken"
-                          ? "bg-rose-500/10 text-rose-500 border-rose-500/20"
-                          : link.lastHealthStatus === "degraded"
-                          ? "bg-amber-500/10 text-amber-500 border-amber-500/20"
-                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
-                      }`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                          link.status !== "active"
-                            ? "bg-zinc-500"
-                            : link.lastHealthStatus === "broken"
-                            ? "bg-rose-500 animate-ping"
-                            : link.lastHealthStatus === "degraded"
-                            ? "bg-amber-400"
-                            : "bg-emerald-400"
-                        }`}
-                      />
-                      <span className="capitalize font-semibold">
-                        {link.status !== "active"
-                          ? link.status
-                          : link.lastHealthStatus && link.lastHealthStatus !== "healthy"
-                          ? link.lastHealthStatus
-                          : "Healthy"}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Short Link Bar + Clicks */}
-                  <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-2/80 border border-border/60">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-mono text-xs font-bold text-primary truncate">
-                        /{link.shortCode}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyLink(link)}
-                        className="p-1 rounded-md bg-surface-1 hover:bg-surface-3 text-muted-foreground hover:text-foreground active:scale-95 transition-all touch-manipulation"
-                        title="Copy short link"
-                      >
-                        {copiedId === link.id ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-500" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                      </button>
-                      <a
-                        href={link.shortUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="p-1 rounded-md bg-surface-1 hover:bg-surface-3 text-muted-foreground hover:text-foreground active:scale-95 transition-all touch-manipulation"
-                        title="Open link"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-foreground shrink-0 bg-surface-1 px-2.5 py-1 rounded-lg border border-border/50">
-                      <MousePointerClick className="h-3 w-3 text-palette-lime" />
-                      <span>{formatNumber(link.clickCount)}</span>
-                    </div>
-                  </div>
-
-                  {/* Mobile Action Buttons Bar (Large Touch Targets) */}
-                  <div className="grid grid-cols-4 gap-2 pt-1">
-                    <Link href={`/dashboard/links/${link.id}/analytics`} className="w-full">
-                      <Button variant="outline" size="sm" className="w-full h-8 text-[11px] gap-1 px-1">
-                        <BarChart3 className="h-3.5 w-3.5 text-palette-lime" />
-                        <span>Stats</span>
-                      </Button>
-                    </Link>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setActiveLink(link);
-                        setQrModalOpen(true);
-                      }}
-                      className="w-full h-8 text-[11px] gap-1 px-1"
-                    >
-                      <QrCode className="h-3.5 w-3.5 text-indigo-400" />
-                      <span>QR</span>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openEditModal(link)}
-                      className="w-full h-8 text-[11px] gap-1 px-1"
-                    >
-                      <Edit2 className="h-3.5 w-3.5" />
-                      <span>Edit</span>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setActiveLink(link);
-                        setDeleteModalOpen(true);
-                      }}
-                      className="w-full h-8 text-[11px] gap-1 px-1 text-destructive hover:bg-destructive/10"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      <span>Delete</span>
-                    </Button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-
-          {/* Pagination Footer */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between px-4 py-3 border-t border-border bg-card text-xs text-muted-foreground">
-              <span>
-                Showing page <span className="font-semibold text-foreground">{currentPage}</span> of{" "}
-                <span className="font-semibold text-foreground">{totalPages}</span> ({totalLinks} links total)
-              </span>
-
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={currentPage <= 1}
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="h-8 px-2.5 text-xs"
-                >
-                  Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={currentPage >= totalPages}
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="h-8 px-2.5 text-xs"
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
+        <LinksTable
+          loading={loading}
+          displayedLinks={displayedLinks}
+          copiedId={copiedId}
+          pingingCode={pingingCode}
+          searchQuery={searchQuery}
+          statusFilter={statusFilter}
+          quickFilter={quickFilter}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalLinks={totalLinks}
+          onResetQuickFilter={() => setQuickFilter("all")}
+          onOpenCreateModal={() => setCreateModalOpen(true)}
+          onCopyLink={handleCopyLink}
+          onPingHealth={handlePingHealth}
+          onOpenQrModal={(link) => {
+            setActiveLink(link);
+            setQrModalOpen(true);
+          }}
+          onDuplicateLink={handleDuplicateLink}
+          onOpenHistoryModal={openHistoryModal}
+          onOpenEditModal={openEditModal}
+          onToggleStatus={handleToggleStatus}
+          onOpenDeleteModal={(link) => {
+            setActiveLink(link);
+            setDeleteModalOpen(true);
+          }}
+          onPageChange={setCurrentPage}
+        />
       </div>
 
       {/* CREATE LINK MODAL */}
@@ -1435,8 +860,8 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setCreateModalTab("core")}
-              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-all ${
-                createModalTab === "core" ? "bg-card text-foreground shadow-xs font-semibold" : "text-muted-foreground hover:text-foreground"
+              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-colors ${
+                createModalTab === "core" ? "bg-card text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Core Setup
@@ -1444,8 +869,8 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setCreateModalTab("targeting")}
-              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-all ${
-                createModalTab === "targeting" ? "bg-card text-palette-lime shadow-xs font-semibold" : "text-muted-foreground hover:text-foreground"
+              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-colors ${
+                createModalTab === "targeting" ? "bg-card text-palette-lime font-semibold" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               OS & Geo Routing
@@ -1453,8 +878,8 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setCreateModalTab("social")}
-              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-all ${
-                createModalTab === "social" ? "bg-card text-sky-400 shadow-xs font-semibold" : "text-muted-foreground hover:text-foreground"
+              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-colors ${
+                createModalTab === "social" ? "bg-card text-sky-400 font-semibold" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Social Previews
@@ -1462,8 +887,8 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setCreateModalTab("webhook")}
-              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-all ${
-                createModalTab === "webhook" ? "bg-card text-amber-400 shadow-xs font-semibold" : "text-muted-foreground hover:text-foreground"
+              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-colors ${
+                createModalTab === "webhook" ? "bg-card text-amber-400 font-semibold" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Webhooks
@@ -1848,8 +1273,8 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setEditModalTab("core")}
-              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-all ${
-                editModalTab === "core" ? "bg-card text-foreground shadow-xs font-semibold" : "text-muted-foreground hover:text-foreground"
+              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-colors ${
+                editModalTab === "core" ? "bg-card text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Core Setup
@@ -1857,8 +1282,8 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setEditModalTab("targeting")}
-              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-all ${
-                editModalTab === "targeting" ? "bg-card text-palette-lime shadow-xs font-semibold" : "text-muted-foreground hover:text-foreground"
+              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-colors ${
+                editModalTab === "targeting" ? "bg-card text-palette-lime font-semibold" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               OS & Geo Routing
@@ -1866,8 +1291,8 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setEditModalTab("social")}
-              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-all ${
-                editModalTab === "social" ? "bg-card text-sky-400 shadow-xs font-semibold" : "text-muted-foreground hover:text-foreground"
+              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-colors ${
+                editModalTab === "social" ? "bg-card text-sky-400 font-semibold" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Social Previews
@@ -1875,8 +1300,8 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setEditModalTab("webhook")}
-              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-all ${
-                editModalTab === "webhook" ? "bg-card text-amber-400 shadow-xs font-semibold" : "text-muted-foreground hover:text-foreground"
+              className={`flex-1 py-1.5 px-2 rounded-lg font-medium transition-colors ${
+                editModalTab === "webhook" ? "bg-card text-amber-400 font-semibold" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Webhooks
@@ -2227,78 +1652,15 @@ export default function DashboardPage() {
       )}
 
       {/* VERSION HISTORY & UNDO MODAL */}
-      {historyModalOpen && activeLink && (
-      <Modal
-        isOpen={true}
+      <LinkHistoryModal
+        isOpen={historyModalOpen}
         onClose={() => setHistoryModalOpen(false)}
-        title="Link Version History & 1-Click Undo"
-        description="Every destination update creates an automatic snapshot. Restore any earlier destination without paying for premium services."
-        className="max-w-xl"
-      >
-        <div className="space-y-4">
-          {activeLink && (
-            <div className="p-3 rounded-lg bg-muted/40 border border-border text-xs space-y-1">
-              <span className="font-semibold text-foreground">Current Active Destination:</span>
-              <p className="font-mono text-primary text-[11px] break-all">{activeLink.destinationUrl}</p>
-            </div>
-          )}
-
-          {loadingHistory ? (
-            <div className="py-8 text-center text-xs text-muted-foreground animate-pulse">
-              Loading version history snapshots...
-            </div>
-          ) : linkHistory.length === 0 ? (
-            <div className="py-8 text-center space-y-2 border border-dashed border-border rounded-xl">
-              <History className="h-6 w-6 text-muted-foreground mx-auto" />
-              <p className="text-xs font-semibold text-foreground">No previous versions yet</p>
-              <p className="text-[11px] text-muted-foreground max-w-xs mx-auto">
-                This link is currently on its initial version. Whenever you edit the destination URL, previous snapshots will appear here with instant 1-click restore.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
-              {linkHistory.map((h, idx) => (
-                <div
-                  key={h.id}
-                  className="p-3.5 rounded-xl border border-border bg-card hover:border-primary/30 transition-colors flex items-start justify-between gap-3 text-xs"
-                >
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="text-[10px]">
-                        Version #{linkHistory.length - idx}
-                      </Badge>
-                      <span className="text-[10px] text-muted-foreground">
-                        {formatDate(h.changed_at)}
-                      </span>
-                    </div>
-                    <p className="font-mono text-[11px] text-foreground truncate max-w-sm" title={h.destination_url}>
-                      {h.destination_url}
-                    </p>
-                  </div>
-
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleRestoreHistory(h.id)}
-                    disabled={restoringHistoryId === h.id}
-                    className="gap-1.5 shrink-0 text-xs h-8 font-medium"
-                  >
-                    <RotateCcw className={`h-3 w-3 ${restoringHistoryId === h.id ? "animate-spin" : ""}`} />
-                    <span>{restoringHistoryId === h.id ? "Restoring..." : "Restore"}</span>
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="flex justify-end pt-2">
-            <Button variant="outline" onClick={() => setHistoryModalOpen(false)}>
-              Close
-            </Button>
-          </div>
-        </div>
-      </Modal>
-      )}
+        activeLink={activeLink}
+        loadingHistory={loadingHistory}
+        linkHistory={linkHistory}
+        restoringHistoryId={restoringHistoryId}
+        onRestoreHistory={handleRestoreHistory}
+      />
     </DashboardLayout>
   );
 }

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import { Upload, Download, Check, AlertCircle, Layers, FileText, ArrowRight, Loader2 } from "lucide-react";
@@ -148,10 +148,16 @@ export function BulkShortenerTool() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `ttech-bulk-results-${Date.now()}.csv`;
+    a.download = `tlink-bulk-results-${Date.now()}.csv`;
     a.click();
-    URL.revokeObjectURL(a.href);
-    toast("Results CSV downloaded.", "success");
+    URL.revokeObjectURL(url);
+    toast("Results CSV downloaded", "success");
+  };
+
+  const handleLoadSample = () => {
+    setTextInput(
+      `https://example.com/spring-campaign?utm_source=newsletter, Spring Newsletter\nhttps://example.com/product-launch, Launch Page\nhttps://example.com/pricing, Pricing Overview`
+    );
   };
 
   return (
@@ -159,17 +165,28 @@ export function BulkShortenerTool() {
       {/* Input section */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-foreground">
+          <label
+            htmlFor="bulk-urls-input"
+            className="text-xs font-semibold uppercase tracking-wider text-foreground"
+          >
             Paste URLs (One per line)
           </label>
           <div className="flex items-center gap-2">
-            <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-medium text-foreground transition-colors">
-              <Upload className="h-3.5 w-3.5 text-primary" />
+            <button
+              type="button"
+              onClick={handleLoadSample}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-surface-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Load Sample</span>
+            </button>
+            <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-surface-2 text-xs font-medium text-foreground transition-colors focus-within:ring-2 focus-within:ring-ring">
+              <Upload className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               <span>Upload CSV File</span>
               <input
                 type="file"
                 accept=".csv,.txt"
-                className="hidden"
+                className="sr-only"
                 onChange={handleFileUpload}
               />
             </label>
@@ -177,22 +194,25 @@ export function BulkShortenerTool() {
         </div>
 
         <textarea
+          id="bulk-urls-input"
           rows={7}
-          className="w-full rounded-xl border border-border bg-card p-3.5 font-mono text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-transparent transition-all"
+          aria-describedby="bulk-urls-hint"
+          className="w-full rounded-xl border border-border bg-card p-3.5 font-mono text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
           placeholder={`https://example.com/page1, Optional Title 1\nhttps://example.com/page2, Optional Title 2\nhttps://example.com/page3`}
           value={textInput}
           onChange={(e) => setTextInput(e.target.value)}
         />
-        <p className="text-[11px] text-muted-foreground">
-          Format: <code className="px-1 py-0.5 rounded bg-muted">URL, Title (optional), Custom Slug (optional)</code>. Up to 50 URLs per batch. Registered account required.
+        <p id="bulk-urls-hint" className="text-xs text-muted-foreground">
+          Format: <code className="px-1.5 py-0.5 rounded bg-surface-2">URL, Title (optional), Custom Slug (optional)</code>. Guests can shorten up to 5 URLs per batch; sign in free for up to 50 URLs and custom slugs.
         </p>
 
         <Button
           onClick={handleProcessBulk}
+          size="lg"
           isLoading={processing}
-          className="gap-2 rounded-xl text-xs active:scale-95 transition-all shadow-sm bg-palette-lime text-black hover:brightness-105 glow-lime-sm font-semibold"
+          className="gap-2 font-semibold"
         >
-          <Layers className="h-4 w-4" />
+          <Layers className="h-4 w-4" aria-hidden="true" />
           <span>Process Bulk Shortening</span>
         </Button>
       </div>
@@ -203,24 +223,25 @@ export function BulkShortenerTool() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-base font-bold text-foreground">Batch Results</h3>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground tabular-nums">
                 {successCount} succeeded, {failureCount} failed out of {results.length} processed.
               </p>
             </div>
             <Button
+              type="button"
               variant="outline"
               size="sm"
               onClick={handleDownloadCsv}
               className="gap-2"
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-4 w-4" aria-hidden="true" />
               Download Results CSV
             </Button>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-border bg-card">
             <table className="w-full text-left text-xs">
-              <thead className="bg-muted/50 border-b border-border text-muted-foreground uppercase text-[10px] tracking-wider font-semibold">
+              <thead className="bg-surface-1 border-b border-border text-muted-foreground uppercase text-[11px] tracking-wider font-semibold">
                 <tr>
                   <th className="px-4 py-3">Row</th>
                   <th className="px-4 py-3">Short URL</th>
@@ -230,8 +251,8 @@ export function BulkShortenerTool() {
               </thead>
               <tbody className="divide-y divide-border">
                 {results.map((r) => (
-                  <tr key={r.row} className="hover:bg-muted/30 transition-colors">
-                    <td className="px-4 py-3 font-mono font-medium text-muted-foreground">
+                  <tr key={r.row} className="hover:bg-surface-1/60 transition-colors">
+                    <td className="px-4 py-3 font-mono font-medium text-muted-foreground tabular-nums">
                       #{r.row}
                     </td>
                     <td className="px-4 py-3">

@@ -18,7 +18,7 @@ export default function PrivacyPage() {
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
       <Header />
 
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full space-y-10">
+      <main id="main-content" className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full space-y-10">
         <div className="space-y-4 border-b border-border pb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
             <Lock className="w-3.5 h-3.5" />
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="text-xs text-muted-foreground">
-            Last Updated: October 2026 • Effective Date: October 2026 • Canonical Domain: <span className="font-mono text-foreground">https://tlink.bond</span>
+            Last Updated: November 2026 • Effective Date: November 2026 • Canonical Domain: <span className="font-mono text-foreground">https://tlink.bond</span>
           </p>
         </div>
 
@@ -94,6 +94,7 @@ export default function PrivacyPage() {
               <li><strong>Supabase:</strong> Encrypted database hosting and user authentication (Row-Level Security enforced).</li>
               <li><strong>Upstash Redis:</strong> High-speed distributed caching and rate limiting to prevent denial-of-service attacks.</li>
               <li><strong>Vercel / Cloudflare:</strong> Global CDN and edge compute infrastructure.</li>
+              <li><strong>Google Analytics &amp; Google AdSense (Web Portal Only):</strong> Aggregate traffic measurement and non-intrusive ad support on web pages (never injected into short-link redirects).</li>
             </ul>
           </section>
 

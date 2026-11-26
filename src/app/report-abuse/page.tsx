@@ -62,7 +62,7 @@ export default function ReportAbusePage() {
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
       <Header />
 
-      <main className="flex-1 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full">
+      <main id="main-content" className="flex-1 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full">
         <div className="text-center space-y-3 mb-10">
           <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500 mx-auto">
             <ShieldAlert className="h-6 w-6" />
@@ -92,10 +92,16 @@ export default function ReportAbusePage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-foreground mb-1.5">
+                <label htmlFor="report-short-url" className="block text-xs font-semibold text-foreground mb-1.5">
                   Reported Short Link <span className="text-destructive">*</span>
                 </label>
                 <Input
+                  id="report-short-url"
+                  type="url"
+                  inputMode="url"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   placeholder="https://tlink.bond/abc1234 or /abc1234"
                   value={shortUrl}
                   onChange={(e) => setShortUrl(e.target.value)}
@@ -104,13 +110,14 @@ export default function ReportAbusePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-foreground mb-1.5">
+                <label htmlFor="report-reason" className="block text-xs font-semibold text-foreground mb-1.5">
                   Reason for Report <span className="text-destructive">*</span>
                 </label>
                 <select
+                  id="report-reason"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg border border-border bg-background text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-input bg-surface-2/80 text-base sm:text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="phishing">Phishing / Deceptive Login Form</option>
                   <option value="malware">Malware / Ransomware / Virus</option>
@@ -123,12 +130,13 @@ export default function ReportAbusePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-foreground mb-1.5">
+                <label htmlFor="report-details" className="block text-xs font-semibold text-foreground mb-1.5">
                   Additional Details or Evidence (Optional)
                 </label>
                 <textarea
+                  id="report-details"
                   rows={4}
-                  className="w-full rounded-lg border border-border bg-background p-3 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all"
+                  className="w-full rounded-xl border border-input bg-surface-2/80 p-3.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
                   placeholder="Describe where you found the link or why it appears malicious..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -136,11 +144,14 @@ export default function ReportAbusePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-foreground mb-1.5">
+                <label htmlFor="report-email" className="block text-xs font-semibold text-foreground mb-1.5">
                   Your Email Address (Optional, for status updates)
                 </label>
                 <Input
+                  id="report-email"
                   type="email"
+                  inputMode="email"
+                  autoComplete="email"
                   placeholder="you@example.com"
                   value={reporterEmail}
                   onChange={(e) => setReporterEmail(e.target.value)}
@@ -148,8 +159,11 @@ export default function ReportAbusePage() {
               </div>
 
               {error && (
-                <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
-                  <AlertCircle className="h-4 w-4 shrink-0" />
+                <div
+                  role="alert"
+                  className="flex items-center gap-2 p-3 rounded-xl bg-destructive/10 border border-destructive/25 text-destructive text-xs font-medium"
+                >
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{error}</span>
                 </div>
               )}

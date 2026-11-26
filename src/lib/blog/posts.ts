@@ -1,8 +1,11 @@
+import { NEW_GUIDE_POSTS } from "./posts-guides";
+
 export interface BlogPost {
   slug: string;
   title: string;
   excerpt: string;
   publishedAt: string;
+  updatedAt?: string;
   author: {
     name: string;
     role: string;
@@ -14,13 +17,14 @@ export interface BlogPost {
   content: string;
 }
 
-export const BLOG_POSTS: BlogPost[] = [
+const CORE_BLOG_POSTS: BlogPost[] = [
   {
     slug: "10-ways-city-level-link-analytics-boost-marketing-campaigns",
     title: "10 Ways City-Level Link Analytics Boost Your Marketing Campaigns",
     excerpt:
       "Stop guessing where clicks come from. Learn 10 ways city-level link analytics eliminate wasted ad spend, sharpen campaign timing, and boost conversions.",
     publishedAt: "November 5, 2026",
+    updatedAt: "November 26, 2026",
     author: {
       name: "Maya Lin",
       role: "Digital Campaign Producer",
@@ -234,6 +238,7 @@ You can combine city-level short links with GA4 by appending standard UTM parame
     excerpt:
       "Legacy link shorteners continue cutting free features and raising paywalls. Here is an objective comparison of Bitly, TinyURL, Dub, Rebrandly, and TLink across click limits, custom domains, and analytics.",
     publishedAt: "October 23, 2026",
+    updatedAt: "November 26, 2026",
     author: {
       name: "Marcus Vance",
       role: "Lead Infrastructure Architect",
@@ -242,6 +247,10 @@ You can combine city-level short links with GA4 by appending standard UTM parame
     category: "Marketing & Strategy",
     tags: ["URL Shortener", "Bitly Alternatives", "Comparison", "Link Management", "Analytics"],
     content: `
+**TL;DR:** Most legacy free URL shorteners cap monthly links (Bitly allows 10 links/month) or lock city analytics and vector SVG QR codes behind $35+/month tiers. For unlimited permanent links with city-level click tracking and SVG QR exports at $0, use [TLink](https://tlink.bond/bitly-alternative); for quick anonymous links without stats, TinyURL works; for paid custom-domain APIs, consider Dub or Short.io.
+
+---
+
 ### The State of Link Shortening in 2026
 
 For years, digital marketers, developers, and creators relied on tools like Bitly and TinyURL to shorten long links. Over recent years, however, the landscape shifted dramatically:
@@ -280,9 +289,19 @@ Using shorteners that drop persistent cookies requires placing cookie consent po
 
 ### The Verdict
 
-* **Best for high-volume free shortening:** TLink offers unlimited redirects, real-time analytics, and vector QR codes without forced upgrade prompts.
+* **Best for high-volume free shortening:** [TLink](https://tlink.bond/bitly-alternative) offers unlimited permanent links, real-time city analytics, and vector SVG QR codes without upgrade paywalls.
 * **Best for quick anonymous links:** TinyURL remains convenient if you only need a quick alias and do not care about analytics.
 * **Best for enterprise custom domain routing:** Dub and Short.io offer polished developer APIs if you have an active monthly software budget.
+
+---
+
+## Frequently Asked Questions
+
+### Which free URL shortener has no monthly link limit and includes analytics?
+TLink provides unlimited permanent short links, real-time city and country click analytics, and vector SVG QR downloads for free without a 10-link monthly cap. TinyURL also allows unlimited anonymous links, though detailed geographic analytics require a paid plan.
+
+### Does Bitly's free plan include city-level analytics or SVG QR downloads?
+No. Bitly limits free accounts to 10 links per month and restricts geographic city/country analytics and vector SVG QR exports to paid tiers starting around $35/month. See our full [TLink vs Bitly comparison](https://tlink.bond/bitly-alternative).
     `,
   },
   {
@@ -291,6 +310,7 @@ Using shorteners that drop persistent cookies requires placing cookie consent po
     excerpt:
       "Traditional shorteners only show the country where a user clicked. Here is how edge infrastructure headers reveal exact city-level hotspots with zero cookies and zero third-party tracking scripts.",
     publishedAt: "October 24, 2026",
+    updatedAt: "November 26, 2026",
     author: {
       name: "Maya Lin",
       role: "Digital Campaign Producer",
@@ -299,6 +319,10 @@ Using shorteners that drop persistent cookies requires placing cookie consent po
     category: "Growth & Privacy",
     tags: ["Geo Analytics", "City Tracking", "Edge Computing", "Campaign Optimization"],
     content: `
+**TL;DR:** City and country link tracking works without cookies by reading geolocation headers (\`x-vercel-ip-city\`, \`cf-ipcity\`, \`cf-ipcountry\`) injected by Anycast edge networks during the TCP/HTTP handshake. TLink logs aggregated city and country tallies in memory, discards raw IP addresses, and redirects visitors in milliseconds with full GDPR compliance.
+
+---
+
 ### Why Country-Level Analytics Leave You in the Dark
 
 Imagine launching a promotional campaign for a new software release or e-commerce sale. Your analytics dashboard shows 1,500 clicks from the United States, 600 from the United Kingdom, and 400 from Japan.
@@ -349,7 +373,17 @@ By pairing city-level telemetry with header-based geo-routing, you can automatic
 
 ### Precision Without Privacy Compromise
 
-With TLink, every shortened link tracks both city and country automatically. You get the deep geographic insights needed to make informed marketing decisions while respecting your audience's privacy.
+With [TLink's Free URL Shortener](https://tlink.bond/url-shortener), every shortened link tracks both city and country automatically. You get the deep geographic insights needed to make informed marketing decisions while respecting your audience's privacy.
+
+---
+
+## Frequently Asked Questions
+
+### How does TLink detect visitor city without storing IP addresses or cookies?
+Edge networks like Cloudflare and Vercel attach \`cf-ipcity\` and \`x-vercel-ip-city\` headers to incoming requests before your redirect handler executes. TLink reads the city label into an aggregated counter and discards ephemeral IP metadata.
+
+### Can I pair city analytics with GA4 campaign tags?
+Yes. Build your destination link with our [GA4 UTM Campaign Builder](https://tlink.bond/utm-builder) and shorten it in one click so both TLink metro reports and GA4 acquisition tables track the same campaign.
     `,
   },
   {
@@ -358,6 +392,7 @@ With TLink, every shortened link tracks both city and country automatically. You
     excerpt:
       "Stop confusing your audience with separate iOS and Android download links. Here is how dynamic User-Agent routing routes visitors to the correct app store from a single short link.",
     publishedAt: "October 24, 2026",
+    updatedAt: "November 26, 2026",
     author: {
       name: "David Chen, CISSP",
       role: "Threat Intelligence Analyst",
@@ -366,6 +401,10 @@ With TLink, every shortened link tracks both city and country automatically. You
     category: "Engineering",
     tags: ["Mobile Apps", "Dynamic Routing", "User-Agent", "Conversion Rate", "App Store"],
     content: `
+**TL;DR:** To send iPhone users to the Apple App Store, Android users to Google Play, and desktop users to your web page from one URL, configure a device-aware short link using TLink's [App Store Smart Link Generator](https://tlink.bond/app-store-link-generator). The edge router inspects the HTTP \`User-Agent\` header in milliseconds and issues an HTTP 307 redirect to the matching store.
+
+---
+
 ### The Two-Link Problem on Mobile Bios
 
 Look at the profile bios of most mobile apps on Instagram, TikTok, Twitter/X, and YouTube. You will almost always see something like this:
@@ -428,7 +467,14 @@ Because this evaluation takes under 5 milliseconds on modern edge runtimes, the 
 5. Paste your Google Play Store URL into the **Android Destination** field.
 6. Click **Generate Link**.
 
-Your single link now routes every user to the optimal platform automatically.
+Your single link now routes every user to the optimal platform automatically. Get started on our [App Store & Google Play Smart Link](https://tlink.bond/app-store-link-generator) page or drop it directly into your [Free Link-in-Bio Page](https://tlink.bond/link-in-bio).
+
+---
+
+## Frequently Asked Questions
+
+### Can one QR code open the Apple App Store on iPhone and Google Play on Android?
+Yes. Create a device-routed short link on TLink, then generate a vector SVG QR code for that single short link in our [QR Studio](https://tlink.bond/qr-code-generator). Every mobile scan automatically opens the matching native store.
     `,
   },
   {
@@ -437,6 +483,7 @@ Your single link now routes every user to the optimal platform automatically.
     excerpt:
       "Pasting raw links on social networks often generates broken cards, missing images, and truncated text. Here is how OpenGraph injection creates high-CTR preview cards for every link.",
     publishedAt: "October 24, 2026",
+    updatedAt: "November 26, 2026",
     author: {
       name: "Sarah Jenkins",
       role: "E-Commerce Strategy Lead",
@@ -445,6 +492,10 @@ Your single link now routes every user to the optimal platform automatically.
     category: "Marketing & Strategy",
     tags: ["OpenGraph", "Social Cards", "Discord", "Twitter", "Click-Through Rate"],
     content: `
+**TL;DR:** Custom OpenGraph social previews for short links work by detecting headless link-preview bots (\`Discordbot\`, \`Twitterbot\`, \`LinkedInBot\`, \`facebookexternalhit\`) at the edge and returning custom \`og:title\`, \`og:description\`, and \`og:image\` meta tags, while human browser clicks still receive an instant HTTP 307 redirect directly to the target page.
+
+---
+
 ### Why Social Preview Cards Matter for Click-Through Rates
 
 When you share a link on Discord, Twitter/X, LinkedIn, Slack, or WhatsApp, the platform does not simply display raw text. Instead, it deploys a web crawler to inspect the destination URL and render a rich media card:
@@ -504,6 +555,13 @@ Always upload preview images formatted to **1200 x 630 pixels** (a 1.91:1 aspect
 Use link validation tools or paste the link into a private Discord channel to confirm that the image, title, and destination display as intended before launching your public campaign.
 
 With TLink, you can customize OpenGraph preview cards for any link without touching a single line of code on your destination site.
+
+---
+
+## Frequently Asked Questions
+
+### Does OpenGraph bot detection affect Google Search ranking or human click speed?
+No. Interactive human browsers match standard browser User-Agents and receive an instant HTTP 307 redirect with zero HTML rendering delay. Only social preview scrapers receive the custom OpenGraph card markup.
     `,
   },
   {
@@ -512,6 +570,7 @@ With TLink, you can customize OpenGraph preview cards for any link without touch
     excerpt:
       "Most shorteners blindly issue HTTP 301 or 302 redirects. Here is why HTTP 307 is the only status code that preserves request methods, prevents aggressive browser caching bugs, and preserves canonical indexing equity.",
     publishedAt: "October 16, 2026",
+    updatedAt: "November 26, 2026",
     author: {
       name: "Marcus Vance",
       role: "Lead Infrastructure Architect",
@@ -520,6 +579,10 @@ With TLink, you can customize OpenGraph preview cards for any link without touch
     category: "Engineering",
     tags: ["HTTP", "SEO", "Edge Architecture", "Web Standards"],
     content: `
+**TL;DR:** HTTP 307 Temporary Redirects are superior to 301 and 302 for editable short links because 307 prevents browsers from permanently caching stale destinations (unlike 301), preserves POST request methods and payloads (unlike legacy 302 handling), and lets search engines pass canonical equity directly to your destination URL.
+
+---
+
 ### The Status Code Mistake Most Shorteners Make
 
 When you shorten a link, the status code in the HTTP Location header decides everything. It tells Googlebot how to index your page. It tells Chrome whether to cache the redirect forever. And it tells API clients whether to preserve form data.
@@ -576,7 +639,14 @@ Cache-Control: private, no-transform, max-age=60
 X-Edge-Routing: tlink-stateless-v2
 \`\`\`
 
-At TLink, every redirect runs through strict HTTP 307 handlers. Your links stay editable, your payloads stay intact, and your SEO ranking stays clean.
+At TLink, every redirect runs through strict HTTP 307 handlers with \`X-Robots-Tag: noindex, nofollow\`. Your links stay editable, your payloads stay intact, and your destination SEO equity stays clean. You can verify any link's live redirect status code with our [Redirect Expander & Safety Checker](https://tlink.bond/safety-checker).
+
+---
+
+## Frequently Asked Questions
+
+### Does Google treat HTTP 307 differently from HTTP 302 for link equity?
+Google Search treats temporary redirects (302 and 307) similarly for link-forwarding behavior, keeping canonical authority on the destination URL rather than indexing the short link slug. HTTP 307 adds strict HTTP method preservation per RFC 7231.
     `,
   },
   {
@@ -585,6 +655,7 @@ At TLink, every redirect runs through strict HTTP 307 handlers. Your links stay 
     excerpt:
       "Allowing users to submit arbitrary destination URLs is dangerous if your server checks those URLs without network isolation. Here is how we block loopback probes and RFC 1918 exploitation.",
     publishedAt: "October 18, 2026",
+    updatedAt: "November 26, 2026",
     author: {
       name: "David Chen, CISSP",
       role: "Threat Intelligence Analyst",
@@ -593,6 +664,10 @@ At TLink, every redirect runs through strict HTTP 307 handlers. Your links stay 
     category: "Security",
     tags: ["Cybersecurity", "SSRF", "AppSec", "Networking"],
     content: `
+**TL;DR:** Server-Side Request Forgery (SSRF) happens when a URL tool fetches user-submitted links that resolve to private networks (\`127.0.0.1\`, \`10.0.0.0/8\`, \`169.254.169.254\`). Defending against SSRF requires strict \`http/https\` scheme enforcement, real-time DNS A/AAAA resolution against private IPv4/IPv6 CIDRs before every fetch, and disabling automatic redirect following without re-validating each hop.
+
+---
+
 ### What Is Server-Side Request Forgery?
 
 URL shorteners are frequent targets for Server-Side Request Forgery (SSRF).
@@ -648,10 +723,17 @@ Before connecting, our worker resolves the hostname to its underlying IPv4 and I
 
 If the resolved IP matches any private range, the server terminates the request with an HTTP 400 error.
 
-#### 3. IP Pinning to Stop DNS Rebinding
-When automated health workers ping a target, they connect directly to the verified public IP rather than re-querying the hostname. This eliminates time-of-check to time-of-use (TOCTOU) DNS rebinding bugs.
+#### 3. Manual Redirect Hop Verification
+When automated health workers or our [Link Safety Checker](https://tlink.bond/safety-checker) inspect a target, they disable automatic redirect following (\`redirect: "manual"\`) and re-run full DNS + CIDR validation on every single \`Location\` hop before sending the next request.
 
 Security is built directly into every layer of TLink.
+
+---
+
+## Frequently Asked Questions
+
+### Why isn't blocking "localhost" and "127.0.0.1" by string matching enough?
+Attackers bypass naive string checks using hexadecimal IPs (\`0x7f000001\`), IPv6 loopback (\`[::1]\`), IPv4-mapped IPv6 (\`::ffff:127.0.0.1\`), or wildcard DNS services that resolve external domain names to \`127.0.0.1\`. Only pre-flight DNS resolution plus CIDR inspection on the resolved IP blocks these reliably.
     `,
   },
   {
@@ -660,6 +742,7 @@ Security is built directly into every layer of TLink.
     excerpt:
       "You do not need persistent tracking cookies or canvas fingerprinting to measure marketing campaigns. Here is how we extract clean geographic, device, and referrer insights purely from stateless HTTP headers.",
     publishedAt: "October 20, 2026",
+    updatedAt: "November 26, 2026",
     author: {
       name: "Maya Lin",
       role: "Digital Campaign Producer",
@@ -668,6 +751,10 @@ Security is built directly into every layer of TLink.
     category: "Growth & Privacy",
     tags: ["Privacy", "GDPR", "Analytics", "Web Performance"],
     content: `
+**TL;DR:** Zero-cookie redirect telemetry measures clicks, countries, cities, devices, and referrers purely from stateless HTTP request headers at the network edge—storing no persistent tracking cookies, no raw IP addresses, and no browser fingerprints on shortened link redirects.
+
+---
+
 ### Why Cookie Banners Hurt Your Conversion Rates
 
 You click a link. Before you can read anything, a full-screen consent popup blocks your view, asking you to accept dozens of advertising cookies.
@@ -715,7 +802,14 @@ Incoming Request -> Parse Stateless Headers -> Record Event -> Discard Ephemeral
 
 Because TLink short links place zero tracking cookies on your visitors, you never need a consent banner on your redirect path.
 
-You get the campaign metrics you need to evaluate ad spend while respecting your audience's privacy.
+You get the campaign metrics you need to evaluate ad spend while respecting your audience's privacy. Read our full [Cookie Policy](https://tlink.bond/cookies) for complete transparency across redirects and the web portal.
+
+---
+
+## Frequently Asked Questions
+
+### Can you still get unique visitor estimates without cookies?
+TLink tracks total human clicks alongside filtered bot traffic, geographic city/country breakdowns, referrers, and OS/device shares statelessly—avoiding cross-site persistent user IDs while giving marketers clean campaign attribution.
     `,
   },
   {
@@ -724,6 +818,7 @@ You get the campaign metrics you need to evaluate ad spend while respecting your
     excerpt:
       "Printing low-resolution PNG QR codes on packaging or flyers creates blurry edges and scanning timeouts. Here is why lossless vector SVG and Reed-Solomon error correction matter for physical marketing.",
     publishedAt: "October 22, 2026",
+    updatedAt: "November 26, 2026",
     author: {
       name: "Sarah Jenkins",
       role: "E-Commerce Strategy Lead",
@@ -732,6 +827,10 @@ You get the campaign metrics you need to evaluate ad spend while respecting your
     category: "Hardware & Print",
     tags: ["QR Codes", "Vector Graphics", "Print Design", "Packaging"],
     content: `
+**TL;DR:** Raster PNG screenshots blur when scaled onto 300–1200 DPI commercial print presses, causing smartphone autofocus hunting and scan failures. Always export **lossless vector SVG** QR codes with a **4-module Quiet Zone** and **Reed-Solomon Error Correction Level Q (25%) or H (30%)** for packaging, menus, and signage—available free in [TLink QR Studio](https://tlink.bond/qr-code-generator).
+
+---
+
 ### The Blurry Print Problem
 
 Every marketing team has seen it happen: a print run of 5,000 product boxes, flyers, or event banners arrives from the printer, and smartphone cameras fail to scan the printed QR code.
@@ -778,7 +877,14 @@ While other platforms charge $35 per month just to download an unwatermarked SVG
 * Configurable Reed-Solomon error correction levels (L, M, Q, H).
 * An interactive phone viewfinder simulator to test scannability before sending artwork to print.
 
-Print clean. Scan on the first try.
+Print clean. Scan on the first try. Try generating your next print master in [TLink's Free Vector QR Studio](https://tlink.bond/qr-code-generator), or learn the difference between [static and dynamic QR codes](https://tlink.bond/blog/static-vs-dynamic-qr-codes-wifi-vcard-guide).
+
+---
+
+## Frequently Asked Questions
+
+### What is the best QR file format for Adobe Illustrator, Figma, or Canva?
+Export **SVG** (Scalable Vector Graphics). Vector paths scale from a 1-inch sticker to a 40-foot billboard with crisp edges and tiny file sizes. Use high-resolution PNG only for web or social posts.
     `,
   },
   {
@@ -787,6 +893,7 @@ Print clean. Scan on the first try.
     excerpt:
       "Discover how to detect visitor country, region, and city from short link clicks using edge headers. Learn how to configure geo-targeted dynamic routing without invasive tracking cookies.",
     publishedAt: "October 29, 2026",
+    updatedAt: "November 26, 2026",
     author: {
       name: "Maya Lin",
       role: "Digital Campaign Producer",
@@ -795,6 +902,10 @@ Print clean. Scan on the first try.
     category: "Growth & Privacy",
     tags: ["Detect Visitor Country", "Geo Targeted Links", "City Tracking", "Edge Redirection", "GDPR Compliance"],
     content: `
+**TL;DR:** You can detect a visitor's country and city from a short-link click by reading edge CDN headers (\`cf-ipcountry\`, \`cf-ipcity\`, \`x-vercel-ip-country\`, \`x-vercel-ip-city\`) before redirecting. TLink records city/country metrics statelessly without cookies and lets you set country-specific geo-targeting rules on any link for free.
+
+---
+
 ### Why Detecting Visitor Country is Essential for Global Campaigns
 
 When sharing links across global audiences on social media, newsletters, or ad networks, a single destination URL rarely fits every visitor.
@@ -818,7 +929,7 @@ Modern edge platforms like TLink take an entirely different approach:
    * \`cf-ipcountry\` or \`x-vercel-ip-country\`: 2-letter ISO country code (e.g. US, GB, DE, JP).
    * \`cf-ipcity\` or \`x-vercel-ip-city\`: URL-encoded city name (e.g. London, Tokyo, New York).
    * \`x-vercel-ip-country-region\`: State or prefecture code.
-3. **Instant Header-Based Routing:** The server checks your link's geo-routing rules in memory. If a country-specific destination is defined, the edge returns an immediate HTTP 302 redirect directly to that target in under 40 milliseconds.
+3. **Instant Header-Based Routing:** The server checks your link's geo-routing rules in memory. If a country-specific destination is defined, the edge returns an immediate HTTP 307 redirect directly to that target in under 40 milliseconds.
 4. **Zero-Cookie Privacy Telemetry:** Clicks, country codes, and city names are aggregated anonymously in real time without storing visitor IP addresses, browsing histories, or tracking cookies.
 
 ### Configuring Geo-Targeted Links in TLink
@@ -841,24 +952,36 @@ In addition to routing, TLink provides visual click distribution maps broken dow
 * Optimize publishing schedules around exact regional time zones.
 * Verify campaign reach with complete data integrity.
 
-Best of all, geo-targeted routing and city analytics on TLink are completely free with zero subscription paywalls.
+Best of all, geo-targeted routing and city analytics on TLink are completely free with zero subscription paywalls. Get started with the [Free URL Shortener](https://tlink.bond/url-shortener).
+
+---
+
+## Frequently Asked Questions
+
+### How does geo-targeted link routing work if a visitor's country isn't in my rules?
+If a visitor clicks from a country that does not have a dedicated override rule, TLink routes them seamlessly to your primary fallback destination URL.
     `,
   },
   {
     slug: "ai-url-shortener-and-smart-link-automation",
-    title: "AI URL Shorteners and Smart Link Automation in 2026: The New Standard for Digital Campaigns",
+    title: "Smart Link Automation in 2026: Semantic Slugs, Device Routing, and Outage Healing",
     excerpt:
-      "Explore how modern AI URL shorteners use machine learning and edge intelligence to generate memorable slugs, optimize dynamic routing, detect outages, and automate campaign tracking.",
+      "Explore how modern smart link shorteners combine edge routing, semantic slug suggestions, automatic OS/geo dispatch, and destination health checks to automate campaign workflows.",
     publishedAt: "October 30, 2026",
+    updatedAt: "November 26, 2026",
     author: {
       name: "Marcus Vance",
       role: "Lead Infrastructure Architect",
     },
     readTime: "8 min read",
     category: "Engineering",
-    tags: ["AI URL Shortener", "Smart Links", "Link Automation", "Edge Routing", "Growth Engineering"],
+    tags: ["Smart Links", "Link Automation", "Edge Routing", "Device Routing", "Growth Engineering"],
     content: `
-### Beyond the Static Shortener: What is an AI URL Shortener?
+**TL;DR:** Modern smart link automation goes far beyond random 7-character strings: it combines semantic slug suggestions, automatic iOS/Android/Desktop OS routing, country-based geo redirects, 50/50 A/B traffic splitting, and automated destination health checks so marketing campaigns never send traffic to dead links.
+
+---
+
+### Beyond the Static Shortener: What Is Smart Link Automation?
 
 For over two decades, URL shorteners performed one basic task: taking a long web address and mapping it to a random hash string like \`bit.ly/3xK9qL\`.
 
@@ -890,7 +1013,7 @@ Visitor Clicks Short Link (tlink.bond/launch)
                 ├─► 4. Verify Destination Health: Is destination alive (200 OK)?
                 │
                 ▼
-Instant HTTP 302 Redirection (Zero Interstitial / Zero Banner)
+Instant HTTP 307 Redirection (Zero Interstitial / Zero Banner)
                 │
                 ▼
 Asynchronous Telemetry & Webhook Event Trigger
@@ -909,7 +1032,16 @@ Instead of paying for expensive external split-testing services that delay page 
 
 ### The Future of Link Intelligence
 
-As digital marketing continues to automate, short links will serve as the programmable front door to every digital experience. Whether you are generating hundreds of links via REST API, embedding high-DPI vector QR codes on physical packaging, or routing traffic across 50 countries, TLink gives you an enterprise-grade smart link engine completely free.
+As digital marketing continues to automate, short links will serve as the programmable front door to every digital experience. Whether you are generating dozens of links via [Bulk CSV](https://tlink.bond/bulk-url-shortener) or the [REST API](https://tlink.bond/docs), embedding [vector SVG QR codes](https://tlink.bond/qr-code-generator) on packaging, or routing app downloads with [Smart App Links](https://tlink.bond/app-store-link-generator), TLink gives you an enterprise-grade link engine completely free.
+
+---
+
+## Frequently Asked Questions
+
+### How does Link Autopilot protect campaigns from broken URLs?
+Autopilot runs SSRF-verified \`HEAD\` checks against your destination URLs to flag HTTP 404, 5xx, or timeout failures early, and every destination edit stores a version snapshot so you can roll back to a working URL in one click.
     `,
   },
 ];
+
+export const BLOG_POSTS: BlogPost[] = [...NEW_GUIDE_POSTS, ...CORE_BLOG_POSTS];

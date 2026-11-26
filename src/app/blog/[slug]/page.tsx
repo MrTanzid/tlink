@@ -20,6 +20,7 @@ import { InteractiveTable } from "@/components/blog/interactive-table";
 import { ShareButtons } from "@/components/blog/share-buttons";
 import { TableOfContents } from "@/components/blog/table-of-contents";
 import { calculateReadingTime } from "@/lib/blog/reading-time";
+import { getAppBaseUrl } from "@/lib/utils";
 
 interface BlogPostPageProps {
   params: {
@@ -33,6 +34,12 @@ export function generateStaticParams() {
   }));
 }
 
+function toIsoDate(dateStr?: string): string {
+  if (!dateStr) return new Date().toISOString();
+  const parsed = new Date(dateStr);
+  return Number.isNaN(parsed.getTime()) ? new Date().toISOString() : parsed.toISOString();
+}
+
 export function generateMetadata({ params }: BlogPostPageProps): Metadata {
   const post = BLOG_POSTS.find((p) => p.slug === params.slug);
   if (!post) {
@@ -40,6 +47,9 @@ export function generateMetadata({ params }: BlogPostPageProps): Metadata {
       title: "Article Not Found | TLink Blog",
     };
   }
+
+  const publishedIso = toIsoDate(post.publishedAt);
+  const modifiedIso = toIsoDate(post.updatedAt || post.publishedAt);
 
   return {
     title: `${post.title} | TLink Engineering Blog`,
@@ -51,7 +61,8 @@ export function generateMetadata({ params }: BlogPostPageProps): Metadata {
       title: post.title,
       description: post.excerpt,
       type: "article",
-      publishedTime: post.publishedAt,
+      publishedTime: publishedIso,
+      modifiedTime: modifiedIso,
       authors: [post.author.name],
       tags: post.tags,
     },
@@ -157,7 +168,9 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
   const post = BLOG_POSTS.find((p) => p.slug === params.slug);
   if (!post) notFound();
 
-  const relatedPosts = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 2);
+  const sameCategory = BLOG_POSTS.filter((p) => p.slug !== post.slug && p.category === post.category);
+  const others = BLOG_POSTS.filter((p) => p.slug !== post.slug && p.category !== post.category);
+  const relatedPosts = [...sameCategory, ...others].slice(0, 2);
   const readingStats = calculateReadingTime(post.content);
 
   // Extract H2 headings for Table of Contents
@@ -170,56 +183,65 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
       return { text, id };
     });
 
+  const baseUrl = getAppBaseUrl();
+  const publishedIso = toIsoDate(post.publishedAt);
+  const modifiedIso = toIsoDate(post.updatedAt || post.publishedAt);
+
   const articleSchema = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "BlogPosting",
-        "@id": `https://tlink.bond/blog/${post.slug}#article`,
+        "@id": `${baseUrl}/blog/${post.slug}#article`,
         headline: post.title,
         description: post.excerpt,
-        datePublished: post.publishedAt,
+        image: `${baseUrl}/opengraph-image`,
+        datePublished: publishedIso,
+        dateModified: modifiedIso,
+        wordCount: readingStats.words,
         author: {
           "@type": "Person",
           name: post.author.name,
           jobTitle: post.author.role,
+          url: `${baseUrl}/about`,
         },
         publisher: {
           "@type": "Organization",
+          "@id": `${baseUrl}/#organization`,
           name: "TLink",
-          url: "https://tlink.bond",
+          url: baseUrl,
           logo: {
             "@type": "ImageObject",
-            url: "https://tlink.bond/logo.png",
+            url: `${baseUrl}/logo.png`,
           },
         },
         mainEntityOfPage: {
           "@type": "WebPage",
-          "@id": `https://tlink.bond/blog/${post.slug}`,
+          "@id": `${baseUrl}/blog/${post.slug}`,
         },
         keywords: post.tags.join(", "),
       },
       {
         "@type": "BreadcrumbList",
-        "@id": `https://tlink.bond/blog/${post.slug}#breadcrumb`,
+        "@id": `${baseUrl}/blog/${post.slug}#breadcrumb`,
         itemListElement: [
           {
             "@type": "ListItem",
             position: 1,
             name: "Home",
-            item: "https://tlink.bond",
+            item: baseUrl,
           },
           {
             "@type": "ListItem",
             position: 2,
             name: "Engineering & Growth Blog",
-            item: "https://tlink.bond/blog",
+            item: `${baseUrl}/blog`,
           },
           {
             "@type": "ListItem",
             position: 3,
             name: post.title,
-            item: `https://tlink.bond/blog/${post.slug}`,
+            item: `${baseUrl}/blog/${post.slug}`,
           },
         ],
       },
@@ -507,7 +529,7 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
       {/* Floating Desktop Share Sidebar (Feature 4) */}
       <ShareButtons title={post.title} slug={post.slug} variant="floating" />
 
-      <main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16 w-full space-y-8 sm:space-y-10">
+      <main id="main-content" className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16 w-full space-y-8 sm:space-y-10">
         {/* Back navigation */}
         <div className="flex items-center justify-between">
           <Link
@@ -535,7 +557,17 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
               {readingStats.text}
             </span>
             <span className="text-border">•</span>
-            <time className="text-xs font-mono text-muted-foreground">{post.publishedAt}</time>
+            <time dateTime={publishedIso} className="text-xs font-mono text-muted-foreground">
+              {post.publishedAt}
+            </time>
+            {post.updatedAt && post.updatedAt !== post.publishedAt && (
+              <>
+                <span className="text-border">•</span>
+                <time dateTime={modifiedIso} className="text-xs font-mono text-palette-lime/90 font-medium">
+                  Updated {post.updatedAt}
+                </time>
+              </>
+            )}
           </div>
 
           <h1 className="text-2xl sm:text-4xl md:text-[42px] font-extrabold tracking-tight text-foreground leading-[1.2] sm:leading-[1.18] text-balance">
@@ -547,15 +579,15 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
           </p>
 
           <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-border/40">
-            <div className="flex items-center gap-3">
+            <Link href="/about" className="flex items-center gap-3 group">
               <div className="w-10 h-10 rounded-full bg-palette-lime/10 text-palette-lime font-mono font-bold flex items-center justify-center border border-palette-lime/30 text-sm shrink-0">
                 {post.author.name.charAt(0)}
               </div>
               <div>
-                <p className="text-xs font-bold text-foreground">{post.author.name}</p>
-                <p className="text-[11px] text-muted-foreground">{post.author.role}</p>
+                <p className="text-xs font-bold text-foreground group-hover:text-palette-lime transition-colors">{post.author.name}</p>
+                <p className="text-[11px] text-muted-foreground">{post.author.role} • TLink Engineering</p>
               </div>
-            </div>
+            </Link>
 
             <div className="flex items-center gap-4">
               {/* Share Header Buttons */}
@@ -573,7 +605,7 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
         <TableOfContents headings={tocHeadings} estimatedMinutes={readingStats.minutes} />
 
         {/* Article Body */}
-        <article className="space-y-2">
+        <article className="max-w-[65ch] mx-auto space-y-2">
           {renderContent(post.content)}
         </article>
 
@@ -612,9 +644,9 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
           </div>
 
           <Link href="/url-shortener">
-            <Button size="lg" className="gap-2 rounded-xl text-xs sm:text-sm font-semibold shrink-0 bg-palette-lime text-black hover:brightness-105 glow-lime-sm">
+            <Button size="lg" className="gap-2 font-semibold shrink-0">
               <span>Shorten Free Link</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Button>
           </Link>
         </div>
@@ -630,7 +662,7 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
                 <Link
                   key={rPost.slug}
                   href={`/blog/${rPost.slug}`}
-                  className="group block p-4 rounded-xl border border-border bg-card/40 hover:bg-card hover:border-palette-lime/30 transition-all"
+                  className="group block p-4 rounded-xl border border-border bg-card/40 hover:bg-card hover:border-palette-lime/30 transition-colors"
                 >
                   <span className="text-[10px] font-mono text-palette-lime uppercase font-semibold">
                     {rPost.category}

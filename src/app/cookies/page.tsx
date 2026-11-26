@@ -18,7 +18,7 @@ export default function CookiePolicyPage() {
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
       <Header />
 
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full space-y-10">
+      <main id="main-content" className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full space-y-10">
         <div className="space-y-4 border-b border-border pb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
             <Cookie className="w-3.5 h-3.5" />
@@ -28,7 +28,7 @@ export default function CookiePolicyPage() {
             Cookie Policy
           </h1>
           <p className="text-xs text-muted-foreground">
-            Last Updated: October 2026 • Platform: <span className="font-mono text-foreground">https://tlink.bond</span>
+            Last Updated: November 2026 • Platform: <span className="font-mono text-foreground">https://tlink.bond</span>
           </p>
         </div>
 
@@ -81,11 +81,11 @@ export default function CookiePolicyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-foreground">3. What We Do NOT Use</h2>
+            <h2 className="text-base sm:text-lg font-bold text-foreground">3. Short-Link Redirects vs. Web Portal Analytics</h2>
             <ul className="list-disc pl-5 space-y-2">
-              <li><strong>No Third-Party Advertising Cookies:</strong> We do not host Google AdSense, Facebook Pixel, or retargeting beacons.</li>
-              <li><strong>No Cross-Site Tracking:</strong> We do not track where a visitor goes after redirecting through a TLink short URL.</li>
-              <li><strong>No Cookie Banners Required for Visitors:</strong> Because our short links use zero non-essential cookies, visitors clicking your links are never harassed with intrusive consent popups.</li>
+              <li><strong>Zero Cookies on Short-Link Redirects:</strong> Visitors clicking shortened URLs (<span className="font-mono text-foreground">tlink.bond/&lt;slug&gt;</span>) receive an instant HTTP 307 redirect with zero tracking cookies, zero browser fingerprinting, and zero interstitial ad pages.</li>
+              <li><strong>Web Portal Analytics &amp; Ad Support:</strong> On our web application pages (such as the homepage, tools, and blog), we use Google Analytics 4 (<span className="font-mono text-foreground">gtag.js</span>) and Google AdSense to measure aggregate site traffic and fund free infrastructure. You can manage or block these cookies via your browser settings or Google Ads Settings.</li>
+              <li><strong>No Cross-Site Redirect Profiling:</strong> We never follow or profile where visitors browse after redirecting through a TLink short URL.</li>
             </ul>
           </section>
 

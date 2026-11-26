@@ -172,6 +172,7 @@ export async function GET(
         headers: {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+          "X-Robots-Tag": "noindex, nofollow",
         },
       });
     }
@@ -275,11 +276,12 @@ export async function GET(
       // Non-blocking fallback
     }
 
-    // 12. Instant HTTP 302 Temporary Redirect (Zero Interstitial / Zero Banner)
-    const response = NextResponse.redirect(targetDestination, 302);
+    // 12. Instant HTTP 307 Temporary Redirect (Method-preserving, zero interstitial)
+    const response = NextResponse.redirect(targetDestination, 307);
     response.headers.set("Cache-Control", "no-cache, no-store, max-age=0, must-revalidate");
     response.headers.set("Pragma", "no-cache");
     response.headers.set("Expires", "0");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
   } catch (err) {
     console.error("Redirect execution error:", err);

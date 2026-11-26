@@ -107,25 +107,61 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     router.push("/");
   };
 
+  React.useEffect(() => {
+    setMobileSidebarOpen(false);
+  }, [pathname]);
+
+  React.useEffect(() => {
+    if (!mobileSidebarOpen) return;
+    document.body.style.overflow = "hidden";
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileSidebarOpen(false);
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [mobileSidebarOpen]);
+
   return (
-    <div className="min-h-screen bg-background flex flex-col md:flex-row transition-colors">
+    <div className="min-h-dvh bg-background flex flex-col md:flex-row transition-colors">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-primary focus:text-primary-foreground focus:text-xs focus:font-semibold focus:outline-none focus:ring-2 focus:ring-ring"
+      >
+        Skip to main content
+      </a>
+
       {/* Mobile Top Header (Sticky) */}
-      <div className="md:hidden flex items-center justify-between border-b border-border bg-card/95 backdrop-blur-xs px-4 py-3 sticky top-0 z-30">
+      <div className="md:hidden flex items-center justify-between border-b border-border bg-card px-4 py-2.5 sticky top-0 z-30">
         <Logo size="sm" />
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground bg-surface-2 border border-border"
+            aria-expanded={mobileSidebarOpen}
+            className="w-11 h-11 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground bg-surface-2 border border-border transition-colors"
             aria-label="Toggle navigation menu"
           >
-            {mobileSidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileSidebarOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
+      {/* Mobile Sidebar Backdrop */}
+      {mobileSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/75 z-40 md:hidden"
+          onClick={() => setMobileSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar Navigation */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-border bg-card flex flex-col justify-between transition-transform duration-200 md:static md:translate-x-0 ${
+        aria-label="Dashboard navigation"
+        className={`fixed inset-y-0 left-0 z-50 w-72 sm:w-64 border-r border-border bg-card flex flex-col justify-between transition-transform duration-200 md:static md:translate-x-0 ${
           mobileSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -133,10 +169,18 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           {/* Logo */}
           <div className="h-16 flex items-center justify-between px-5 border-b border-border">
             <Logo size="sm" />
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(false)}
+              aria-label="Close navigation menu"
+              className="md:hidden w-10 h-10 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-2 transition-colors"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
 
           {/* Nav links */}
-          <div className="flex-1 overflow-y-auto px-3 py-5 space-y-1.5 scrollbar-thin">
+          <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-5 space-y-1.5 scrollbar-thin">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -149,13 +193,15 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileSidebarOpen(false)}
-                  className={`group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-[color,background-color,border-color] duration-100 ${
+                  aria-current={isActive ? "page" : undefined}
+                  className={`group flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm md:text-xs font-medium transition-colors ${
                     isActive
-                      ? "bg-surface-2 text-foreground font-semibold border border-border shadow-xs text-palette-lime dark:text-palette-lime before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r before:bg-palette-lime"
-                      : "text-muted-foreground hover:bg-surface-2/80 hover:text-foreground"
+                      ? "bg-surface-2 text-palette-lime font-semibold border border-palette-lime/30"
+                      : "text-muted-foreground hover:bg-surface-2/80 hover:text-foreground border border-transparent"
                   }`}
                 >
                   <Icon
+                    aria-hidden="true"
                     className={`h-4 w-4 shrink-0 transition-colors ${
                       isActive
                         ? "text-palette-lime"
@@ -171,9 +217,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               <div className="pt-4 mt-4 border-t border-border">
                 <Link
                   href="/admin"
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 transition-colors"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-amber-400 hover:bg-amber-500/10 transition-colors"
                 >
-                  <ShieldCheck className="h-4 w-4" />
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                   <span>Admin Panel</span>
                 </Link>
               </div>
@@ -182,7 +228,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
           {/* User profile footer */}
           <div className="p-3.5 border-t border-border bg-surface-2/30">
-            <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-surface-1/70 border border-border/50 shadow-xs">
+            <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-surface-1 border border-border">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 rounded-lg bg-surface-3 flex items-center justify-center font-mono font-bold text-xs text-foreground uppercase border border-border shrink-0 relative">
                   {(userEmail || "A").charAt(0)}
@@ -193,18 +239,20 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                     {userEmail || "Account"}
                   </p>
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="text-[10px] text-palette-lime font-mono font-medium">Free Plan</span>
-                    <span className="text-muted-foreground/40 text-[9px]">•</span>
-                    <span className="text-[10px] text-muted-foreground font-mono">No Limits</span>
+                    <span className="text-[11px] text-palette-lime font-mono font-medium">Free Plan</span>
+                    <span className="text-muted-foreground/40 text-[9px]" aria-hidden="true">/</span>
+                    <span className="text-[11px] text-muted-foreground font-mono">No Limits</span>
                   </div>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={handleLogout}
-                className="p-1.5 rounded-lg hover:bg-surface-2 text-muted-foreground hover:text-rose-500 active:scale-95 transition-all"
+                className="p-1.5 rounded-lg hover:bg-surface-2 text-muted-foreground hover:text-rose-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 title="Log out"
+                aria-label="Log out"
               >
-                <LogOut className="h-3.5 w-3.5" />
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
             <Link
@@ -213,14 +261,14 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground pt-2.5 transition-colors group"
             >
               <span>View homepage</span>
-              <ExternalLink className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+              <ExternalLink className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
             </Link>
           </div>
         </div>
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0 overflow-y-auto min-h-screen">
+      <main id="main-content" className="flex-1 min-w-0 overflow-y-auto min-h-dvh">
         <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">{children}</div>
       </main>
 

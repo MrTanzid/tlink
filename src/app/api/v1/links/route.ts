@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { validateDestinationUrl } from "@/lib/urls/validation";
+import { assertSafeDestinationUrl } from "@/lib/urls/ssrf-server";
 import { generateShortCode, validateCustomSlug, isReservedSlug } from "@/lib/urls/code-generator";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit/rate-limiter";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -97,13 +98,13 @@ export async function POST(req: NextRequest) {
       webhookUrl,
     } = parseResult.data;
 
-    // 3. Server-side destination URL validation & SSRF protection
-    const urlValidation = validateDestinationUrl(url);
-    if (!urlValidation.isValid || !urlValidation.normalizedUrl) {
-      return NextResponse.json({ error: urlValidation.error || "Enter a valid HTTP or HTTPS URL." }, { status: 400 });
+    // 3. Server-side destination URL validation & DNS-aware SSRF protection
+    const ssrfValidation = await assertSafeDestinationUrl(url);
+    if (!ssrfValidation.safe || !ssrfValidation.normalizedUrl) {
+      return NextResponse.json({ error: ssrfValidation.error || "Enter a valid HTTP or HTTPS URL." }, { status: 400 });
     }
 
-    const destinationUrl = urlValidation.normalizedUrl;
+    const destinationUrl = ssrfValidation.normalizedUrl;
 
     // Use admin client for database operations to ensure atomic code allocation and policy adherence
     const adminDb = createAdminClient();

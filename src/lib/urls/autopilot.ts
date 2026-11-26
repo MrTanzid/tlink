@@ -1,4 +1,5 @@
 import { createAdminClient } from "../supabase/admin";
+import { assertSafeOutboundFetchTarget } from "./ssrf-server";
 
 export interface AutopilotPingResult {
   linkId: string;
@@ -10,7 +11,7 @@ export interface AutopilotPingResult {
 }
 
 /**
- * Perform health inspection on a link's destination URL
+ * Perform SSRF-safe health inspection on a link's destination URL
  */
 export async function checkLinkHealth(linkId: string, destinationUrl: string): Promise<AutopilotPingResult> {
   const adminDb = createAdminClient();
@@ -20,13 +21,19 @@ export async function checkLinkHealth(linkId: string, destinationUrl: string): P
   let errorMessage: string | null = null;
 
   try {
+    const ssrfCheck = await assertSafeOutboundFetchTarget(destinationUrl);
+    if (!ssrfCheck.safe || !ssrfCheck.normalizedUrl) {
+      throw new Error(ssrfCheck.error || "Destination blocked by SSRF policy");
+    }
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 7000); // 7s timeout
     const start = Date.now();
 
-    const res = await fetch(destinationUrl, {
+    const res = await fetch(ssrfCheck.normalizedUrl, {
       method: "HEAD",
       signal: controller.signal,
+      redirect: "manual",
       headers: {
         "User-Agent": "TLink-Autopilot/1.0 (+https://tlink.bond/help)",
       },

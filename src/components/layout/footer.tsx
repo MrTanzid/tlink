@@ -7,14 +7,14 @@ export function Footer() {
 
   return (
     <footer className="w-full border-t border-border bg-surface-1/50 text-muted-foreground text-sm transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-12">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
             <Logo size="md" />
 
             <p className="text-xs text-muted-foreground leading-relaxed max-w-sm">
-              Simple, fast, and privacy-first URL shortener with free vector QR codes, link-in-bio pages, and real-time click insights. Part of the <a href="https://ttech.bond" target="_blank" rel="noreferrer" className="text-foreground hover:underline font-medium">TTech online utility suite</a>.
+              Simple, fast, and privacy-first URL shortener with free vector QR codes, link-in-bio pages, UTM builder, and real-time click insights. Part of the <a href="https://ttech.bond" target="_blank" rel="noreferrer" className="text-foreground hover:underline font-medium">TTech online utility suite</a>.
             </p>
 
             <div className="pt-1 flex flex-wrap items-center gap-3 text-xs">
@@ -48,14 +48,14 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Column 1: Platform & Features */}
+          {/* Column 1: Free Tools */}
           <div>
             <h4 className="font-mono text-[11px] uppercase tracking-wider font-semibold text-foreground mb-3">
-              Platform
+              Free Tools
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/" className="hover:text-foreground transition-colors">
+                <Link href="/url-shortener" className="hover:text-foreground transition-colors">
                   URL Shortener
                 </Link>
               </li>
@@ -65,18 +65,28 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/features" className="hover:text-foreground transition-colors">
-                  Link in Bio Pages
+                <Link href="/utm-builder" className="hover:text-foreground transition-colors">
+                  GA4 UTM Builder
                 </Link>
               </li>
               <li>
-                <Link href="/features" className="hover:text-foreground transition-colors">
-                  Click Analytics
+                <Link href="/bulk-url-shortener" className="hover:text-foreground transition-colors">
+                  Bulk CSV Shortener
                 </Link>
               </li>
               <li>
-                <Link href="/docs" className="hover:text-foreground transition-colors">
-                  Developer API
+                <Link href="/safety-checker" className="hover:text-foreground transition-colors">
+                  Link Safety &amp; Expander
+                </Link>
+              </li>
+              <li>
+                <Link href="/link-in-bio" className="hover:text-foreground transition-colors">
+                  Link-in-Bio Builder
+                </Link>
+              </li>
+              <li>
+                <Link href="/app-store-link-generator" className="hover:text-foreground transition-colors">
+                  App Store Smart Link
                 </Link>
               </li>
             </ul>
@@ -85,22 +95,42 @@ export function Footer() {
           {/* Column 2: Resources & Company */}
           <div>
             <h4 className="font-mono text-[11px] uppercase tracking-wider font-semibold text-foreground mb-3">
-              Company
+              Resources
             </h4>
             <ul className="space-y-2 text-xs">
+              <li>
+                <Link href="/features" className="hover:text-foreground transition-colors">
+                  Platform Features
+                </Link>
+              </li>
+              <li>
+                <Link href="/bitly-alternative" className="hover:text-foreground transition-colors">
+                  Bitly Free Alternative
+                </Link>
+              </li>
+              <li>
+                <Link href="/docs" className="hover:text-foreground transition-colors">
+                  Developer API &amp; Docs
+                </Link>
+              </li>
+              <li>
+                <Link href="/blog" className="hover:text-foreground transition-colors">
+                  Engineering Blog
+                </Link>
+              </li>
+              <li>
+                <Link href="/faq" className="hover:text-foreground transition-colors">
+                  FAQ &amp; Guides
+                </Link>
+              </li>
               <li>
                 <Link href="/about" className="hover:text-foreground transition-colors">
                   About TLink
                 </Link>
               </li>
               <li>
-                <Link href="/blog" className="hover:text-foreground transition-colors">
-                  Blog & Updates
-                </Link>
-              </li>
-              <li>
-                <Link href="/faq" className="hover:text-foreground transition-colors">
-                  FAQ & Guides
+                <Link href="/help" className="hover:text-foreground transition-colors">
+                  Help Center
                 </Link>
               </li>
               <li>
@@ -108,24 +138,13 @@ export function Footer() {
                   Contact Support
                 </Link>
               </li>
-              <li>
-                <a
-                  href="https://ttech.bond"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
-                >
-                  <span>TTech Tools Suite</span>
-                  <ExternalLink className="h-2.5 w-2.5" />
-                </a>
-              </li>
             </ul>
           </div>
 
           {/* Column 3: Trust & Legal */}
           <div>
             <h4 className="font-mono text-[11px] uppercase tracking-wider font-semibold text-foreground mb-3">
-              Trust & Legal
+              Trust &amp; Legal
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
@@ -145,7 +164,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/dmca" className="hover:text-foreground transition-colors">
-                  DMCA & Copyright
+                  DMCA &amp; Copyright
                 </Link>
               </li>
               <li>

@@ -52,45 +52,46 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={contextValue}>
       {children}
       {/* Toast container */}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none p-2">
+      <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-3 right-3 sm:left-auto sm:right-4 z-50 flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none">
         {toasts.map((t) => (
           <div
             key={t.id}
             className={cn(
-              "pointer-events-auto flex items-center justify-between gap-3 p-3.5 rounded-lg border shadow-lg text-sm transition-all duration-200 animate-in slide-in-from-bottom-2",
+              "pointer-events-auto flex items-center justify-between gap-3 p-3.5 rounded-xl border shadow-surface text-sm transition-opacity duration-200",
               t.type === "success" &&
-                "bg-emerald-50 text-emerald-950 border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-100 dark:border-emerald-800",
+                "bg-card text-foreground border-emerald-500/35",
               t.type === "error" &&
-                "bg-rose-50 text-rose-950 border-rose-200 dark:bg-rose-950/80 dark:text-rose-100 dark:border-rose-800",
+                "bg-card text-foreground border-rose-500/35",
               t.type === "warning" &&
-                "bg-amber-50 text-amber-950 border-amber-200 dark:bg-amber-950/80 dark:text-amber-100 dark:border-amber-800",
+                "bg-card text-foreground border-amber-500/35",
               t.type === "info" &&
                 "bg-card text-foreground border-border"
             )}
             role="status"
             aria-live="polite"
           >
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
               {t.type === "success" && (
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" aria-hidden="true" />
               )}
               {t.type === "error" && (
-                <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                <AlertCircle className="h-4 w-4 text-rose-400 shrink-0" aria-hidden="true" />
               )}
               {t.type === "warning" && (
-                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" aria-hidden="true" />
               )}
               {t.type === "info" && (
-                <Info className="h-4 w-4 text-primary shrink-0" />
+                <Info className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
               )}
-              <span className="font-medium">{t.message}</span>
+              <span className="font-medium leading-snug">{t.message}</span>
             </div>
             <button
+              type="button"
               onClick={() => removeToast(t.id)}
-              className="p-1 rounded hover:bg-black/5 dark:hover:bg-white/10 shrink-0"
+              className="w-9 h-9 inline-flex items-center justify-center rounded-lg hover:bg-surface-2 text-muted-foreground hover:text-foreground shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Dismiss notification"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         ))}

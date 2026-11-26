@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/auth-utils";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { validateDestinationUrl } from "@/lib/urls/validation";
+import { assertSafeDestinationUrl } from "@/lib/urls/ssrf-server";
 import { generateShortCode, validateCustomSlug, isReservedSlug } from "@/lib/urls/code-generator";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit/rate-limiter";
 import { getAppBaseUrl } from "@/lib/utils";
@@ -17,21 +17,21 @@ const bulkRequestSchema = z.object({
   rows: z.array(bulkRowSchema).min(1, "At least one URL is required").max(50, "Maximum 50 URLs per bulk request"),
 });
 
+const GUEST_MAX_BATCH = 5;
+const USER_MAX_BATCH = 50;
+
 export async function POST(req: NextRequest) {
   try {
     const session = await getSessionUser();
     const clientIp = getClientIp(req.headers);
+    const isAuthenticated = !!session.user;
 
-    // Bulk creation requires registered user to avoid mass spam
-    if (!session.user) {
-      return NextResponse.json(
-        { error: "Bulk URL shortening requires an authenticated user account." },
-        { status: 401 }
-      );
-    }
+    // Rate limiting: 10 batches/hr for signed-in users, 5 small batches/hr for guests
+    const rateIdentifier = isAuthenticated ? session.user!.id : clientIp;
+    const rateAction = isAuthenticated ? "bulk-create" : "guest-bulk-create";
+    const rateLimitMax = isAuthenticated ? 10 : 5;
 
-    // Rate limiting for bulk actions: max 10 bulk batches per hour
-    const rateCheck = await checkRateLimit(session.user.id, "bulk-create", 10, 3600);
+    const rateCheck = await checkRateLimit(rateIdentifier, rateAction, rateLimitMax, 3600);
     if (!rateCheck.success) {
       return NextResponse.json(
         { error: "Bulk creation rate limit exceeded. Please try again later." },
@@ -48,6 +48,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const rows = parseResult.data.rows;
+    const maxBatch = isAuthenticated ? USER_MAX_BATCH : GUEST_MAX_BATCH;
+
+    if (rows.length > maxBatch) {
+      return NextResponse.json(
+        {
+          error: isAuthenticated
+            ? `Maximum ${USER_MAX_BATCH} URLs per bulk request.`
+            : `Guest mode supports up to ${GUEST_MAX_BATCH} URLs per batch. Sign in free for up to ${USER_MAX_BATCH} URLs.`,
+        },
+        { status: isAuthenticated ? 400 : 403 }
+      );
+    }
+
     const adminDb = createAdminClient();
     const baseUrl = getAppBaseUrl();
 
@@ -55,28 +69,33 @@ export async function POST(req: NextRequest) {
     const successful: any[] = [];
     const failed: { row: number; url: string; error: string }[] = [];
 
-    const rows = parseResult.data.rows;
-
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
       const rowIndex = i + 1;
 
-      // Validate URL
-      const urlValidation = validateDestinationUrl(row.url);
-      if (!urlValidation.isValid || !urlValidation.normalizedUrl) {
+      const ssrfValidation = await assertSafeDestinationUrl(row.url);
+      if (!ssrfValidation.safe || !ssrfValidation.normalizedUrl) {
         failed.push({
           row: rowIndex,
           url: row.url,
-          error: urlValidation.error || "Invalid destination URL",
+          error: ssrfValidation.error || "Invalid destination URL",
         });
         continue;
       }
 
-      const destinationUrl = urlValidation.normalizedUrl;
+      const destinationUrl = ssrfValidation.normalizedUrl;
 
-      // Handle custom slug or code generation
       let finalCode = "";
       if (row.customSlug && row.customSlug.trim().length > 0) {
+        if (!isAuthenticated) {
+          failed.push({
+            row: rowIndex,
+            url: row.url,
+            error: "Custom slugs require a free registered account.",
+          });
+          continue;
+        }
+
         const slugValidation = validateCustomSlug(row.customSlug);
         if (!slugValidation.isValid || !slugValidation.normalizedSlug) {
           failed.push({
@@ -104,7 +123,6 @@ export async function POST(req: NextRequest) {
 
         finalCode = slugValidation.normalizedSlug;
       } else {
-        // Generate random unique code
         let generated = "";
         let attempts = 0;
         let isAvailable = false;
@@ -135,11 +153,10 @@ export async function POST(req: NextRequest) {
         finalCode = generated;
       }
 
-      // Insert link
       const { data: created, error: insertError } = await adminDb
         .from("links")
         .insert({
-          owner_id: session.user.id,
+          owner_id: isAuthenticated ? session.user!.id : null,
           short_code: finalCode,
           destination_url: destinationUrl,
           title: row.title?.trim() || null,
@@ -173,6 +190,7 @@ export async function POST(req: NextRequest) {
       totalProcessed: rows.length,
       successCount: successful.length,
       failureCount: failed.length,
+      isGuestBatch: !isAuthenticated,
       successful,
       failed,
     });
@@ -181,4 +199,3 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
-

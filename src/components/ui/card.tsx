@@ -8,7 +8,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-border dark:border-white/12 bg-card text-card-foreground shadow-sm transition-all",
+        "rounded-2xl border border-border bg-card text-card-foreground transition-colors",
         className
       )}
       {...props}
@@ -35,7 +35,7 @@ export function CardTitle({
   return (
     <h3
       className={cn(
-        "text-lg font-semibold leading-none tracking-tight text-foreground",
+        "text-lg font-semibold leading-snug tracking-tight text-foreground",
         className
       )}
       {...props}
@@ -73,4 +73,3 @@ export function CardFooter({
     />
   );
 }
-

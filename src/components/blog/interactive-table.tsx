@@ -143,16 +143,16 @@ export function InteractiveTable({ headers, rawHeaders, rows }: InteractiveTable
               type="button"
               onClick={handleCopyMarkdown}
               aria-label="Copy table as Markdown"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-surface-2 hover:bg-surface-3 text-[11px] font-mono text-foreground hover:text-palette-lime transition-all active:scale-95 touch-manipulation min-h-[36px]"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-surface-2 hover:bg-surface-3 text-[11px] font-mono text-foreground hover:text-palette-lime transition-colors touch-manipulation min-h-[36px]"
             >
               {copiedType === "md" ? (
                 <>
-                  <Check className="w-3 h-3 text-palette-lime" />
+                  <Check className="w-3 h-3 text-palette-lime" aria-hidden="true" />
                   <span className="text-palette-lime font-bold">Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3 h-3" />
+                  <Copy className="w-3 h-3" aria-hidden="true" />
                   <span>Copy MD</span>
                 </>
               )}
@@ -162,7 +162,7 @@ export function InteractiveTable({ headers, rawHeaders, rows }: InteractiveTable
               type="button"
               onClick={handleCopyCsv}
               aria-label="Copy table as CSV"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-surface-2 hover:bg-surface-3 text-[11px] font-mono text-foreground hover:text-palette-lime transition-all active:scale-95 touch-manipulation min-h-[36px]"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-surface-2 hover:bg-surface-3 text-[11px] font-mono text-foreground hover:text-palette-lime transition-colors touch-manipulation min-h-[36px]"
             >
               {copiedType === "csv" ? (
                 <>

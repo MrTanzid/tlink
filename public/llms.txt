@@ -7,9 +7,9 @@ TLink (https://tlink.bond) is an edge-accelerated URL shortening and link intell
 ## Core Capabilities
 - **URL Shortener:** Converts long web addresses into short, branded links with optional custom aliases (e.g. `https://tlink.bond/launch`). Permanent by default with no expiration dates.
 - **Vector QR Code Studio:** Generates lossless vector SVG and 300 DPI PNG QR codes with configurable Reed-Solomon error correction (L: 7%, M: 15%, Q: 25%, H: 30%) suitable for billboard, packaging, and print media without watermarks.
-- **Zero-Cookie Telemetry:** Measures clicks, countries, metropolitan cities, referrers, and device categories entirely from stateless HTTP request headers, ensuring 100% compliance with EU GDPR and California CCPA without cookie consent banners.
-- **Sub-45ms Anycast Edge Routing:** Executes HTTP 302 Temporary Redirects across global Anycast edge nodes in under 45ms average TTFB while passing full query parameters and preserving search engine equity.
-- **Bulk CSV Batch Shortener:** Processes up to 50 URLs in one operation with built-in RFC 4180 formula injection defense and canonical CSV export.
+- **Zero-Cookie Redirect Telemetry:** Measures clicks, countries, metropolitan cities, referrers, and device categories on short-link redirects entirely from stateless HTTP request headers, ensuring compliance with EU GDPR and California CCPA without cookie consent banners on shortened links.
+- **Sub-45ms Anycast Edge Routing:** Executes HTTP 307 Temporary Redirects across global Anycast edge nodes in under 45ms average TTFB while preserving HTTP methods, passing full query parameters, and preserving search engine equity.
+- **Bulk CSV Batch Shortener:** Processes up to 5 URLs per batch for guests (and up to 50 URLs per batch for registered accounts) with built-in RFC 4180 formula injection defense and canonical CSV export.
 - **GA4 UTM Campaign URL Builder:** Standardizes Google Analytics 4 tracking parameters (`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`) with live preview and 1-click short link conversion.
 - **Link-in-Bio Landing Pages:** Custom responsive bio profile pages at `https://tlink.bond/bio/[handle]` for social media profiles.
 - **Device & Geotargeted Dispatch:** Conditionally routes visitors to specific destinations based on their operating system (iOS App Store, Android Google Play, Desktop) or visitor country.
@@ -43,7 +43,10 @@ Yes. The Bulk URL Shortener accepts CSV file uploads or text pastes of up to 50 
 - **QR Code Generator:** https://tlink.bond/qr-code-generator
 - **Bulk URL Shortener:** https://tlink.bond/bulk-url-shortener
 - **UTM Campaign Builder:** https://tlink.bond/utm-builder
-- **Link Safety Inspector:** https://tlink.bond/safety-checker
+- **Link Safety & Redirect Expander:** https://tlink.bond/safety-checker
+- **Free Bitly Alternative:** https://tlink.bond/bitly-alternative
+- **Link-in-Bio Builder:** https://tlink.bond/link-in-bio
+- **App Store Smart Link Generator:** https://tlink.bond/app-store-link-generator
 - **Platform Features:** https://tlink.bond/features
 - **Documentation & REST API:** https://tlink.bond/docs
 - **Engineering Blog:** https://tlink.bond/blog
